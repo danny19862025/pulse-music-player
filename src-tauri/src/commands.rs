@@ -57,6 +57,11 @@ pub fn library_tracks(s: State<AppState>, limit: u32, offset: u32) -> Res<Vec<Tr
 }
 
 #[tauri::command]
+pub fn library_track_ids(s: State<AppState>) -> Res<Vec<i64>> {
+    s.db.lock().unwrap().track_ids().map_err(err)
+}
+
+#[tauri::command]
 pub fn library_search(s: State<AppState>, query: String) -> Res<SearchResults> {
     s.db.lock().unwrap().search(&query, 100).map_err(err)
 }

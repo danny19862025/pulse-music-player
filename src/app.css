@@ -1,0 +1,161 @@
+/* Resonance — base theme (dark, album-art led). Phase 2 adds themes, accents and fonts. */
+:root {
+  --accent: #ff6b4a;
+  --accent-2: #ffb199;
+  --bg: #0d0e12;
+  --bg-2: #16181e;
+  --panel: rgb(255 255 255 / 0.045);
+  --line: rgb(255 255 255 / 0.08);
+  --text: #ecedf1;
+  --muted: #8a8f9c;
+  --danger: #ff5c7a;
+  --radius: 10px;
+  --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+  accent-color: var(--accent);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13.5px;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+input:not([type]),
+input[type="text"],
+select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  outline: none;
+}
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 1px;
+}
+select option {
+  background: var(--bg-2);
+}
+.primary {
+  background: var(--accent);
+  color: #fff;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.ghost {
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.ghost:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.ghost.icon {
+  padding: 6px 12px;
+}
+.ghost.danger {
+  color: var(--danger);
+}
+.muted {
+  color: var(--muted);
+}
+.fmt {
+  font-size: 10.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* shared view layout */
+.view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.view > header h1 {
+  font-size: 24px;
+  margin: 2px 0 2px;
+}
+.view .sub {
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.view .fill {
+  flex: 1;
+  min-height: 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.tabs button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+.tabs button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  gap: 6px;
+}
+.empty h2 {
+  color: var(--text);
+  margin: 0;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(255 255 255 / 0.2);
+}

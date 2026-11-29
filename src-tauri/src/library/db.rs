@@ -234,6 +234,14 @@ impl Db {
         Ok(ids.iter().filter_map(|id| found.remove(id)).collect())
     }
 
+    /// All track ids in library order (same order as `tracks`).
+    pub fn track_ids(&self) -> DbResult<Vec<i64>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id FROM tracks ORDER BY album_artist COLLATE NOCASE, album COLLATE NOCASE, disc_no, track_no, title",
+        )?;
+        stmt.query_map([], |r| r.get(0))?.collect()
+    }
+
     pub fn tracks(&self, limit: u32, offset: u32) -> DbResult<Vec<Track>> {
         let mut stmt = self.conn.prepare(&format!(
             "SELECT {TRACK_COLS} FROM tracks t

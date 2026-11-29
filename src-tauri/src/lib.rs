@@ -47,6 +47,7 @@ pub fn run() {
             commands::library_artist_albums,
             commands::library_album_tracks,
             commands::library_tracks,
+            commands::library_track_ids,
             commands::library_search,
             commands::library_info,
             commands::library_add_folder,

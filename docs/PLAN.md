@@ -1,6 +1,6 @@
-# Music Player — Plan (draft for approval)
+# Music Player — Plan
 
-Status: **awaiting approval**. Nothing is built yet. Date: 2026-11-28.
+Status: **approved 2026-11-29**. Phase 0 and Phase 1 complete (see README). Date: 2026-11-28.
 
 ## 1. Assumptions (you skipped these — correct me if wrong)
 

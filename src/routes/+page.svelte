@@ -1,81 +1,293 @@
 <script lang="ts">
-  import { invoke } from "@tauri-apps/api/core";
   import { onMount } from "svelte";
+  import { api, artUrl } from "../lib/api";
+  import ContextMenu from "../lib/components/ContextMenu.svelte";
+  import NowPlaying from "../lib/components/NowPlaying.svelte";
+  import PlayerBar from "../lib/components/PlayerBar.svelte";
+  import Prompt from "../lib/components/Prompt.svelte";
+  import Sidebar from "../lib/components/Sidebar.svelte";
+  import { init, nav, player, toasts } from "../lib/state.svelte";
+  import AlbumView from "../lib/views/AlbumView.svelte";
+  import AlbumsView from "../lib/views/AlbumsView.svelte";
+  import ArtistView from "../lib/views/ArtistView.svelte";
+  import ArtistsView from "../lib/views/ArtistsView.svelte";
+  import PlaylistView from "../lib/views/PlaylistView.svelte";
+  import SearchView from "../lib/views/SearchView.svelte";
+  import SettingsView from "../lib/views/SettingsView.svelte";
+  import TracksView from "../lib/views/TracksView.svelte";
 
-  type AppInfo = { name: string; version: string; os: string; arch: string };
-
-  let info = $state<AppInfo | null>(null);
+  let ready = $state(false);
   let error = $state("");
+  let query = $state("");
+  let searchEl = $state<HTMLInputElement>();
+
+  // Resizable side panels (saved per session for now; Phase 2 persists layouts).
+  let left = $state(230);
+  let right = $state(320);
 
   onMount(async () => {
     try {
-      info = await invoke<AppInfo>("app_info");
+      // Dev only: outside Tauri, use a fake backend so the UI can be checked in a browser.
+      if (import.meta.env.DEV && !("__TAURI_INTERNALS__" in window && (window as any).__TAURI_INTERNALS__?.invoke)) {
+        (await import("../lib/mock")).installMocks();
+      }
+      await init();
+      ready = true;
     } catch (e) {
       error = String(e);
     }
   });
+
+  function onSearch() {
+    const q = query.trim();
+    if (!q) {
+      if (nav.view.kind === "search") nav.back();
+      return;
+    }
+    if (nav.view.kind === "search") nav.stack[nav.stack.length - 1] = { kind: "search", query: q };
+    else nav.go({ kind: "search", query: q });
+  }
+
+  function drag(side: "left" | "right") {
+    return (e: PointerEvent) => {
+      const el = e.currentTarget as HTMLElement;
+      el.setPointerCapture(e.pointerId);
+      const move = (ev: PointerEvent) => {
+        if (side === "left") left = Math.max(180, Math.min(420, ev.clientX));
+        else right = Math.max(260, Math.min(520, innerWidth - ev.clientX));
+      };
+      const up = () => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+    };
+  }
+
+  // Keyboard shortcuts (rebindable in Phase 2).
+  function keys(e: KeyboardEvent) {
+    const typing = (e.target as HTMLElement)?.matches?.("input, select, textarea");
+    if (e.ctrlKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      searchEl?.focus();
+      searchEl?.select();
+      return;
+    }
+    if (e.key === "Escape" && typing) {
+      (e.target as HTMLElement).blur();
+      return;
+    }
+    if (typing) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      api.toggle();
+    } else if (e.ctrlKey && e.key === "ArrowRight") api.next();
+    else if (e.ctrlKey && e.key === "ArrowLeft") api.previous();
+    else if (e.ctrlKey && e.key === "ArrowUp") api.setVolume(Math.min(1, player.snap.volume + 0.05));
+    else if (e.ctrlKey && e.key === "ArrowDown") api.setVolume(Math.max(0, player.snap.volume - 0.05));
+    else if (e.key === "ArrowRight" && !e.ctrlKey) api.seek(player.position + 5);
+    else if (e.key === "ArrowLeft" && !e.ctrlKey) api.seek(Math.max(0, player.position - 5));
+    else if (e.key.toLowerCase() === "s" && !e.ctrlKey) api.setShuffle(!player.snap.shuffle);
+    else if (e.key.toLowerCase() === "r" && !e.ctrlKey)
+      api.setRepeat(({ off: "all", all: "one", one: "off" } as const)[player.snap.repeat]);
+    else if (e.altKey && e.key === "ArrowLeft") nav.back();
+    else if (e.key === "Backspace") nav.back();
+  }
+
+  const ambient = $derived(artUrl(player.snap.track?.artwork));
 </script>
 
-<main>
-  <div class="logo"></div>
-  <h1>Resonance</h1>
-  <p class="muted">Phase 0 — project skeleton. The library and player arrive in Phase 1.</p>
+<svelte:window onkeydown={keys} onmouseup={(e) => e.button === 3 && nav.back()} />
 
-  {#if info}
-    <p class="ok" data-testid="ipc-ok">
-      Rust core connected · v{info.version} · {info.os}/{info.arch}
-    </p>
-  {:else if error}
-    <p class="err">Core not reachable: {error}</p>
-  {:else}
-    <p class="muted">Connecting to core…</p>
-  {/if}
-</main>
+{#if error}
+  <div class="fatal">
+    <h2>Resonance couldn't start</h2>
+    <p>{error}</p>
+  </div>
+{:else if !ready}
+  <div class="fatal"><div class="logo"></div></div>
+{:else}
+  <div class="app" style:--left="{left}px" style:--right="{right}px">
+    <div class="ambient" style:background-image={ambient ? `url("${ambient}")` : "none"}></div>
+
+    <header class="top">
+      <button class="back" aria-label="Back" disabled={nav.stack.length < 2} onclick={() => nav.back()}>‹</button>
+      <div class="logo-text"><i></i>Resonance</div>
+      <div class="search">
+        <input
+          bind:this={searchEl}
+          bind:value={query}
+          oninput={onSearch}
+          placeholder="Search your library…  (Ctrl+F)"
+          aria-label="Search"
+          spellcheck="false"
+        />
+      </div>
+    </header>
+
+    <div class="side"><Sidebar /></div>
+    <div class="gutter" role="separator" aria-orientation="vertical" onpointerdown={drag("left")}></div>
+    <main class="main">
+      {#key nav.view}
+        {#if nav.view.kind === "albums"}<AlbumsView />
+        {:else if nav.view.kind === "recent"}<AlbumsView recent />
+        {:else if nav.view.kind === "album"}<AlbumView album={nav.view.album} />
+        {:else if nav.view.kind === "artists"}<ArtistsView />
+        {:else if nav.view.kind === "artist"}<ArtistView name={nav.view.name} />
+        {:else if nav.view.kind === "tracks"}<TracksView />
+        {:else if nav.view.kind === "playlist"}<PlaylistView id={nav.view.id} />
+        {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
+        {:else if nav.view.kind === "settings"}<SettingsView />
+        {/if}
+      {/key}
+    </main>
+    <div class="gutter" role="separator" aria-orientation="vertical" onpointerdown={drag("right")}></div>
+    <div class="right"><NowPlaying /></div>
+    <div class="bottom"><PlayerBar /></div>
+  </div>
+
+  <div class="toasts" aria-live="polite">
+    {#each toasts.list as t (t.id)}<div class="toast" class:error={t.kind === "error"}>{t.text}</div>{/each}
+  </div>
+  <ContextMenu />
+  <Prompt />
+{/if}
 
 <style>
-  :global(:root) {
-    --accent: #ff6b4a;
-    --bg: #0d0e12;
-    --text: #ecedf1;
-    --muted: #8a8f9c;
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  .app {
+    display: grid;
+    grid-template-columns: var(--left) 6px 1fr 6px var(--right);
+    grid-template-rows: 48px 1fr 84px;
+    grid-template-areas:
+      "top top top top top"
+      "side g1 main g2 right"
+      "bottom bottom bottom bottom bottom";
+    height: 100vh;
+    position: relative;
+    isolation: isolate;
+  }
+  /* soft, blurred glow taken from the current cover */
+  .ambient {
+    position: absolute;
+    inset: -80px;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    filter: blur(90px) saturate(1.4);
+    opacity: 0.22;
+    transition: background-image 0.8s;
+    pointer-events: none;
+  }
+  .top {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .back {
+    font-size: 22px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  .back:hover:not(:disabled) {
+    background: var(--panel);
     color: var(--text);
-    background: var(--bg);
   }
-  :global(body) {
-    margin: 0;
+  .logo-text {
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(var(--left) - 54px);
   }
-  main {
-    min-height: 100vh;
+  .logo-text i,
+  .logo {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent), var(--accent-2), var(--accent));
+    display: inline-block;
+  }
+  .search {
+    flex: 0 1 460px;
+  }
+  .search input {
+    width: 100%;
+  }
+  .side {
+    grid-area: side;
+    min-height: 0;
+  }
+  .main {
+    grid-area: main;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 18px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .right {
+    grid-area: right;
+    min-height: 0;
+    min-width: 0;
+  }
+  .bottom {
+    grid-area: bottom;
+  }
+  .gutter {
+    cursor: col-resize;
+  }
+  .gutter:nth-of-type(1) {
+    grid-area: g1;
+  }
+  .gutter:hover {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .toasts {
+    position: fixed;
+    left: 50%;
+    bottom: 100px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 150;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: 9px 16px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+    max-width: 560px;
+  }
+  .toast.error {
+    border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+  }
+  .fatal {
+    height: 100vh;
     display: grid;
     place-content: center;
     text-align: center;
-    gap: 6px;
-    background: radial-gradient(50% 40% at 70% 15%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
-  }
-  .logo {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 8px;
-    border-radius: 50%;
-    background: conic-gradient(var(--accent), #ffb199, var(--accent));
-  }
-  h1 {
-    margin: 0;
-    font-size: 32px;
-  }
-  p {
-    margin: 0;
-  }
-  .muted {
     color: var(--muted);
   }
-  .ok {
-    color: var(--accent);
-    margin-top: 12px;
+  .fatal h2 {
+    color: var(--text);
   }
-  .err {
-    color: #ff5c7a;
-    margin-top: 12px;
+  .fatal .logo {
+    width: 48px;
+    height: 48px;
+    animation: spin 1.2s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
   }
 </style>
