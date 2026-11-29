@@ -49,7 +49,10 @@ fn bundle_youtube_client() {
             .unwrap_or_default()
             .to_string()
     };
-    let (id, secret) = (field("clientId"), field("clientSecret"));
+    // Accept our format, or the JSON Google lets you download for a Desktop client
+    // ({"installed":{"client_id":…,"client_secret":…}}) saved as-is.
+    let pick = |a: &str, b: &str| Some(field(a)).filter(|v| !v.is_empty()).unwrap_or_else(|| field(b));
+    let (id, secret) = (pick("clientId", "client_id"), pick("clientSecret", "client_secret"));
     let ok_chars = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
     if id.ends_with(".apps.googleusercontent.com") && ok_chars(&id) && ok_chars(&secret) {
         println!("cargo:rustc-env=RESONANCE_YT_CLIENT_ID={id}");
