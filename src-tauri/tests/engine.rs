@@ -11,7 +11,7 @@ use common::write_sine_segment;
 use crossbeam_channel::Receiver;
 use resonance_lib::audio::dsp::{GainTags, ReplayGainMode, ReplayGainSettings};
 use resonance_lib::audio::engine::{Command, Engine, EngineEvent, PlaybackState};
-use resonance_lib::audio::output::{fill_from_ring, Output, OutputFactory, SampleConsumer, Shared};
+use resonance_lib::audio::output::{Output, OutputFactory, SampleConsumer, Shared, fill_from_ring};
 use resonance_lib::audio::renderer::{OutputFormat, PlayItem, RenderSettings};
 
 const SPEED: u32 = 20;
@@ -60,23 +60,44 @@ fn spawn(format: OutputFormat, mut ring: SampleConsumer, shared: Arc<Shared>) ->
 }
 
 impl OutputFactory for FakeFactory {
-    fn open_shared(&mut self, _: Option<&str>, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String> {
+    fn open_shared(
+        &mut self,
+        _: Option<&str>,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String> {
         let f = OutputFormat { rate: 48_000, channels: 2 };
         self.opened.0.lock().unwrap().push((false, f));
         Ok(spawn(f, ring, shared))
     }
-    fn open_exclusive(&mut self, _: Option<&str>, format: OutputFormat, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String> {
+    fn open_exclusive(
+        &mut self,
+        _: Option<&str>,
+        format: OutputFormat,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String> {
         self.opened.0.lock().unwrap().push((true, format));
         Ok(spawn(format, ring, shared))
     }
 }
 
 fn settings() -> RenderSettings {
-    RenderSettings { replaygain: ReplayGainSettings { mode: ReplayGainMode::Off, ..Default::default() }, ..Default::default() }
+    RenderSettings {
+        replaygain: ReplayGainSettings { mode: ReplayGainMode::Off, ..Default::default() },
+        ..Default::default()
+    }
 }
 
 fn item(id: u64, path: &Path) -> PlayItem {
-    PlayItem { entry_id: id, track_id: id as i64, path: path.into(), gain: GainTags::default(), album: None, track_no: None }
+    PlayItem {
+        entry_id: id,
+        track_id: id as i64,
+        path: path.into(),
+        gain: GainTags::default(),
+        album: None,
+        track_no: None,
+    }
 }
 
 fn start(s: RenderSettings) -> (Engine, Receiver<EngineEvent>, Opened) {
@@ -87,7 +108,11 @@ fn start(s: RenderSettings) -> (Engine, Receiver<EngineEvent>, Opened) {
 }
 
 /// Collect events until `stop` returns true (or time out).
-fn collect_until(rx: &Receiver<EngineEvent>, secs: u64, mut stop: impl FnMut(&EngineEvent) -> bool) -> Vec<EngineEvent> {
+fn collect_until(
+    rx: &Receiver<EngineEvent>,
+    secs: u64,
+    mut stop: impl FnMut(&EngineEvent) -> bool,
+) -> Vec<EngineEvent> {
     let deadline = Instant::now() + Duration::from_secs(secs);
     let mut v = vec![];
     while let Ok(e) = rx.recv_deadline(deadline) {
@@ -111,12 +136,18 @@ fn plays_a_queue_through_to_the_end_in_order() {
     engine.send(Command::SetNext(Some(item(2, &b))));
 
     let events = collect_until(&rx, 10, |e| *e == EngineEvent::EndOfQueue);
-    let starts: Vec<_> = events.iter().filter_map(|e| if let EngineEvent::TrackStarted { entry_id } = e { Some(*entry_id) } else { None }).collect();
+    let starts: Vec<_> = events
+        .iter()
+        .filter_map(|e| if let EngineEvent::TrackStarted { entry_id } = e { Some(*entry_id) } else { None })
+        .collect();
     assert_eq!(starts, [1, 2]);
     assert!(events.contains(&EngineEvent::State { state: PlaybackState::Playing }));
     assert!(events.contains(&EngineEvent::State { state: PlaybackState::Stopped }));
     // Positions only move forward within a track.
-    let pos_b: Vec<f64> = events.iter().filter_map(|e| if let EngineEvent::Position { entry_id: 2, secs } = e { Some(*secs) } else { None }).collect();
+    let pos_b: Vec<f64> = events
+        .iter()
+        .filter_map(|e| if let EngineEvent::Position { entry_id: 2, secs } = e { Some(*secs) } else { None })
+        .collect();
     assert!(pos_b.windows(2).all(|w| w[1] >= w[0]), "{pos_b:?}");
 }
 
@@ -171,7 +202,8 @@ fn real_device_smoke() {
     let (tx, rx) = crossbeam_channel::unbounded();
     let engine = Engine::start(Box::new(SystemOutputs), tx, settings(), 0.2);
     engine.send(Command::Play(item(1, &a), 0.0));
-    let events = collect_until(&rx, 5, |e| *e == EngineEvent::EndOfQueue || matches!(e, EngineEvent::OutputError { .. }));
+    let events =
+        collect_until(&rx, 5, |e| *e == EngineEvent::EndOfQueue || matches!(e, EngineEvent::OutputError { .. }));
     println!("{events:#?}");
     assert!(events.iter().any(|e| matches!(e, EngineEvent::Output { .. })), "device opened");
     assert!(events.contains(&EngineEvent::EndOfQueue), "played to the end");

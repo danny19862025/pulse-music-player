@@ -4,6 +4,8 @@
   "description": "Minimal capability set for the main window. Grant new permissions only when a phase needs them.",
   "windows": ["main"],
   "permissions": [
-    "core:default"
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save"
   ]
 }

@@ -39,7 +39,8 @@ impl Default for Fixture<'_> {
 /// Two files written with consecutive ranges join with no phase jump.
 pub fn write_sine_segment(path: &Path, start: u32, frames: u32, freq: f32, sample_rate: u32) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let spec = hound::WavSpec { channels: 2, sample_rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
+    let spec =
+        hound::WavSpec { channels: 2, sample_rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
     let mut w = hound::WavWriter::create(path, spec).unwrap();
     for i in start..start + frames {
         let v = (i as f64 / sample_rate as f64 * freq as f64 * std::f64::consts::TAU).sin();
@@ -53,12 +54,8 @@ pub fn write_sine_segment(path: &Path, start: u32, frames: u32, freq: f32, sampl
 /// Write a 16-bit stereo sine-wave WAV.
 pub fn write_sine_wav(path: &Path, seconds: f32, freq: f32, sample_rate: u32) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let spec = hound::WavSpec {
-        channels: 2,
-        sample_rate,
-        bits_per_sample: 16,
-        sample_format: hound::SampleFormat::Int,
-    };
+    let spec =
+        hound::WavSpec { channels: 2, sample_rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
     let mut w = hound::WavWriter::create(path, spec).unwrap();
     let frames = (seconds * sample_rate as f32) as u32;
     for i in 0..frames {
@@ -85,10 +82,7 @@ pub fn write_tagged(path: &Path, f: &Fixture) {
     }
     if let Some(img) = f.cover {
         tag.push_picture(
-            Picture::unchecked(img.to_vec())
-                .pic_type(PictureType::CoverFront)
-                .mime_type(MimeType::Png)
-                .build(),
+            Picture::unchecked(img.to_vec()).pic_type(PictureType::CoverFront).mime_type(MimeType::Png).build(),
         );
     }
     tag.save_to_path(path, WriteOptions::default()).unwrap();

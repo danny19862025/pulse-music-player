@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use rusqlite::{params, params_from_iter, Connection, OptionalExtension, Row};
+use rusqlite::{Connection, OptionalExtension, Row, params, params_from_iter};
 
 use super::model::{Album, Artist, LibraryStats, SearchResults, Track, TrackMeta};
 
@@ -104,9 +104,7 @@ impl Db {
     }
 
     fn init(conn: Connection) -> DbResult<Self> {
-        conn.execute_batch(
-            "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;",
-        )?;
+        conn.execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;")?;
         let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         for (i, sql) in MIGRATIONS.iter().enumerate().skip(version as usize) {
             let tx = conn.unchecked_transaction()?;
@@ -146,21 +144,37 @@ impl Db {
                     artwork=excluded.artwork, mtime=excluded.mtime, size=excluded.size",
             )?;
             for m in metas {
-                let album_id: i64 = match album_get
-                    .query_row(params![m.album, m.album_artist], |r| r.get(0))
-                    .optional()?
-                {
-                    Some(id) => id,
-                    None => {
-                        album_ins.execute(params![m.album, m.album_artist])?;
-                        tx.last_insert_rowid()
-                    }
-                };
+                let album_id: i64 =
+                    match album_get.query_row(params![m.album, m.album_artist], |r| r.get(0)).optional()? {
+                        Some(id) => id,
+                        None => {
+                            album_ins.execute(params![m.album, m.album_artist])?;
+                            tx.last_insert_rowid()
+                        }
+                    };
                 track_up.execute(params![
-                    m.path, m.title, m.artist, m.album_artist, m.album, album_id, m.genre, m.year,
-                    m.track_no, m.disc_no, m.duration_ms as i64, m.sample_rate, m.bit_depth,
-                    m.channels, m.codec, m.rg_track_gain, m.rg_track_peak, m.rg_album_gain,
-                    m.rg_album_peak, m.artwork, m.mtime, m.size as i64
+                    m.path,
+                    m.title,
+                    m.artist,
+                    m.album_artist,
+                    m.album,
+                    album_id,
+                    m.genre,
+                    m.year,
+                    m.track_no,
+                    m.disc_no,
+                    m.duration_ms as i64,
+                    m.sample_rate,
+                    m.bit_depth,
+                    m.channels,
+                    m.codec,
+                    m.rg_track_gain,
+                    m.rg_track_peak,
+                    m.rg_album_gain,
+                    m.rg_album_peak,
+                    m.artwork,
+                    m.mtime,
+                    m.size as i64
                 ])?;
             }
         }
@@ -211,9 +225,8 @@ impl Db {
             return Ok(vec![]);
         }
         let placeholders = vec!["?"; ids.len()].join(",");
-        let mut stmt = self
-            .conn
-            .prepare(&format!("SELECT {TRACK_COLS} FROM tracks t WHERE t.id IN ({placeholders})"))?;
+        let mut stmt =
+            self.conn.prepare(&format!("SELECT {TRACK_COLS} FROM tracks t WHERE t.id IN ({placeholders})"))?;
         let mut found: HashMap<i64, Track> = stmt
             .query_map(params_from_iter(ids), row_to_track)?
             .map(|r| r.map(|t| (t.id, t)))
@@ -246,9 +259,9 @@ impl Db {
     }
 
     pub fn recently_added(&self, limit: u32) -> DbResult<Vec<Album>> {
-        let mut stmt = self.conn.prepare(&format!(
-            "{ALBUM_SELECT} GROUP BY a.id ORDER BY MAX(t.added_at) DESC, a.id DESC LIMIT ?1"
-        ))?;
+        let mut stmt = self
+            .conn
+            .prepare(&format!("{ALBUM_SELECT} GROUP BY a.id ORDER BY MAX(t.added_at) DESC, a.id DESC LIMIT ?1"))?;
         stmt.query_map([limit], row_to_album)?.collect()
     }
 
@@ -286,7 +299,8 @@ impl Db {
         let albums = stmt.query_map(params![fts, limit], row_to_album)?.collect::<DbResult<_>>()?;
 
         // Artists of matching tracks whose name contains at least one of the words.
-        let artist_any = fts_terms(query).map(|t| format!("{{album_artist artist}} : ({})", t.join(" OR "))).unwrap_or_default();
+        let artist_any =
+            fts_terms(query).map(|t| format!("{{album_artist artist}} : ({})", t.join(" OR "))).unwrap_or_default();
         let mut stmt = self.conn.prepare(
             "SELECT t.album_artist, COUNT(DISTINCT t.album_id), COUNT(*) FROM tracks_fts f
              JOIN tracks t ON t.id = f.rowid WHERE tracks_fts MATCH ?1

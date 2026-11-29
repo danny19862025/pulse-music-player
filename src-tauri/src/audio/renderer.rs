@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use serde::Serialize;
 
 use super::decoder::Decoder;
-use super::dsp::{self, Equalizer, EqSettings, GainTags, ReplayGainSettings};
+use super::dsp::{self, EqSettings, Equalizer, GainTags, ReplayGainSettings};
 use super::resample::StreamResampler;
 
 /// One entry to play. `entry_id` identifies the queue slot (the same track can be queued twice).
@@ -255,7 +255,11 @@ impl Renderer {
         v.ready_pos = 0;
         v.decoded_eof = false;
         v.rs = make_resampler(v.source_rate(), format, &self.settings);
-        self.events.push(RenderEvent::Started { entry_id: v.item.entry_id, at_frame: self.cursor, offset_secs: actual });
+        self.events.push(RenderEvent::Started {
+            entry_id: v.item.entry_id,
+            at_frame: self.cursor,
+            offset_secs: actual,
+        });
         Some(actual)
     }
 
@@ -296,7 +300,8 @@ impl Renderer {
 
             self.maybe_begin_crossfade();
             let need = want - (out.len() - start_len);
-            let produced = if self.incoming.is_some() { self.render_fade(out, need) } else { self.render_single(out, need) };
+            let produced =
+                if self.incoming.is_some() { self.render_fade(out, need) } else { self.render_single(out, need) };
 
             if produced == 0 && self.current.as_ref().is_some_and(Voice::finished) {
                 self.advance_after_end();
@@ -396,7 +401,11 @@ impl Renderer {
             Ok(v) => {
                 self.fade_len = remaining.max(1);
                 self.fade_pos = 0;
-                self.events.push(RenderEvent::Started { entry_id: item.entry_id, at_frame: self.cursor, offset_secs: 0.0 });
+                self.events.push(RenderEvent::Started {
+                    entry_id: item.entry_id,
+                    at_frame: self.cursor,
+                    offset_secs: 0.0,
+                });
                 self.incoming = Some(v);
             }
             Err(e) => self.events.push(RenderEvent::Failed { entry_id: item.entry_id, error: e }),
@@ -457,7 +466,11 @@ impl Renderer {
                 self.waiting_for_format = true;
             }
         }
-        self.events.push(RenderEvent::Started { entry_id: v.item.entry_id, at_frame: self.cursor, offset_secs: offset });
+        self.events.push(RenderEvent::Started {
+            entry_id: v.item.entry_id,
+            at_frame: self.cursor,
+            offset_secs: offset,
+        });
         self.current = Some(v);
     }
 
@@ -466,7 +479,8 @@ impl Renderer {
         if offset > 0.0 {
             dec.seek(offset).map_err(|e| e.to_string())?;
         }
-        let gain = if self.settings.bit_perfect { 1.0 } else { dsp::replaygain_factor(&self.settings.replaygain, &item.gain) };
+        let gain =
+            if self.settings.bit_perfect { 1.0 } else { dsp::replaygain_factor(&self.settings.replaygain, &item.gain) };
         let rate = dec.sample_rate();
         let rs = make_resampler(rate, self.format, &self.settings);
         Ok(Voice {

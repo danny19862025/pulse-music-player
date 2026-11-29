@@ -11,10 +11,8 @@ use lofty::tag::{ItemKey, Tag};
 use super::model::TrackMeta;
 
 /// File extensions the library picks up (lower-case, no dot).
-pub const AUDIO_EXTENSIONS: &[&str] = &[
-    "mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "aac", "alac", "wav", "wv", "ape", "aif",
-    "aiff", "mpc",
-];
+pub const AUDIO_EXTENSIONS: &[&str] =
+    &["mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "aac", "alac", "wav", "wv", "ape", "aif", "aiff", "mpc"];
 
 pub fn is_audio_file(path: &Path) -> bool {
     path.extension()
@@ -38,21 +36,15 @@ pub enum TagError {
 
 pub fn read(path: &Path) -> Result<ReadResult, TagError> {
     let fs_meta = fs::metadata(path)?;
-    let mtime = fs_meta
-        .modified()
-        .ok()
-        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-        .map_or(0, |d| d.as_secs() as i64);
+    let mtime =
+        fs_meta.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
 
     let tagged = lofty::read_from_path(path).map_err(|e| TagError::Parse(e.to_string()))?;
     let props = tagged.properties();
     let tag = tagged.primary_tag().or_else(|| tagged.first_tag());
 
     let s = |k: ItemKey| tag.and_then(|t| t.get_string(k)).map(str::trim).filter(|v| !v.is_empty());
-    let file_stem = path
-        .file_stem()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default();
+    let file_stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
 
     let artist = s(ItemKey::TrackArtist).unwrap_or("Unknown Artist").to_string();
     let album_artist = s(ItemKey::AlbumArtist).map(str::to_string).unwrap_or_else(|| artist.clone());
@@ -86,10 +78,7 @@ pub fn read(path: &Path) -> Result<ReadResult, TagError> {
 
 fn front_cover(tag: &Tag) -> Option<Vec<u8>> {
     let pics = tag.pictures();
-    pics.iter()
-        .find(|p| p.pic_type() == PictureType::CoverFront)
-        .or_else(|| pics.first())
-        .map(|p| p.data().to_vec())
+    pics.iter().find(|p| p.pic_type() == PictureType::CoverFront).or_else(|| pics.first()).map(|p| p.data().to_vec())
 }
 
 fn codec_name(path: &Path) -> String {

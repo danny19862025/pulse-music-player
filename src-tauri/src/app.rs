@@ -1,0 +1,201 @@
+//! App state and wiring between the Tauri runtime and the core modules.
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::audio::output::SystemOutputs;
+use crate::library::Db;
+use crate::library::scanner::{self, ScanReport};
+use crate::library::watcher::FolderWatcher;
+use crate::player::media::{MediaAction, MediaOverlay};
+use crate::player::{Notify, Player, Snapshot};
+use crate::settings::{self, AppSettings, Session};
+
+pub struct AppState {
+    pub db: Arc<Mutex<Db>>,
+    pub db_path: PathBuf,
+    pub artwork_dir: PathBuf,
+    settings_path: PathBuf,
+    session_path: PathBuf,
+    pub settings: Mutex<AppSettings>,
+    pub player: Player,
+    scanning: AtomicBool,
+    rescan_again: AtomicBool,
+    watcher: Mutex<Option<FolderWatcher>>,
+}
+
+/// Forwards player changes to the UI as events.
+struct UiNotify(AppHandle);
+
+impl Notify for UiNotify {
+    fn snapshot(&self, s: &Snapshot) {
+        let _ = self.0.emit("player://snapshot", s);
+    }
+    fn position(&self, secs: f64) {
+        let _ = self.0.emit("player://position", secs);
+    }
+    fn queue_changed(&self) {
+        let _ = self.0.emit("player://queue", ());
+    }
+    fn error(&self, message: &str) {
+        let _ = self.0.emit("app://error", message);
+    }
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ScanFinished {
+    report: ScanReport,
+}
+
+impl AppState {
+    pub fn init(app: &AppHandle) -> Result<Self, String> {
+        let data = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+        let config = app.path().app_config_dir().map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
+        let db_path = data.join("library.db");
+        let artwork_dir = data.join("artwork");
+        let settings_path = config.join("settings.json");
+        let session_path = config.join("session.json");
+
+        let db = Arc::new(Mutex::new(Db::open(&db_path).map_err(|e| format!("library database: {e}"))?));
+        let s: AppSettings = settings::load(&settings_path);
+        let session: Session = settings::load(&session_path);
+        let player = Player::new(
+            db.clone(),
+            Arc::new(UiNotify(app.clone())),
+            Box::new(SystemOutputs),
+            &s.audio,
+            s.volume,
+            session,
+        );
+
+        Ok(Self {
+            db,
+            db_path,
+            artwork_dir,
+            settings_path,
+            session_path,
+            settings: Mutex::new(s),
+            player,
+            scanning: AtomicBool::new(false),
+            rescan_again: AtomicBool::new(false),
+            watcher: Mutex::new(None),
+        })
+    }
+
+    pub fn save_settings(&self) -> Result<(), String> {
+        let s = self.settings.lock().unwrap().clone();
+        settings::save(&self.settings_path, &s).map_err(|e| e.to_string())
+    }
+
+    pub fn save_session(&self) {
+        if let Err(e) = settings::save(&self.session_path, &self.player.session()) {
+            log::warn!("could not save session: {e}");
+        }
+    }
+
+    pub fn folders(&self) -> Vec<PathBuf> {
+        self.settings.lock().unwrap().music_folders.clone()
+    }
+
+    /// (Re)start watching the music folders if enabled.
+    pub fn restart_watcher(app: &AppHandle) {
+        let state = app.state::<AppState>();
+        let (folders, enabled) = {
+            let s = state.settings.lock().unwrap();
+            (s.music_folders.clone(), s.watch_folders)
+        };
+        let mut w = state.watcher.lock().unwrap();
+        *w = None;
+        if enabled && !folders.is_empty() {
+            let handle = app.clone();
+            match FolderWatcher::start(&folders, move || AppState::start_scan(&handle)) {
+                Ok(fw) => *w = Some(fw),
+                Err(e) => log::warn!("folder watching unavailable: {e}"),
+            }
+        }
+    }
+
+    /// Scan in the background on a separate connection (WAL lets the UI keep reading).
+    pub fn start_scan(app: &AppHandle) {
+        let state = app.state::<AppState>();
+        if state.scanning.swap(true, Ordering::SeqCst) {
+            state.rescan_again.store(true, Ordering::SeqCst);
+            return;
+        }
+        let app = app.clone();
+        std::thread::Builder::new()
+            .name("library-scan".into())
+            .spawn(move || {
+                loop {
+                    let state = app.state::<AppState>();
+                    let folders = state.folders();
+                    let result = Db::open(&state.db_path).map_err(|e| e.to_string()).and_then(|mut db| {
+                        let progress_app = app.clone();
+                        scanner::scan(&mut db, &folders, &state.artwork_dir, move |p| {
+                            let _ = progress_app.emit("library://scan-progress", p);
+                        })
+                        .map_err(|e| e.to_string())
+                    });
+                    match result {
+                        Ok(report) => {
+                            let _ = app.emit("library://changed", ScanFinished { report });
+                        }
+                        Err(e) => {
+                            let _ = app.emit("app://error", format!("Library scan failed: {e}"));
+                        }
+                    }
+                    if !state.rescan_again.swap(false, Ordering::SeqCst) {
+                        state.scanning.store(false, Ordering::SeqCst);
+                        break;
+                    }
+                }
+            })
+            .expect("spawn scan thread");
+    }
+
+    pub fn is_scanning(&self) -> bool {
+        self.scanning.load(Ordering::SeqCst)
+    }
+
+    /// Hook the Windows media overlay (media keys, volume flyout) to the main window.
+    pub fn attach_media_overlay(app: &AppHandle) {
+        let state = app.state::<AppState>();
+        #[cfg(windows)]
+        let hwnd = app.get_webview_window("main").and_then(|w| w.hwnd().ok()).map(|h| h.0);
+        #[cfg(not(windows))]
+        let hwnd = None;
+
+        // Actions go through a channel so overlay callbacks never re-enter the player's locks.
+        let (tx, rx) = std::sync::mpsc::channel::<MediaAction>();
+        let player = state.player.clone();
+        std::thread::Builder::new()
+            .name("media-keys".into())
+            .spawn(move || {
+                for a in rx {
+                    match a {
+                        MediaAction::Toggle => player.toggle(),
+                        MediaAction::Play => player.play(),
+                        MediaAction::Pause => player.pause(),
+                        MediaAction::Stop => player.stop(),
+                        MediaAction::Next => player.next(),
+                        MediaAction::Previous => player.previous(),
+                        MediaAction::SeekTo(s) => player.seek(s),
+                        MediaAction::SeekBy(d) => player.seek(player.snapshot().position + d),
+                    }
+                }
+            })
+            .expect("spawn media key thread");
+        match MediaOverlay::new(hwnd, state.artwork_dir.clone(), move |a| {
+            let _ = tx.send(a);
+        }) {
+            Ok(overlay) => state.player.attach_media(overlay),
+            Err(e) => log::warn!("media overlay unavailable: {e}"),
+        }
+    }
+}

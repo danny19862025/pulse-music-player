@@ -2,7 +2,7 @@
 //! runtime exactly as the UI would, without opening a real window.
 
 use tauri::ipc::{CallbackFn, InvokeBody};
-use tauri::test::{get_ipc_response, mock_builder, mock_context, noop_assets, INVOKE_KEY};
+use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder, mock_context, noop_assets};
 use tauri::webview::InvokeRequest;
 
 #[test]
@@ -11,9 +11,8 @@ fn ui_can_invoke_app_info() {
         .invoke_handler(tauri::generate_handler![resonance_lib::app_info::app_info])
         .build(mock_context(noop_assets()))
         .expect("mock app builds");
-    let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
-        .build()
-        .expect("mock webview builds");
+    let webview =
+        tauri::WebviewWindowBuilder::new(&app, "main", Default::default()).build().expect("mock webview builds");
 
     let res = get_ipc_response(
         &webview,

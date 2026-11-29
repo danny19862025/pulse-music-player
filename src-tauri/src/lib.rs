@@ -1,17 +1,90 @@
 //! Resonance core.
 //!
-//! Module layout follows docs/PLAN.md §4. Each module is filled in during the
-//! phase that owns it; Phase 0 only establishes the skeleton and the IPC path.
+//! Module layout follows docs/PLAN.md §4.
 
+pub mod app;
 pub mod app_info;
 pub mod audio;
+pub mod commands;
 pub mod library;
+pub mod player;
+pub mod settings;
+
+use tauri::Manager;
 
 /// Entry point shared by the desktop binary (and, later, other targets).
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![app_info::app_info])
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let handle = app.handle().clone();
+            let state = app::AppState::init(&handle)?;
+            app.manage(state);
+            app::AppState::attach_media_overlay(&handle);
+            app::AppState::restart_watcher(&handle);
+            // Pick up changes made while the app was closed.
+            if !app.state::<app::AppState>().folders().is_empty() {
+                app::AppState::start_scan(&handle);
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { .. } = event
+                && window.label() == "main"
+            {
+                let state = window.state::<app::AppState>();
+                state.save_session();
+                let _ = state.save_settings();
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            app_info::app_info,
+            commands::library_stats,
+            commands::library_albums,
+            commands::library_recent,
+            commands::library_artists,
+            commands::library_artist_albums,
+            commands::library_album_tracks,
+            commands::library_tracks,
+            commands::library_search,
+            commands::library_info,
+            commands::library_add_folder,
+            commands::library_remove_folder,
+            commands::library_rescan,
+            commands::library_set_watch,
+            commands::player_snapshot,
+            commands::player_play_tracks,
+            commands::player_play_album,
+            commands::player_play_playlist,
+            commands::player_enqueue,
+            commands::player_toggle,
+            commands::player_next,
+            commands::player_previous,
+            commands::player_stop,
+            commands::player_seek,
+            commands::player_set_volume,
+            commands::player_set_shuffle,
+            commands::player_set_repeat,
+            commands::queue_get,
+            commands::queue_jump,
+            commands::queue_remove,
+            commands::queue_move,
+            commands::queue_clear,
+            commands::playlists_list,
+            commands::playlist_create,
+            commands::playlist_rename,
+            commands::playlist_delete,
+            commands::playlist_tracks,
+            commands::playlist_add,
+            commands::playlist_set,
+            commands::playlist_import,
+            commands::playlist_export,
+            commands::settings_get,
+            commands::settings_set_audio,
+            commands::settings_set_ui,
+            commands::audio_devices,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");
 }

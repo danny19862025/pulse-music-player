@@ -2,8 +2,8 @@
 //! lock-free ring buffer, applies volume and counts frames — it never locks,
 //! allocates or decodes.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use serde::Serialize;
 
@@ -101,9 +101,20 @@ pub trait Output {
 /// Opens outputs. Abstracted so the engine can be tested without a sound card.
 pub trait OutputFactory: Send {
     /// Shared mode at the device's own rate.
-    fn open_shared(&mut self, device: Option<&str>, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String>;
+    fn open_shared(
+        &mut self,
+        device: Option<&str>,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String>;
     /// Exclusive (bit-perfect) mode at exactly `format`.
-    fn open_exclusive(&mut self, device: Option<&str>, format: OutputFormat, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String>;
+    fn open_exclusive(
+        &mut self,
+        device: Option<&str>,
+        format: OutputFormat,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String>;
 }
 
 // ───────────────────────────── cpal (shared mode) ─────────────────────────────
@@ -173,7 +184,12 @@ pub mod cpal_backend {
         Ok(Box::new(CpalOutput { _stream: stream, format, name }))
     }
 
-    fn build<T>(dev: &cpal::Device, config: &cpal::StreamConfig, mut ring: SampleConsumer, shared: Arc<Shared>) -> Result<cpal::Stream, String>
+    fn build<T>(
+        dev: &cpal::Device,
+        config: &cpal::StreamConfig,
+        mut ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<cpal::Stream, String>
     where
         T: SizedSample + FromSample<f32>,
     {
@@ -182,7 +198,7 @@ pub mod cpal_backend {
         let mut gain = shared.volume() * shared.volume();
         let mut scratch: Vec<f32> = vec![0.0; 16_384];
         dev.build_output_stream::<T, _, _>(
-            config.clone(),
+            *config,
             move |data: &mut [T], _| {
                 if scratch.len() < data.len() {
                     // Only happens if the device changes its period; one-off allocation.
@@ -249,7 +265,12 @@ pub mod wasapi_exclusive {
         F32,
     }
 
-    pub fn open(device: Option<&str>, format: OutputFormat, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String> {
+    pub fn open(
+        device: Option<&str>,
+        format: OutputFormat,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String> {
         let stop = Arc::new(AtomicBool::new(false));
         let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<(String, u16), String>>();
         let device = device.map(str::to_string);
@@ -289,7 +310,9 @@ pub mod wasapi_exclusive {
         let _ = wasapi::initialize_mta();
         let enumerator = DeviceEnumerator::new().map_err(e)?;
         let device = match &device_id {
-            Some(id) => find_by_id(&enumerator, id).unwrap_or(enumerator.get_default_device(Direction::Render).map_err(e)?),
+            Some(id) => {
+                find_by_id(&enumerator, id).unwrap_or(enumerator.get_default_device(Direction::Render).map_err(e)?)
+            }
             None => enumerator.get_default_device(Direction::Render).map_err(e)?,
         };
         let name = device.get_friendlyname().unwrap_or_else(|_| "Output".into());
@@ -336,7 +359,8 @@ pub mod wasapi_exclusive {
             bytes.reserve(frames * block_align);
             for &s in floats.iter() {
                 match packing {
-                    Packing::I16 => bytes.extend_from_slice(&((s * 32_768.0).round().clamp(-32_768.0, 32_767.0) as i16).to_le_bytes()),
+                    Packing::I16 => bytes
+                        .extend_from_slice(&((s * 32_768.0).round().clamp(-32_768.0, 32_767.0) as i16).to_le_bytes()),
                     Packing::I24In32 => {
                         let v = (s as f64 * 8_388_608.0).round().clamp(-8_388_608.0, 8_388_607.0) as i32;
                         bytes.extend_from_slice(&(v << 8).to_le_bytes());
@@ -373,9 +397,9 @@ pub mod wasapi_exclusive {
     fn find_by_id(enumerator: &DeviceEnumerator, id: &str) -> Option<wasapi::Device> {
         let coll = enumerator.get_device_collection(Direction::Render).ok()?;
         let n = coll.get_nbr_devices().ok()?;
-        (0..n).filter_map(|i| coll.get_device_at_index(i).ok()).find(|d| {
-            d.get_id().ok().is_some_and(|wid| id.ends_with(&wid) || id == wid)
-        })
+        (0..n)
+            .filter_map(|i| coll.get_device_at_index(i).ok())
+            .find(|d| d.get_id().ok().is_some_and(|wid| id.ends_with(&wid) || id == wid))
     }
 }
 
@@ -383,12 +407,23 @@ pub mod wasapi_exclusive {
 pub struct SystemOutputs;
 
 impl OutputFactory for SystemOutputs {
-    fn open_shared(&mut self, device: Option<&str>, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String> {
+    fn open_shared(
+        &mut self,
+        device: Option<&str>,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String> {
         cpal_backend::open(device, ring, shared)
     }
 
     #[allow(unused_variables)]
-    fn open_exclusive(&mut self, device: Option<&str>, format: OutputFormat, ring: SampleConsumer, shared: Arc<Shared>) -> Result<Box<dyn Output>, String> {
+    fn open_exclusive(
+        &mut self,
+        device: Option<&str>,
+        format: OutputFormat,
+        ring: SampleConsumer,
+        shared: Arc<Shared>,
+    ) -> Result<Box<dyn Output>, String> {
         #[cfg(windows)]
         {
             wasapi_exclusive::open(device, format, ring, shared)

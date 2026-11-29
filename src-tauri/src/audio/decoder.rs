@@ -49,23 +49,17 @@ impl Decoder {
         if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
             hint.with_extension(ext);
         }
-        let format = symphonia::default::get_probe().probe(
-            &hint,
-            mss,
-            FormatOptions::default(),
-            MetadataOptions::default(),
-        )?;
-        let track = format
-            .default_track(TrackType::Audio)
-            .ok_or_else(|| DecodeError::Unsupported("no audio track".into()))?;
+        let format =
+            symphonia::default::get_probe().probe(&hint, mss, FormatOptions::default(), MetadataOptions::default())?;
+        let track =
+            format.default_track(TrackType::Audio).ok_or_else(|| DecodeError::Unsupported("no audio track".into()))?;
         let params = track
             .codec_params
             .as_ref()
             .and_then(|p| p.audio())
             .ok_or_else(|| DecodeError::Unsupported("no audio codec parameters".into()))?
             .clone();
-        let decoder = symphonia::default::get_codecs()
-            .make_audio_decoder(&params, &AudioDecoderOptions::default())?;
+        let decoder = symphonia::default::get_codecs().make_audio_decoder(&params, &AudioDecoderOptions::default())?;
         let rate = params.sample_rate.ok_or_else(|| DecodeError::Unsupported("unknown sample rate".into()))?;
         let channels = params.channels.as_ref().map_or(2, |c| c.count()).max(1);
         Ok(Self {
@@ -164,9 +158,7 @@ impl Decoder {
     pub fn seek(&mut self, seconds: f64) -> Result<f64, DecodeError> {
         let time = Time::try_from_secs_f64(seconds.max(0.0))
             .ok_or_else(|| DecodeError::Unsupported("bad seek time".into()))?;
-        let seeked = self
-            .format
-            .seek(SeekMode::Accurate, SeekTo::Time { time, track_id: Some(self.track_id) })?;
+        let seeked = self.format.seek(SeekMode::Accurate, SeekTo::Time { time, track_id: Some(self.track_id) })?;
         self.decoder.reset();
         self.pending.clear();
         self.pending_pos = 0;

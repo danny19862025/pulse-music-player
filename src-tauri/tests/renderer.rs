@@ -4,7 +4,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 
-use common::{write_sine_segment, write_tagged, Fixture};
+use common::{Fixture, write_sine_segment, write_tagged};
 use resonance_lib::audio::dsp::{GainTags, ReplayGainMode, ReplayGainSettings};
 use resonance_lib::audio::renderer::{OutputFormat, PlayItem, RenderEvent, RenderSettings, Renderer};
 
@@ -12,7 +12,14 @@ const STEREO_44: OutputFormat = OutputFormat { rate: 44_100, channels: 2 };
 const STEREO_48: OutputFormat = OutputFormat { rate: 48_000, channels: 2 };
 
 fn item(id: u64, path: &Path) -> PlayItem {
-    PlayItem { entry_id: id, track_id: id as i64, path: path.to_path_buf(), gain: GainTags::default(), album: None, track_no: None }
+    PlayItem {
+        entry_id: id,
+        track_id: id as i64,
+        path: path.to_path_buf(),
+        gain: GainTags::default(),
+        album: None,
+        track_no: None,
+    }
 }
 
 fn plain() -> RenderSettings {
@@ -172,7 +179,10 @@ fn replaygain_scales_the_signal() {
     write_sine_segment(&a, 0, 44_100, 440.0, 44_100);
     let mut it = item(1, &a);
     it.gain = GainTags { track_gain: Some(-6.0206), ..Default::default() };
-    let s = RenderSettings { replaygain: ReplayGainSettings { mode: ReplayGainMode::Track, ..Default::default() }, ..plain() };
+    let s = RenderSettings {
+        replaygain: ReplayGainSettings { mode: ReplayGainMode::Track, ..Default::default() },
+        ..plain()
+    };
     let (out, _) = render_all(STEREO_44, s, vec![it]);
     let peak = out.iter().fold(0f32, |m, v| m.max(v.abs()));
     assert!((peak - 0.25).abs() < 0.01, "0.5 peak halved to {peak}");

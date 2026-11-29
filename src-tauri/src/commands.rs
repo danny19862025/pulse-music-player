@@ -1,0 +1,326 @@
+//! IPC commands called by the UI. Everything here is local-library only.
+
+use std::path::PathBuf;
+
+use serde::Serialize;
+use tauri::{AppHandle, State};
+
+use crate::app::AppState;
+use crate::audio::output::{DeviceInfo, cpal_backend};
+use crate::library::playlists::{ImportReport, Playlist};
+use crate::library::{Album, Artist, LibraryStats, SearchResults, Track};
+use crate::player::Snapshot;
+use crate::player::queue::Repeat;
+use crate::settings::{AppSettings, AudioSettings};
+
+type Res<T> = Result<T, String>;
+
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+// ───────────────────────────── library ─────────────────────────────
+
+#[tauri::command]
+pub fn library_stats(s: State<AppState>) -> Res<LibraryStats> {
+    s.db.lock().unwrap().stats().map_err(err)
+}
+
+#[tauri::command]
+pub fn library_albums(s: State<AppState>) -> Res<Vec<Album>> {
+    s.db.lock().unwrap().albums().map_err(err)
+}
+
+#[tauri::command]
+pub fn library_recent(s: State<AppState>, limit: u32) -> Res<Vec<Album>> {
+    s.db.lock().unwrap().recently_added(limit).map_err(err)
+}
+
+#[tauri::command]
+pub fn library_artists(s: State<AppState>) -> Res<Vec<Artist>> {
+    s.db.lock().unwrap().artists().map_err(err)
+}
+
+#[tauri::command]
+pub fn library_artist_albums(s: State<AppState>, name: String) -> Res<Vec<Album>> {
+    s.db.lock().unwrap().artist_albums(&name).map_err(err)
+}
+
+#[tauri::command]
+pub fn library_album_tracks(s: State<AppState>, album_id: i64) -> Res<Vec<Track>> {
+    s.db.lock().unwrap().album_tracks(album_id).map_err(err)
+}
+
+#[tauri::command]
+pub fn library_tracks(s: State<AppState>, limit: u32, offset: u32) -> Res<Vec<Track>> {
+    s.db.lock().unwrap().tracks(limit, offset).map_err(err)
+}
+
+#[tauri::command]
+pub fn library_search(s: State<AppState>, query: String) -> Res<SearchResults> {
+    s.db.lock().unwrap().search(&query, 100).map_err(err)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryInfo {
+    folders: Vec<PathBuf>,
+    scanning: bool,
+    artwork_dir: PathBuf,
+    watch_folders: bool,
+}
+
+#[tauri::command]
+pub fn library_info(s: State<AppState>) -> LibraryInfo {
+    let st = s.settings.lock().unwrap();
+    LibraryInfo {
+        folders: st.music_folders.clone(),
+        scanning: s.is_scanning(),
+        artwork_dir: s.artwork_dir.clone(),
+        watch_folders: st.watch_folders,
+    }
+}
+
+#[tauri::command]
+pub fn library_add_folder(app: AppHandle, s: State<AppState>, path: PathBuf) -> Res<()> {
+    if !path.is_dir() {
+        return Err(format!("{} is not a folder", path.display()));
+    }
+    {
+        let mut st = s.settings.lock().unwrap();
+        if st.music_folders.iter().any(|f| path.starts_with(f)) {
+            return Err("That folder is already in your library.".into());
+        }
+        // Adding a parent replaces any of its sub-folders.
+        st.music_folders.retain(|f| !f.starts_with(&path));
+        st.music_folders.push(path);
+    }
+    s.save_settings()?;
+    AppState::restart_watcher(&app);
+    AppState::start_scan(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn library_remove_folder(app: AppHandle, s: State<AppState>, path: PathBuf) -> Res<usize> {
+    s.settings.lock().unwrap().music_folders.retain(|f| f != &path);
+    s.save_settings()?;
+    let removed = crate::library::scanner::forget_root(&mut s.db.lock().unwrap(), &path).map_err(err)?;
+    AppState::restart_watcher(&app);
+    Ok(removed)
+}
+
+#[tauri::command]
+pub fn library_rescan(app: AppHandle) {
+    AppState::start_scan(&app);
+}
+
+#[tauri::command]
+pub fn library_set_watch(app: AppHandle, s: State<AppState>, enabled: bool) -> Res<()> {
+    s.settings.lock().unwrap().watch_folders = enabled;
+    s.save_settings()?;
+    AppState::restart_watcher(&app);
+    Ok(())
+}
+
+// ───────────────────────────── player ─────────────────────────────
+
+#[tauri::command]
+pub fn player_snapshot(s: State<AppState>) -> Snapshot {
+    s.player.snapshot()
+}
+
+#[tauri::command]
+pub fn player_play_tracks(s: State<AppState>, track_ids: Vec<i64>, start: usize) {
+    s.player.play_tracks(&track_ids, start);
+}
+
+#[tauri::command]
+pub fn player_play_album(s: State<AppState>, album_id: i64, start: usize) -> Res<()> {
+    let ids: Vec<i64> = s.db.lock().unwrap().album_tracks(album_id).map_err(err)?.iter().map(|t| t.id).collect();
+    s.player.play_tracks(&ids, start);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn player_play_playlist(s: State<AppState>, playlist_id: i64, start: usize) -> Res<()> {
+    let ids = s.db.lock().unwrap().playlist_track_ids(playlist_id).map_err(err)?;
+    s.player.play_tracks(&ids, start);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn player_enqueue(s: State<AppState>, track_ids: Vec<i64>, next: bool) {
+    s.player.enqueue(&track_ids, next);
+}
+
+#[tauri::command]
+pub fn player_toggle(s: State<AppState>) {
+    s.player.toggle();
+}
+
+#[tauri::command]
+pub fn player_next(s: State<AppState>) {
+    s.player.next();
+}
+
+#[tauri::command]
+pub fn player_previous(s: State<AppState>) {
+    s.player.previous();
+}
+
+#[tauri::command]
+pub fn player_stop(s: State<AppState>) {
+    s.player.stop();
+}
+
+#[tauri::command]
+pub fn player_seek(s: State<AppState>, secs: f64) {
+    s.player.seek(secs);
+}
+
+#[tauri::command]
+pub fn player_set_volume(s: State<AppState>, volume: f32) -> Res<()> {
+    s.player.set_volume(volume);
+    s.settings.lock().unwrap().volume = volume.clamp(0.0, 1.0);
+    s.save_settings()
+}
+
+#[tauri::command]
+pub fn player_set_shuffle(s: State<AppState>, on: bool) {
+    s.player.set_shuffle(on);
+}
+
+#[tauri::command]
+pub fn player_set_repeat(s: State<AppState>, mode: Repeat) {
+    s.player.set_repeat(mode);
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QueueItem {
+    entry_id: u64,
+    track: Track,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QueueView {
+    items: Vec<QueueItem>,
+    current_index: Option<usize>,
+}
+
+#[tauri::command]
+pub fn queue_get(s: State<AppState>) -> Res<QueueView> {
+    let (entries, current_index) = s.player.queue();
+    let ids: Vec<i64> = entries.iter().map(|e| e.track_id).collect();
+    let tracks = s.db.lock().unwrap().tracks_by_ids(&ids).map_err(err)?;
+    let items = entries
+        .iter()
+        .filter_map(|e| {
+            tracks.iter().find(|t| t.id == e.track_id).map(|t| QueueItem { entry_id: e.entry_id, track: t.clone() })
+        })
+        .collect();
+    Ok(QueueView { items, current_index })
+}
+
+#[tauri::command]
+pub fn queue_jump(s: State<AppState>, entry_id: u64) {
+    s.player.jump(entry_id);
+}
+
+#[tauri::command]
+pub fn queue_remove(s: State<AppState>, entry_ids: Vec<u64>) {
+    s.player.queue_remove(&entry_ids);
+}
+
+#[tauri::command]
+pub fn queue_move(s: State<AppState>, from: usize, to: usize) {
+    s.player.queue_move(from, to);
+}
+
+#[tauri::command]
+pub fn queue_clear(s: State<AppState>) {
+    s.player.queue_clear();
+}
+
+// ───────────────────────────── playlists ─────────────────────────────
+
+#[tauri::command]
+pub fn playlists_list(s: State<AppState>) -> Res<Vec<Playlist>> {
+    s.db.lock().unwrap().playlists().map_err(err)
+}
+
+#[tauri::command]
+pub fn playlist_create(s: State<AppState>, name: String, track_ids: Option<Vec<i64>>) -> Res<i64> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("Playlist name can't be empty.".into());
+    }
+    let mut db = s.db.lock().unwrap();
+    let id = db.create_playlist(name).map_err(err)?;
+    if let Some(ids) = track_ids {
+        db.add_to_playlist(id, &ids).map_err(err)?;
+    }
+    Ok(id)
+}
+
+#[tauri::command]
+pub fn playlist_rename(s: State<AppState>, id: i64, name: String) -> Res<()> {
+    s.db.lock().unwrap().rename_playlist(id, &name).map_err(err)
+}
+
+#[tauri::command]
+pub fn playlist_delete(s: State<AppState>, id: i64) -> Res<()> {
+    s.db.lock().unwrap().delete_playlist(id).map_err(err)
+}
+
+#[tauri::command]
+pub fn playlist_tracks(s: State<AppState>, id: i64) -> Res<Vec<Track>> {
+    s.db.lock().unwrap().playlist_tracks(id).map_err(err)
+}
+
+#[tauri::command]
+pub fn playlist_add(s: State<AppState>, id: i64, track_ids: Vec<i64>) -> Res<()> {
+    s.db.lock().unwrap().add_to_playlist(id, &track_ids).map_err(err)
+}
+
+#[tauri::command]
+pub fn playlist_set(s: State<AppState>, id: i64, track_ids: Vec<i64>) -> Res<()> {
+    s.db.lock().unwrap().set_playlist_tracks(id, &track_ids).map_err(err)
+}
+
+#[tauri::command]
+pub fn playlist_import(s: State<AppState>, path: PathBuf) -> Res<ImportReport> {
+    s.db.lock().unwrap().import_m3u(&path)
+}
+
+#[tauri::command]
+pub fn playlist_export(s: State<AppState>, id: i64, path: PathBuf) -> Res<usize> {
+    s.db.lock().unwrap().export_m3u(id, &path)
+}
+
+// ───────────────────────────── settings ─────────────────────────────
+
+#[tauri::command]
+pub fn settings_get(s: State<AppState>) -> AppSettings {
+    s.settings.lock().unwrap().clone()
+}
+
+#[tauri::command]
+pub fn settings_set_audio(s: State<AppState>, audio: AudioSettings) -> Res<()> {
+    s.player.apply_audio_settings(&audio);
+    s.settings.lock().unwrap().audio = audio;
+    s.save_settings()
+}
+
+#[tauri::command]
+pub fn settings_set_ui(s: State<AppState>, ui: serde_json::Value) -> Res<()> {
+    s.settings.lock().unwrap().ui = ui;
+    s.save_settings()
+}
+
+#[tauri::command]
+pub fn audio_devices() -> Vec<DeviceInfo> {
+    cpal_backend::list_devices()
+}

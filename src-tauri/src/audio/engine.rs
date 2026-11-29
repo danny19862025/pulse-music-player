@@ -3,8 +3,8 @@
 //! (not merely decoded) through events.
 
 use std::collections::VecDeque;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -49,17 +49,33 @@ pub enum PlaybackState {
 pub enum EngineEvent {
     /// `entry_id` is now audible.
     #[serde(rename_all = "camelCase")]
-    TrackStarted { entry_id: u64 },
+    TrackStarted {
+        entry_id: u64,
+    },
     #[serde(rename_all = "camelCase")]
-    Position { entry_id: u64, secs: f64 },
-    State { state: PlaybackState },
+    Position {
+        entry_id: u64,
+        secs: f64,
+    },
+    State {
+        state: PlaybackState,
+    },
     /// The last queued item finished playing.
     EndOfQueue,
     #[serde(rename_all = "camelCase")]
-    TrackFailed { entry_id: u64, error: String },
+    TrackFailed {
+        entry_id: u64,
+        error: String,
+    },
     #[serde(rename_all = "camelCase")]
-    Output { description: String, format: OutputFormat, exclusive: bool },
-    OutputError { message: String },
+    Output {
+        description: String,
+        format: OutputFormat,
+        exclusive: bool,
+    },
+    OutputError {
+        message: String,
+    },
 }
 
 pub struct Engine {
@@ -68,7 +84,12 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn start(factory: Box<dyn OutputFactory>, events: Sender<EngineEvent>, settings: RenderSettings, volume: f32) -> Self {
+    pub fn start(
+        factory: Box<dyn OutputFactory>,
+        events: Sender<EngineEvent>,
+        settings: RenderSettings,
+        volume: f32,
+    ) -> Self {
         let (tx, rx) = crossbeam_channel::unbounded();
         let thread = std::thread::Builder::new()
             .name("audio-engine".into())
@@ -120,7 +141,12 @@ struct Worker {
 }
 
 impl Worker {
-    fn new(factory: Box<dyn OutputFactory>, events: Sender<EngineEvent>, settings: RenderSettings, volume: f32) -> Self {
+    fn new(
+        factory: Box<dyn OutputFactory>,
+        events: Sender<EngineEvent>,
+        settings: RenderSettings,
+        volume: f32,
+    ) -> Self {
         let shared = Shared::new();
         shared.set_volume(volume);
         Self {
@@ -149,7 +175,8 @@ impl Worker {
     fn run(mut self, rx: Receiver<Command>) {
         loop {
             // Sleep briefly when there is nothing to do; wake immediately on a command.
-            let wait = if self.state == PlaybackState::Playing { Duration::from_millis(5) } else { Duration::from_millis(50) };
+            let wait =
+                if self.state == PlaybackState::Playing { Duration::from_millis(5) } else { Duration::from_millis(50) };
             match rx.recv_timeout(wait) {
                 Ok(Command::Shutdown) | Err(RecvTimeoutError::Disconnected) => break,
                 Ok(cmd) => {
@@ -172,7 +199,10 @@ impl Worker {
         match cmd {
             Command::Play(item, offset) => {
                 if self.output.is_none() && !self.open_output(None) {
-                    self.emit(EngineEvent::TrackFailed { entry_id: item.entry_id, error: "no audio output available".into() });
+                    self.emit(EngineEvent::TrackFailed {
+                        entry_id: item.entry_id,
+                        error: "no audio output available".into(),
+                    });
                     return;
                 }
                 self.flush();
@@ -356,6 +386,10 @@ impl Worker {
             }
             budget = budget.saturating_sub(n);
         }
+        // Everything requested failed to open: finish instead of "playing" silence forever.
+        if self.renderer.is_idle() && self.end_at.is_none() && self.state == PlaybackState::Playing {
+            self.end_at = Some(self.renderer.frames_out());
+        }
         self.check_pending_format();
     }
 
@@ -400,14 +434,15 @@ impl Worker {
             self.audible = Some(m);
             self.last_position = Instant::now() - POSITION_EVERY; // report position right away
         }
-        if let Some(end) = self.end_at {
-            if played >= end && self.markers.is_empty() {
-                self.end_at = None;
-                self.audible = None;
-                self.set_state(PlaybackState::Stopped);
-                self.emit(EngineEvent::EndOfQueue);
-                return;
-            }
+        if let Some(end) = self.end_at
+            && played >= end
+            && self.markers.is_empty()
+        {
+            self.end_at = None;
+            self.audible = None;
+            self.set_state(PlaybackState::Stopped);
+            self.emit(EngineEvent::EndOfQueue);
+            return;
         }
         if self.state == PlaybackState::Playing && self.last_position.elapsed() >= POSITION_EVERY {
             if let Some((entry_id, secs)) = self.audible_position() {

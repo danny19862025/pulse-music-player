@@ -52,10 +52,11 @@ pub fn replaygain_factor(s: &ReplayGainSettings, t: &GainTags) -> f32 {
         None => s.untagged_db,
     };
     let mut factor = db_to_linear(db);
-    if s.prevent_clipping && gain.is_some() {
-        if let Some(p) = peak.filter(|p| *p > 0.0) {
-            factor = factor.min(1.0 / p);
-        }
+    if s.prevent_clipping
+        && gain.is_some()
+        && let Some(p) = peak.filter(|p| *p > 0.0)
+    {
+        factor = factor.min(1.0 / p);
     }
     factor
 }
@@ -210,7 +211,8 @@ mod tests {
 
     #[test]
     fn replaygain_modes_and_fallbacks() {
-        let tags = GainTags { track_gain: Some(-3.0), track_peak: Some(0.5), album_gain: Some(-6.0), album_peak: Some(0.5) };
+        let tags =
+            GainTags { track_gain: Some(-3.0), track_peak: Some(0.5), album_gain: Some(-6.0), album_peak: Some(0.5) };
         let mut s = ReplayGainSettings::default();
         assert!(close(replaygain_factor(&s, &tags), db_to_linear(-6.0)));
         s.mode = ReplayGainMode::Track;

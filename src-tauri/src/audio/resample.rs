@@ -2,7 +2,9 @@
 //! Exclusive (bit-perfect) mode never resamples.
 
 use rubato::audioadapter_buffers::direct::InterleavedSlice;
-use rubato::{Async, FixedAsync, Indexing, Resampler, SincInterpolationParameters, SincInterpolationType, WindowFunction};
+use rubato::{
+    Async, FixedAsync, Indexing, Resampler, SincInterpolationParameters, SincInterpolationType, WindowFunction,
+};
 
 const CHUNK: usize = 1024;
 
@@ -79,7 +81,8 @@ impl StreamResampler {
         };
         let input = InterleavedSlice::new(src, self.channels, frames_needed).expect("input adapter");
         let out_frames = self.output.len() / self.channels;
-        let mut output = InterleavedSlice::new_mut(&mut self.output, self.channels, out_frames).expect("output adapter");
+        let mut output =
+            InterleavedSlice::new_mut(&mut self.output, self.channels, out_frames).expect("output adapter");
         let indexing = Indexing { input_offset: 0, output_offset: 0, partial_len: partial, active_channels_mask: None };
         let (_, produced) = self
             .inner
@@ -111,9 +114,8 @@ mod tests {
     #[test]
     fn preserves_a_sine_wave() {
         let (from, to) = (44_100u32, 48_000u32);
-        let input: Vec<f32> = (0..from as usize)
-            .map(|i| (i as f32 * 1000.0 * std::f32::consts::TAU / from as f32).sin() * 0.5)
-            .collect();
+        let input: Vec<f32> =
+            (0..from as usize).map(|i| (i as f32 * 1000.0 * std::f32::consts::TAU / from as f32).sin() * 0.5).collect();
         let mut rs = StreamResampler::new(from, to, 1);
         let mut out = vec![];
         rs.push(&input, &mut out);

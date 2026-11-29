@@ -68,11 +68,8 @@ pub fn scan(
             }
             let key = path.to_string_lossy().into_owned();
             let stamp = entry.metadata().ok().map(|m| {
-                let mtime = m
-                    .modified()
-                    .ok()
-                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                    .map_or(0, |d| d.as_secs() as i64);
+                let mtime =
+                    m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
                 (mtime, m.len())
             });
             match (known.get(&key), stamp) {
@@ -93,7 +90,7 @@ pub fn scan(
             .map(|(path, is_new)| {
                 let r = read_one(path, artwork_dir);
                 let n = done.fetch_add(1, Ordering::Relaxed) + 1;
-                if n % 50 == 0 || n == total {
+                if n.is_multiple_of(50) || n == total {
                     progress(ScanProgress { done: n, total });
                 }
                 (path, *is_new, r)
@@ -104,7 +101,11 @@ pub fn scan(
         for (path, is_new, r) in results {
             match r {
                 Ok(m) => {
-                    if is_new { report.added += 1 } else { report.updated += 1 }
+                    if is_new {
+                        report.added += 1
+                    } else {
+                        report.updated += 1
+                    }
                     metas.push(m);
                 }
                 Err(e) => report.errors.push((path.to_string_lossy().into_owned(), e)),
@@ -153,9 +154,16 @@ pub fn cache_artwork(bytes: &[u8], dir: &Path) -> std::io::Result<String> {
     let path = dir.join(&name);
     if !path.exists() {
         // Write to a temp name first so a crash never leaves a half-written image.
-        let tmp = dir.join(format!("{name}.tmp"));
+        // The temp name is unique per thread: tracks sharing a cover are read in parallel.
+        let tmp = dir.join(format!("{name}.{:?}.tmp", std::thread::current().id()).replace(['(', ')', ' '], ""));
         fs::write(&tmp, bytes)?;
-        fs::rename(tmp, &path)?;
+        if let Err(e) = fs::rename(&tmp, &path) {
+            let _ = fs::remove_file(&tmp);
+            // Another thread won the race with identical content: that's fine.
+            if !path.exists() {
+                return Err(e);
+            }
+        }
     }
     Ok(name)
 }

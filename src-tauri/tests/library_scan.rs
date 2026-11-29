@@ -2,8 +2,8 @@ mod common;
 
 use std::fs;
 
-use common::{write_tagged, Fixture, FAKE_PNG};
-use resonance_lib::library::{scanner, Db};
+use common::{FAKE_PNG, Fixture, write_tagged};
+use resonance_lib::library::{Db, scanner};
 
 fn noop(_: scanner::ScanProgress) {}
 
@@ -12,8 +12,20 @@ fn scans_tags_artwork_and_replaygain_from_real_files() {
     let music = tempfile::tempdir().unwrap();
     let cache = tempfile::tempdir().unwrap();
     let a = music.path().join("Fixture Band/Fixture Album");
-    write_tagged(&a.join("01.wav"), &Fixture { title: "First", track: 1, cover: Some(FAKE_PNG), rg_track_gain: Some("-6.50 dB"), ..Default::default() });
-    write_tagged(&a.join("02.wav"), &Fixture { title: "Second", track: 2, cover: Some(FAKE_PNG), ..Default::default() });
+    write_tagged(
+        &a.join("01.wav"),
+        &Fixture {
+            title: "First",
+            track: 1,
+            cover: Some(FAKE_PNG),
+            rg_track_gain: Some("-6.50 dB"),
+            ..Default::default()
+        },
+    );
+    write_tagged(
+        &a.join("02.wav"),
+        &Fixture { title: "Second", track: 2, cover: Some(FAKE_PNG), ..Default::default() },
+    );
     fs::write(a.join("cover.jpg"), b"not audio").unwrap();
     fs::write(a.join("notes.txt"), b"ignored").unwrap();
 
@@ -46,7 +58,10 @@ fn rescans_are_incremental_and_handle_changes_and_deletions() {
     let cache = tempfile::tempdir().unwrap();
     let roots = [music.path().to_path_buf()];
     for i in 1..=3 {
-        write_tagged(&music.path().join(format!("{i}.wav")), &Fixture { title: "Song", track: i, ..Default::default() });
+        write_tagged(
+            &music.path().join(format!("{i}.wav")),
+            &Fixture { title: "Song", track: i, ..Default::default() },
+        );
     }
     let mut db = Db::open_in_memory().unwrap();
     scanner::scan(&mut db, &roots, cache.path(), noop).unwrap();
@@ -92,4 +107,24 @@ fn forgetting_a_root_only_removes_its_tracks() {
     assert_eq!(scanner::forget_root(&mut db, a.path()).unwrap(), 1);
     let albums: Vec<_> = db.albums().unwrap().into_iter().map(|a| a.title).collect();
     assert_eq!(albums, ["B"]);
+}
+
+#[test]
+fn shared_cover_art_survives_parallel_scanning() {
+    // Many tracks with the same cover, read in parallel, must all get it.
+    let music = tempfile::tempdir().unwrap();
+    let cache = tempfile::tempdir().unwrap();
+    for i in 1..=40 {
+        write_tagged(
+            &music.path().join(format!("{i:02}.wav")),
+            &Fixture { track: i, seconds: 0.05, cover: Some(FAKE_PNG), ..Default::default() },
+        );
+    }
+    let mut db = Db::open_in_memory().unwrap();
+    scanner::scan(&mut db, &[music.path().to_path_buf()], cache.path(), noop).unwrap();
+    let tracks = db.tracks(100, 0).unwrap();
+    assert_eq!(tracks.len(), 40);
+    assert!(tracks.iter().all(|t| t.meta.artwork.is_some()), "every track has its cover");
+    let files: Vec<_> = fs::read_dir(cache.path()).unwrap().map(|e| e.unwrap().file_name()).collect();
+    assert_eq!(files.len(), 1, "one cached file, no leftover temp files: {files:?}");
 }
