@@ -9,6 +9,8 @@ import {
   type QueueView,
   type ScanReport,
   type Snapshot,
+  type SourceId,
+  type SourceStatus,
   type Stats,
 } from "./api";
 
@@ -22,7 +24,8 @@ export type View =
   | { kind: "recent" }
   | { kind: "playlist"; id: number }
   | { kind: "search"; query: string }
-  | { kind: "settings" };
+  | { kind: "settings" }
+  | { kind: "source"; id: SourceId };
 
 class Nav {
   stack = $state<View[]>([{ kind: "albums" }]);
@@ -132,6 +135,19 @@ class Library {
 }
 export const library = new Library();
 
+// ───────────── sources (each service is separate) ─────────────
+class Sources {
+  list = $state<SourceStatus[]>([]);
+  get(id: SourceId) {
+    return this.list.find((s) => s.id === id);
+  }
+  async refresh() {
+    const l = await attempt(api.sources());
+    if (l) this.list = l;
+  }
+}
+export const sources = new Sources();
+
 // ───────────── startup ─────────────
 export async function init() {
   await library.refresh();
@@ -143,6 +159,8 @@ export async function init() {
     if (!player.scrubbing) player.position = e.payload;
   });
   await listen("player://queue", () => player.refreshQueue());
+  await sources.refresh();
+  await listen("sources://changed", () => sources.refresh());
   await listen<string>("app://error", (e) => toasts.show(e.payload, "error", 6000));
   await listen<{ done: number; total: number }>("library://scan-progress", (e) => {
     library.scan = e.payload;

@@ -1,0 +1,241 @@
+//! Music sources (local files and streaming services) and the arbiter that
+//! guarantees only one of them plays at a time. Sources never share queues,
+//! content or audio; the arbiter is the only thing that knows about all of them.
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use serde::{Deserialize, Serialize};
+
+use crate::secrets::SecretStore;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SourceId {
+    Local,
+    Spotify,
+    Apple,
+    Youtube,
+}
+
+impl SourceId {
+    pub const ALL: [SourceId; 4] = [Self::Local, Self::Spotify, Self::Apple, Self::Youtube];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Local => "local",
+            Self::Spotify => "spotify",
+            Self::Apple => "apple",
+            Self::Youtube => "youtube",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Local => "Local files",
+            Self::Spotify => "Spotify",
+            Self::Apple => "Apple Music",
+            Self::Youtube => "YouTube",
+        }
+    }
+
+    /// The only secret names a source may store (the UI can't write arbitrary keys).
+    pub fn secret_keys(self) -> &'static [&'static str] {
+        match self {
+            Self::Local => &[],
+            Self::Spotify => &["access_token", "refresh_token"],
+            Self::Apple => &["musickit_private_key", "music_user_token"],
+            Self::Youtube => &["api_key", "oauth_client_secret", "access_token", "refresh_token"],
+        }
+    }
+}
+
+/// Non-secret per-service configuration, stored in settings.json.
+/// Anything that grants access (tokens, keys, secrets) goes to the credential store instead.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ServiceSettings {
+    pub spotify: SpotifyConfig,
+    pub apple: AppleConfig,
+    pub youtube: YoutubeConfig,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SpotifyConfig {
+    /// Public identifier of *your* Spotify developer app (not a secret with PKCE).
+    pub client_id: Option<String>,
+    /// Device to control (Spotify Connect device id).
+    pub device_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AppleConfig {
+    pub team_id: Option<String>,
+    pub key_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct YoutubeConfig {
+    pub oauth_client_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SourceStatus {
+    pub id: SourceId,
+    pub name: &'static str,
+    /// Built in this version of the app.
+    pub available: bool,
+    /// You've entered the app/developer details it needs.
+    pub configured: bool,
+    /// Signed in / authorised.
+    pub connected: bool,
+    pub active: bool,
+}
+
+pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, active: SourceId) -> SourceStatus {
+    let has = |k: &str| secrets.exists(id.key(), k);
+    let set = |v: &Option<String>| v.as_deref().is_some_and(|s| !s.trim().is_empty());
+    let (configured, connected) = match id {
+        SourceId::Local => (true, true),
+        SourceId::Spotify => (set(&cfg.spotify.client_id), has("refresh_token")),
+        SourceId::Apple => {
+            (set(&cfg.apple.team_id) && set(&cfg.apple.key_id) && has("musickit_private_key"), has("music_user_token"))
+        }
+        SourceId::Youtube => (has("api_key"), has("refresh_token")),
+    };
+    SourceStatus {
+        id,
+        name: id.name(),
+        // Streaming sources are switched on as each sub-phase lands (2b Spotify, 2d Apple, 2e YouTube).
+        available: id == SourceId::Local,
+        configured,
+        connected,
+        active: id == active,
+    }
+}
+
+/// Something that can be told to stop playing.
+pub trait SourceControl: Send + Sync {
+    fn pause(&self);
+}
+
+pub struct Arbiter {
+    active: Mutex<SourceId>,
+    controls: Mutex<HashMap<SourceId, Arc<dyn SourceControl>>>,
+}
+
+impl Default for Arbiter {
+    fn default() -> Self {
+        Self { active: Mutex::new(SourceId::Local), controls: Mutex::new(HashMap::new()) }
+    }
+}
+
+impl Arbiter {
+    pub fn register(&self, id: SourceId, control: Arc<dyn SourceControl>) {
+        self.controls.lock().unwrap().insert(id, control);
+    }
+
+    pub fn active(&self) -> SourceId {
+        *self.active.lock().unwrap()
+    }
+
+    /// `id` is about to play: pause every other source. Returns true if the active source changed.
+    pub fn activate(&self, id: SourceId) -> bool {
+        let changed = {
+            let mut a = self.active.lock().unwrap();
+            let changed = *a != id;
+            *a = id;
+            changed
+        };
+        // Pause outside the lock: a source's pause may itself report state changes.
+        let others: Vec<_> =
+            self.controls.lock().unwrap().iter().filter(|(k, _)| **k != id).map(|(_, c)| c.clone()).collect();
+        for c in others {
+            c.pause();
+        }
+        changed
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::secrets::MemoryStore;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[derive(Default)]
+    struct Counter(AtomicUsize);
+    impl SourceControl for Counter {
+        fn pause(&self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    #[test]
+    fn activating_a_source_pauses_all_others_and_never_itself() {
+        let arb = Arbiter::default();
+        let local = Arc::new(Counter::default());
+        let spotify = Arc::new(Counter::default());
+        let apple = Arc::new(Counter::default());
+        arb.register(SourceId::Local, local.clone());
+        arb.register(SourceId::Spotify, spotify.clone());
+        arb.register(SourceId::Apple, apple.clone());
+
+        assert!(arb.activate(SourceId::Spotify));
+        assert_eq!(arb.active(), SourceId::Spotify);
+        assert_eq!(local.0.load(Ordering::SeqCst), 1);
+        assert_eq!(apple.0.load(Ordering::SeqCst), 1);
+        assert_eq!(spotify.0.load(Ordering::SeqCst), 0);
+
+        // Re-activating the same source still enforces exclusivity (e.g. another app resumed).
+        assert!(!arb.activate(SourceId::Spotify));
+        assert_eq!(local.0.load(Ordering::SeqCst), 2);
+        assert_eq!(spotify.0.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn status_reflects_config_and_credentials() {
+        let secrets = MemoryStore::default();
+        let mut cfg = ServiceSettings::default();
+        let s = status(SourceId::Spotify, &cfg, &secrets, SourceId::Local);
+        assert!(!s.configured && !s.connected && !s.active);
+
+        cfg.spotify.client_id = Some("abc123".into());
+        secrets.set("spotify", "refresh_token", "r").unwrap();
+        let s = status(SourceId::Spotify, &cfg, &secrets, SourceId::Spotify);
+        assert!(s.configured && s.connected && s.active);
+
+        // Apple needs all three pieces before it counts as configured.
+        cfg.apple.team_id = Some("T".into());
+        cfg.apple.key_id = Some("K".into());
+        assert!(!status(SourceId::Apple, &cfg, &secrets, SourceId::Local).configured);
+        secrets.set("apple", "musickit_private_key", "-----BEGIN PRIVATE KEY-----").unwrap();
+        assert!(status(SourceId::Apple, &cfg, &secrets, SourceId::Local).configured);
+    }
+
+    #[test]
+    fn settings_file_can_never_hold_credentials() {
+        // Guard against a future field accidentally putting a secret in settings.json.
+        let mut cfg = ServiceSettings::default();
+        cfg.spotify.client_id = Some("x".into());
+        cfg.spotify.device_id = Some("x".into());
+        cfg.apple.team_id = Some("x".into());
+        cfg.apple.key_id = Some("x".into());
+        cfg.youtube.oauth_client_id = Some("x".into());
+        let json = serde_json::to_string(&cfg).unwrap().to_lowercase();
+        for banned in ["token", "secret", "password", "privatekey", "private_key", "apikey", "api_key"] {
+            assert!(!json.contains(banned), "settings field looks like a credential: {banned} in {json}");
+        }
+    }
+
+    #[test]
+    fn secret_whitelists_are_per_source() {
+        assert!(SourceId::Local.secret_keys().is_empty());
+        assert!(SourceId::Spotify.secret_keys().contains(&"refresh_token"));
+        assert!(!SourceId::Spotify.secret_keys().contains(&"musickit_private_key"));
+    }
+}

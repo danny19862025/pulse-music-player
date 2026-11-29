@@ -13,7 +13,9 @@ use crate::library::scanner::{self, ScanReport};
 use crate::library::watcher::FolderWatcher;
 use crate::player::media::{MediaAction, MediaOverlay};
 use crate::player::{Notify, Player, Snapshot};
+use crate::secrets::{KeyringStore, SecretStore};
 use crate::settings::{self, AppSettings, Session};
+use crate::sources::{Arbiter, SourceControl, SourceId};
 
 pub struct AppState {
     pub db: Arc<Mutex<Db>>,
@@ -23,6 +25,10 @@ pub struct AppState {
     session_path: PathBuf,
     pub settings: Mutex<AppSettings>,
     pub player: Player,
+    /// OS credential store (tokens and keys never go anywhere else).
+    pub secrets: Arc<dyn SecretStore>,
+    /// Ensures only one source plays at a time.
+    pub arbiter: Arc<Arbiter>,
     scanning: AtomicBool,
     rescan_again: AtomicBool,
     watcher: Mutex<Option<FolderWatcher>>,
@@ -43,6 +49,15 @@ impl Notify for UiNotify {
     }
     fn error(&self, message: &str) {
         let _ = self.0.emit("app://error", message);
+    }
+}
+
+/// Lets the arbiter pause the local player when another source starts.
+struct LocalControl(Player);
+
+impl SourceControl for LocalControl {
+    fn pause(&self) {
+        self.0.pause();
     }
 }
 
@@ -74,7 +89,19 @@ impl AppState {
             session,
         );
 
+        let arbiter = Arc::new(Arbiter::default());
+        arbiter.register(SourceId::Local, Arc::new(LocalControl(player.clone())));
+        let arb = arbiter.clone();
+        let events = app.clone();
+        player.on_play(move || {
+            if arb.activate(SourceId::Local) {
+                let _ = events.emit("sources://changed", ());
+            }
+        });
+
         Ok(Self {
+            secrets: Arc::new(KeyringStore),
+            arbiter,
             db,
             db_path,
             artwork_dir,

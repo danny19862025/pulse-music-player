@@ -241,6 +241,13 @@ export function installMocks() {
             ? { description: "Speakers (exclusive, 24-bit / 44100 Hz)", format: { rate: 44100, channels: 2 }, exclusive: true }
             : { description: "Speakers (shared, 48000 Hz)", format: { rate: 48000, channels: 2 }, exclusive: false };
           return publish();
+        case "sources_status":
+          return [
+            { id: "local", name: "Local files", available: true, configured: true, connected: true, active: true },
+            { id: "spotify", name: "Spotify", available: false, configured: false, connected: false, active: false },
+            { id: "apple", name: "Apple Music", available: false, configured: false, connected: false, active: false },
+            { id: "youtube", name: "YouTube", available: false, configured: false, connected: false, active: false },
+          ];
         case "audio_devices":
           return [{ id: "spk", name: "Speakers", isDefault: true }, { id: "dac", name: "USB DAC", isDefault: false }];
         default:

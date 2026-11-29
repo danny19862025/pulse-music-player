@@ -329,3 +329,50 @@ pub fn settings_set_ui(s: State<AppState>, ui: serde_json::Value) -> Res<()> {
 pub fn audio_devices() -> Vec<DeviceInfo> {
     cpal_backend::list_devices()
 }
+
+// ───────────────────────────── sources (streaming services) ─────────────────────────────
+
+use crate::sources::{self, ServiceSettings, SourceId, SourceStatus};
+
+#[tauri::command]
+pub fn sources_status(s: State<AppState>) -> Vec<SourceStatus> {
+    let cfg = s.settings.lock().unwrap().services.clone();
+    let active = s.arbiter.active();
+    SourceId::ALL.iter().map(|id| sources::status(*id, &cfg, s.secrets.as_ref(), active)).collect()
+}
+
+#[tauri::command]
+pub fn services_get(s: State<AppState>) -> ServiceSettings {
+    s.settings.lock().unwrap().services.clone()
+}
+
+#[tauri::command]
+pub fn services_set(app: AppHandle, s: State<AppState>, services: ServiceSettings) -> Res<()> {
+    s.settings.lock().unwrap().services = services;
+    s.save_settings()?;
+    let _ = tauri::Emitter::emit(&app, "sources://changed", ());
+    Ok(())
+}
+
+/// Store a credential for a source. Only that source's known keys are accepted, and
+/// values can never be read back by the UI.
+#[tauri::command]
+pub fn source_set_secret(app: AppHandle, s: State<AppState>, source: SourceId, key: String, value: String) -> Res<()> {
+    if !source.secret_keys().contains(&key.as_str()) {
+        return Err(format!("{} doesn't use a credential called {key}", source.name()));
+    }
+    if value.trim().is_empty() {
+        return Err("Value can't be empty.".into());
+    }
+    s.secrets.set(source.key(), &key, value.trim()).map_err(err)?;
+    let _ = tauri::Emitter::emit(&app, "sources://changed", ());
+    Ok(())
+}
+
+/// Sign out: delete every stored credential for the source.
+#[tauri::command]
+pub fn source_disconnect(app: AppHandle, s: State<AppState>, source: SourceId) -> Res<()> {
+    s.secrets.delete_all(source.key(), source.secret_keys()).map_err(err)?;
+    let _ = tauri::Emitter::emit(&app, "sources://changed", ());
+    Ok(())
+}

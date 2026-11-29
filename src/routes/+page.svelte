@@ -14,6 +14,7 @@
   import PlaylistView from "../lib/views/PlaylistView.svelte";
   import SearchView from "../lib/views/SearchView.svelte";
   import SettingsView from "../lib/views/SettingsView.svelte";
+  import SourceView from "../lib/views/SourceView.svelte";
   import TracksView from "../lib/views/TracksView.svelte";
 
   let ready = $state(false);
@@ -139,6 +140,7 @@
         {:else if nav.view.kind === "playlist"}<PlaylistView id={nav.view.id} />
         {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
         {:else if nav.view.kind === "settings"}<SettingsView />
+        {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
         {/if}
       {/key}
     </main>

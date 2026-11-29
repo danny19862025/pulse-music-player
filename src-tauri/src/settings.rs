@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use crate::audio::dsp::{EqSettings, ReplayGainSettings};
 use crate::audio::renderer::RenderSettings;
 use crate::player::queue::Queue;
+use crate::sources::ServiceSettings;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -53,6 +54,8 @@ pub struct AppSettings {
     pub volume: f32,
     /// Watch music folders for changes and rescan automatically.
     pub watch_folders: bool,
+    /// Streaming-service details that are *not* secret (client ids, team ids, chosen device).
+    pub services: ServiceSettings,
     /// UI-owned preferences (theme, layout…) stored opaquely for Phase 2.
     pub ui: serde_json::Value,
 }
@@ -64,6 +67,7 @@ impl Default for AppSettings {
             audio: Default::default(),
             volume: 0.8,
             watch_folders: true,
+            services: ServiceSettings::default(),
             ui: serde_json::Value::Object(Default::default()),
         }
     }

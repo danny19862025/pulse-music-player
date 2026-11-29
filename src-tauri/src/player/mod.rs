@@ -64,6 +64,8 @@ struct Inner {
     exclusive: bool,
 }
 
+type OnPlay = Box<dyn Fn() + Send + Sync>;
+
 #[derive(Clone)]
 pub struct Player {
     inner: Arc<Mutex<Inner>>,
@@ -71,6 +73,8 @@ pub struct Player {
     db: Arc<Mutex<Db>>,
     notify: Arc<dyn Notify>,
     media: Arc<Mutex<Option<media::MediaOverlay>>>,
+    /// Called when local playback starts (the source arbiter pauses other sources).
+    on_play: Arc<Mutex<Option<OnPlay>>>,
 }
 
 impl Player {
@@ -97,7 +101,14 @@ impl Player {
             output: None,
             exclusive: audio.exclusive,
         };
-        let player = Self { inner: Arc::new(Mutex::new(inner)), engine, db, notify, media: Arc::new(Mutex::new(None)) };
+        let player = Self {
+            inner: Arc::new(Mutex::new(inner)),
+            engine,
+            db,
+            notify,
+            media: Arc::new(Mutex::new(None)),
+            on_play: Arc::new(Mutex::new(None)),
+        };
         let p = player.clone();
         std::thread::Builder::new()
             .name("player-events".into())
@@ -107,6 +118,11 @@ impl Player {
     }
 
     /// Attach the OS media overlay (needs a window handle, so it's created after the window).
+    /// Register what to do when local playback starts (used by the source arbiter).
+    pub fn on_play(&self, f: impl Fn() + Send + Sync + 'static) {
+        *self.on_play.lock().unwrap() = Some(Box::new(f));
+    }
+
     pub fn attach_media(&self, overlay: media::MediaOverlay) {
         *self.media.lock().unwrap() = Some(overlay);
         self.publish();
@@ -408,6 +424,11 @@ impl Player {
                 }
                 EngineEvent::State { state } => {
                     self.lock().state = state;
+                    if state == PlaybackState::Playing
+                        && let Some(f) = self.on_play.lock().unwrap().as_ref()
+                    {
+                        f();
+                    }
                     self.publish();
                 }
                 EngineEvent::EndOfQueue => {

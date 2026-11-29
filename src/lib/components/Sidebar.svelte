@@ -1,6 +1,6 @@
 <script lang="ts">
   import { addToNewPlaylist } from "../actions";
-  import { library, nav, type View } from "../state.svelte";
+  import { library, nav, sources, type View } from "../state.svelte";
 
   const v = $derived(nav.view);
   const is = (k: View["kind"]) => v.kind === k;
@@ -26,11 +26,22 @@
   {/each}
 
   <h4>Sources</h4>
-  <button class="nav svc on-src" disabled>Local files <span class="badge live">active</span></button>
-  <button class="nav svc" disabled>Jellyfin / Navidrome <span class="badge">Phase 3</span></button>
-  <button class="nav svc" disabled>Spotify <span class="badge">Phase 4</span></button>
-  <button class="nav svc" disabled>Apple Music <span class="badge">Phase 5</span></button>
-  <p class="note">Each source gets its own section, queue and player.</p>
+  {#each sources.list as s (s.id)}
+    {#if s.id === "local"}
+      <button class="nav svc" class:on-src={s.active} onclick={() => nav.go({ kind: "albums" }, true)}>
+        Local files {#if s.active}<span class="badge live">active</span>{/if}
+      </button>
+    {:else}
+      <button class="nav svc" class:on={v.kind === "source" && v.id === s.id} onclick={() => nav.go({ kind: "source", id: s.id }, true)}>
+        <span class="ellipsis">{s.name}</span>
+        <span class="badge" class:live={s.active || s.connected}>
+          {s.active ? "active" : s.connected ? "connected" : s.available ? "connect" : "soon"}
+        </span>
+      </button>
+    {/if}
+  {/each}
+  <button class="nav svc" disabled>Amazon Music <span class="badge">no API</span></button>
+  <p class="note">Each source has its own section, queue and player. Only one plays at a time.</p>
 
   <div class="spacer"></div>
   {#if library.scan}

@@ -7,8 +7,11 @@ pub mod app_info;
 pub mod audio;
 pub mod commands;
 pub mod library;
+pub mod oauth;
 pub mod player;
+pub mod secrets;
 pub mod settings;
+pub mod sources;
 
 use tauri::Manager;
 
@@ -85,6 +88,11 @@ pub fn run() {
             commands::settings_set_audio,
             commands::settings_set_ui,
             commands::audio_devices,
+            commands::sources_status,
+            commands::services_get,
+            commands::services_set,
+            commands::source_set_secret,
+            commands::source_disconnect,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");

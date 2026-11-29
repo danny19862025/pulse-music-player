@@ -74,6 +74,13 @@ export type AppSettings = {
 };
 export type DeviceInfo = { id: string; name: string; isDefault: boolean };
 export type ImportReport = { playlistId: number; matched: number; missing: string[] };
+export type SourceId = "local" | "spotify" | "apple" | "youtube";
+export type SourceStatus = { id: SourceId; name: string; available: boolean; configured: boolean; connected: boolean; active: boolean };
+export type ServiceSettings = {
+  spotify: { clientId: string | null; deviceId: string | null };
+  apple: { teamId: string | null; keyId: string | null };
+  youtube: { oauthClientId: string | null };
+};
 
 export const api = {
   stats: () => invoke<Stats>("library_stats"),
@@ -125,6 +132,13 @@ export const api = {
   setAudio: (audio: AudioSettings) => invoke<void>("settings_set_audio", { audio }),
   setUi: (ui: Record<string, unknown>) => invoke<void>("settings_set_ui", { ui }),
   devices: () => invoke<DeviceInfo[]>("audio_devices"),
+
+  sources: () => invoke<SourceStatus[]>("sources_status"),
+  services: () => invoke<ServiceSettings>("services_get"),
+  setServices: (services: ServiceSettings) => invoke<void>("services_set", { services }),
+  setSourceSecret: (source: SourceId, key: string, value: string) =>
+    invoke<void>("source_set_secret", { source, key, value }),
+  disconnectSource: (source: SourceId) => invoke<void>("source_disconnect", { source }),
 };
 
 let artworkDir = "";
