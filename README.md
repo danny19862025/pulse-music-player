@@ -3,7 +3,7 @@
 A customisable desktop music player. Windows first, Linux and macOS later.
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
-**Status:** Phase 1 (local library and player) complete. Next: Phase 2, customisation.
+**Status:** Phase 1 (local player), Phase 2 (streaming) and Phase 3 (customisation) built. Next: Phase 4, Jellyfin / Navidrome.
 Manual checks for your own music and DAC: [docs/PHASE1-CHECKLIST.md](docs/PHASE1-CHECKLIST.md).
 
 ## What works (Phase 1)
@@ -13,6 +13,17 @@ Manual checks for your own music and DAC: [docs/PHASE1-CHECKLIST.md](docs/PHASE1
   crossfade (never inside an album), high-quality resampling, and **bit-perfect WASAPI exclusive** output.
 - **Queue and playlists:** play next / add to queue / reorder / shuffle / repeat; playlists with M3U/M3U8 import and export.
 - **Windows:** media keys and the system media flyout (title, artist, cover, controls); session restore.
+
+## Streaming (Phase 2)
+- **Spotify:** browse + remote-control the Spotify app (Web API). Needs Premium and your own developer Client ID (`src-tauri/spotify.local.json`).
+- **YouTube:** your playlists, liked videos and search, played in YouTube's official player driven by Resonance (Data API). Needs a Google Cloud Desktop OAuth client (`src-tauri/youtube.local.json`, Google's downloaded file works as-is). The YouTube Music website is also available as a tab.
+- **Apple Music:** Apple's web player inside Resonance (full API integration would need the Apple Developer Program).
+- One source plays at a time; credentials live only in Windows Credential Manager.
+
+## Customisation (Phase 3)
+- Themes (Dark, OLED, Midnight, Slate, Warm, Light), accent colours or accent from album art, fonts, interface size, corner roundness, background glow; theme import/export.
+- Show/hide and resize panels, layout presets (Ctrl+1..4), rebindable shortcuts.
+- Mini player (Ctrl+M) and taskbar thumbnail buttons.
 
 ## Stack
 - **Tauri 2** shell (system WebView2, small install)
@@ -33,6 +44,8 @@ src/lib/     api.ts (typed IPC), state.svelte.ts, components/, views/, mock.ts (
 
 ## Commands
 | Command | What it does |
+|---|---|
+| `scripts\with-vs2022.cmd <command>` | Run a build command with the VS 2022 C++ tools (needed while a partial Visual Studio 18 install is present) |
 |---|---|
 | `npm install` | Install UI dependencies |
 | `npm run tauri dev` | Run the app with hot reload |
