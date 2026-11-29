@@ -1,4 +1,4 @@
-//! IPC commands called by the UI. Everything here is local-library only.
+//! IPC commands called by the UI: local library, players, settings and sources.
 
 use std::path::PathBuf;
 
@@ -129,15 +129,21 @@ pub fn library_set_watch(app: AppHandle, s: State<AppState>, enabled: bool) -> R
 }
 
 // ───────────────────────────── player ─────────────────────────────
+// Player and queue commands take an optional source: "server" drives the media
+// server's own player; anything else (or nothing) drives the local one.
 
-#[tauri::command]
-pub fn player_snapshot(s: State<AppState>) -> Snapshot {
-    s.player.snapshot()
+fn pick<'a>(s: &'a State<AppState>, source: Option<SourceId>) -> &'a crate::player::Player {
+    if source == Some(SourceId::Server) { &s.server_player } else { &s.player }
 }
 
 #[tauri::command]
-pub fn player_play_tracks(s: State<AppState>, track_ids: Vec<i64>, start: usize) {
-    s.player.play_tracks(&track_ids, start);
+pub fn player_snapshot(s: State<AppState>, source: Option<SourceId>) -> Snapshot {
+    pick(&s, source).snapshot()
+}
+
+#[tauri::command]
+pub fn player_play_tracks(s: State<AppState>, track_ids: Vec<i64>, start: usize, source: Option<SourceId>) {
+    pick(&s, source).play_tracks(&track_ids, start);
 }
 
 #[tauri::command]
@@ -155,50 +161,51 @@ pub fn player_play_playlist(s: State<AppState>, playlist_id: i64, start: usize) 
 }
 
 #[tauri::command]
-pub fn player_enqueue(s: State<AppState>, track_ids: Vec<i64>, next: bool) {
-    s.player.enqueue(&track_ids, next);
+pub fn player_enqueue(s: State<AppState>, track_ids: Vec<i64>, next: bool, source: Option<SourceId>) {
+    pick(&s, source).enqueue(&track_ids, next);
 }
 
 #[tauri::command]
-pub fn player_toggle(s: State<AppState>) {
-    s.player.toggle();
+pub fn player_toggle(s: State<AppState>, source: Option<SourceId>) {
+    pick(&s, source).toggle();
 }
 
 #[tauri::command]
-pub fn player_next(s: State<AppState>) {
-    s.player.next();
+pub fn player_next(s: State<AppState>, source: Option<SourceId>) {
+    pick(&s, source).next();
 }
 
 #[tauri::command]
-pub fn player_previous(s: State<AppState>) {
-    s.player.previous();
+pub fn player_previous(s: State<AppState>, source: Option<SourceId>) {
+    pick(&s, source).previous();
 }
 
 #[tauri::command]
-pub fn player_stop(s: State<AppState>) {
-    s.player.stop();
+pub fn player_stop(s: State<AppState>, source: Option<SourceId>) {
+    pick(&s, source).stop();
 }
 
 #[tauri::command]
-pub fn player_seek(s: State<AppState>, secs: f64) {
-    s.player.seek(secs);
+pub fn player_seek(s: State<AppState>, secs: f64, source: Option<SourceId>) {
+    pick(&s, source).seek(secs);
 }
 
 #[tauri::command]
 pub fn player_set_volume(s: State<AppState>, volume: f32) -> Res<()> {
     s.player.set_volume(volume);
+    s.server_player.set_volume(volume);
     s.settings.lock().unwrap().volume = volume.clamp(0.0, 1.0);
     s.save_settings()
 }
 
 #[tauri::command]
-pub fn player_set_shuffle(s: State<AppState>, on: bool) {
-    s.player.set_shuffle(on);
+pub fn player_set_shuffle(s: State<AppState>, on: bool, source: Option<SourceId>) {
+    pick(&s, source).set_shuffle(on);
 }
 
 #[tauri::command]
-pub fn player_set_repeat(s: State<AppState>, mode: Repeat) {
-    s.player.set_repeat(mode);
+pub fn player_set_repeat(s: State<AppState>, mode: Repeat, source: Option<SourceId>) {
+    pick(&s, source).set_repeat(mode);
 }
 
 #[derive(Serialize)]
@@ -216,10 +223,15 @@ pub struct QueueView {
 }
 
 #[tauri::command]
-pub fn queue_get(s: State<AppState>) -> Res<QueueView> {
-    let (entries, current_index) = s.player.queue();
+pub fn queue_get(s: State<AppState>, source: Option<SourceId>) -> Res<QueueView> {
+    let (entries, current_index) = pick(&s, source).queue();
     let ids: Vec<i64> = entries.iter().map(|e| e.track_id).collect();
-    let tracks = s.db.lock().unwrap().tracks_by_ids(&ids).map_err(err)?;
+    let tracks = if source == Some(SourceId::Server) {
+        use crate::player::Catalog;
+        ids.iter().filter_map(|id| s.server.track(*id)).collect()
+    } else {
+        s.db.lock().unwrap().tracks_by_ids(&ids).map_err(err)?
+    };
     let items = entries
         .iter()
         .filter_map(|e| {
@@ -230,23 +242,23 @@ pub fn queue_get(s: State<AppState>) -> Res<QueueView> {
 }
 
 #[tauri::command]
-pub fn queue_jump(s: State<AppState>, entry_id: u64) {
-    s.player.jump(entry_id);
+pub fn queue_jump(s: State<AppState>, entry_id: u64, source: Option<SourceId>) {
+    pick(&s, source).jump(entry_id);
 }
 
 #[tauri::command]
-pub fn queue_remove(s: State<AppState>, entry_ids: Vec<u64>) {
-    s.player.queue_remove(&entry_ids);
+pub fn queue_remove(s: State<AppState>, entry_ids: Vec<u64>, source: Option<SourceId>) {
+    pick(&s, source).queue_remove(&entry_ids);
 }
 
 #[tauri::command]
-pub fn queue_move(s: State<AppState>, from: usize, to: usize) {
-    s.player.queue_move(from, to);
+pub fn queue_move(s: State<AppState>, from: usize, to: usize, source: Option<SourceId>) {
+    pick(&s, source).queue_move(from, to);
 }
 
 #[tauri::command]
-pub fn queue_clear(s: State<AppState>) {
-    s.player.queue_clear();
+pub fn queue_clear(s: State<AppState>, source: Option<SourceId>) {
+    pick(&s, source).queue_clear();
 }
 
 // ───────────────────────────── playlists ─────────────────────────────
@@ -347,7 +359,9 @@ pub fn services_get(s: State<AppState>) -> ServiceSettings {
 }
 
 #[tauri::command]
-pub fn services_set(app: AppHandle, s: State<AppState>, services: ServiceSettings) -> Res<()> {
+pub fn services_set(app: AppHandle, s: State<AppState>, mut services: ServiceSettings) -> Res<()> {
+    // The server is set up only through server_connect.
+    services.server = s.settings.lock().unwrap().services.server.clone();
     s.spotify.client.set_client_id(crate::sources::spotify_client_id(&services));
     s.settings.lock().unwrap().services = services;
     s.save_settings()?;
@@ -359,6 +373,9 @@ pub fn services_set(app: AppHandle, s: State<AppState>, services: ServiceSetting
 /// values can never be read back by the UI.
 #[tauri::command]
 pub fn source_set_secret(app: AppHandle, s: State<AppState>, source: SourceId, key: String, value: String) -> Res<()> {
+    if source == SourceId::Server {
+        return Err("Use the My server section to connect.".into());
+    }
     if !source.secret_keys().contains(&key.as_str()) {
         return Err(format!("{} doesn't use a credential called {key}", source.name()));
     }
@@ -373,6 +390,11 @@ pub fn source_set_secret(app: AppHandle, s: State<AppState>, source: SourceId, k
 /// Sign out: delete every stored credential for the source.
 #[tauri::command]
 pub fn source_disconnect(app: AppHandle, s: State<AppState>, source: SourceId) -> Res<()> {
+    if source == SourceId::Server {
+        s.server_player.stop();
+        s.server_player.queue_clear();
+        s.server.set_client(None);
+    }
     s.secrets.delete_all(source.key(), source.secret_keys()).map_err(err)?;
     let _ = tauri::Emitter::emit(&app, "sources://changed", ());
     Ok(())

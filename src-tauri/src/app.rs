@@ -34,35 +34,39 @@ pub struct AppState {
     pub spotify: Arc<SpotifyService>,
     pub webapps: Arc<crate::webapps::WebApps>,
     pub youtube: Arc<crate::youtube::YouTube>,
+    /// Your Jellyfin / Subsonic server: its own catalog and its own player and queue.
+    pub server: Arc<crate::server::ServerCatalog>,
+    pub server_player: Player,
     scanning: AtomicBool,
     rescan_again: AtomicBool,
     watcher: Mutex<Option<FolderWatcher>>,
 }
 
-/// Forwards player changes to the UI as events.
-struct UiNotify(AppHandle);
+/// Forwards player changes to the UI as events ("player://…" or "server://…").
+struct UiNotify(AppHandle, &'static str);
 
 impl Notify for UiNotify {
     fn snapshot(&self, s: &Snapshot) {
-        let _ = self.0.emit("player://snapshot", s);
+        let _ = self.0.emit(&format!("{}://snapshot", self.1), s);
     }
     fn position(&self, secs: f64) {
-        let _ = self.0.emit("player://position", secs);
+        let _ = self.0.emit(&format!("{}://position", self.1), secs);
     }
     fn queue_changed(&self) {
-        let _ = self.0.emit("player://queue", ());
+        let _ = self.0.emit(&format!("{}://queue", self.1), ());
     }
     fn error(&self, message: &str) {
         let _ = self.0.emit("app://error", message);
     }
 }
 
-/// Lets the arbiter pause the local player when another source starts.
-struct LocalControl(Player);
+/// Lets the arbiter pause one of Resonance's own players (local or server) when
+/// another source starts.
+struct PlayerControl(Player);
 
-impl SourceControl for LocalControl {
+impl SourceControl for PlayerControl {
     fn pause(&self) {
-        self.0.pause();
+        self.0.release();
     }
 }
 
@@ -86,8 +90,8 @@ impl AppState {
         let s: AppSettings = settings::load(&settings_path);
         let session: Session = settings::load(&session_path);
         let player = Player::new(
-            db.clone(),
-            Arc::new(UiNotify(app.clone())),
+            Arc::new(crate::player::LocalCatalog(db.clone())),
+            Arc::new(UiNotify(app.clone(), "player")),
             Box::new(SystemOutputs),
             &s.audio,
             s.volume,
@@ -95,14 +99,27 @@ impl AppState {
         );
 
         let arbiter = Arc::new(Arbiter::default());
-        arbiter.register(SourceId::Local, Arc::new(LocalControl(player.clone())));
-        let arb = arbiter.clone();
-        let events = app.clone();
-        player.on_play(move || {
-            if arb.activate(SourceId::Local) {
-                let _ = events.emit("sources://changed", ());
-            }
-        });
+        arbiter.register(SourceId::Local, Arc::new(PlayerControl(player.clone())));
+
+        // Your media server gets a separate player: its queue and audio never mix with local files.
+        let server = Arc::new(crate::server::ServerCatalog::default());
+        let server_player = Player::new(
+            server.clone(),
+            Arc::new(UiNotify(app.clone(), "server")),
+            Box::new(SystemOutputs),
+            &s.audio,
+            s.volume,
+            Session::default(),
+        );
+        arbiter.register(SourceId::Server, Arc::new(PlayerControl(server_player.clone())));
+        for (p, id) in [(&player, SourceId::Local), (&server_player, SourceId::Server)] {
+            let (arb, events) = (arbiter.clone(), app.clone());
+            p.on_play(move || {
+                if arb.activate(id) {
+                    let _ = events.emit("sources://changed", ());
+                }
+            });
+        }
 
         // Spotify: its own client, state and control; it never shares anything with the local player.
         let secrets: Arc<dyn SecretStore> = Arc::new(KeyringStore);
@@ -136,7 +153,9 @@ impl AppState {
             crate::sources::youtube_client(&s.services, secrets.as_ref()),
         ));
 
-        Ok(Self {
+        let state = Self {
+            server,
+            server_player,
             secrets,
             spotify,
             webapps,
@@ -152,7 +171,15 @@ impl AppState {
             scanning: AtomicBool::new(false),
             rescan_again: AtomicBool::new(false),
             watcher: Mutex::new(None),
-        })
+        };
+        state.reconnect_server();
+        Ok(state)
+    }
+
+    /// Rebuild the server client from saved settings and the credential store.
+    pub fn reconnect_server(&self) {
+        let cfg = self.settings.lock().unwrap().services.server.clone();
+        self.server.set_client(crate::server::client_from(&cfg, self.secrets.as_ref()));
     }
 
     pub fn save_settings(&self) -> Result<(), String> {
@@ -240,7 +267,7 @@ impl AppState {
 
         // Actions go through a channel so overlay callbacks never re-enter the player's locks.
         let (tx, rx) = std::sync::mpsc::channel::<MediaAction>();
-        let player = state.player.clone();
+        let (local, server) = (state.player.clone(), state.server_player.clone());
         let (arbiter, spotify) = (state.arbiter.clone(), state.spotify.clone());
         std::thread::Builder::new()
             .name("media-keys".into())
@@ -272,6 +299,7 @@ impl AppState {
                         });
                         continue;
                     }
+                    let player = if arbiter.active() == SourceId::Server { &server } else { &local };
                     match a {
                         MediaAction::Toggle => player.toggle(),
                         MediaAction::Play => player.play(),

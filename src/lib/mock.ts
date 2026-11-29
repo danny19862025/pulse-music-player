@@ -1,7 +1,7 @@
 // DEV ONLY: a fake backend so the UI can be developed and checked in a normal
 // browser (outside Tauri). Never bundled into production builds.
 // All data is fictional.
-import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import { mockConvertFileSrc, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import type { Album, AppSettings, Snapshot, Track } from "./api";
 
@@ -84,7 +84,7 @@ const snap: Snapshot = {
   output: { description: "Speakers (shared, 48000 Hz)", format: { rate: 48000, channels: 2 }, exclusive: false },
 };
 // fake Spotify (fictional data)
-let active: "local" | "spotify" | "apple" | "youtube" = "local";
+let active: "local" | "server" | "spotify" | "apple" | "youtube" = "local";
 const wa: Record<string, { open: boolean; playing: boolean; muted: boolean }> = {
   youtubeMusic: { open: false, playing: false, muted: false },
   appleMusic: { open: false, playing: false, muted: false },
@@ -135,6 +135,10 @@ function setQueue(ids: number[], start: number) {
     for (const k of Object.keys(wa)) if (wa[k].open) wa[k].muted = true;
     emit("webapps://state", wa);
     if (active === "youtube") emit("youtube://pause");
+    if (active === "server" && srv.snap.state === "playing") {
+      srv.snap.state = "paused";
+      srvPublish();
+    }
     active = "local";
     if (spState) {
       spState = { ...spState, is_playing: false };
@@ -162,13 +166,131 @@ setInterval(() => {
   emit("player://position", snap.position);
 }, 500);
 
+// ── My server (fake Navidrome) with its own player and queue ──
+let srvConnected = false;
+const SRV_ALBUMS = [
+  { id: "al-1", title: "Northern Lights", artist: "Aurora Fields", year: 2021, cover: "al-1", trackCount: 4, durationMs: 960000 },
+  { id: "al-2", title: "City at Dawn", artist: "The Night Shift", year: 2019, cover: "al-2", trackCount: 3, durationMs: 700000 },
+  { id: "al-3", title: "Quiet Rooms", artist: "Mira Sol", year: 2024, cover: null, trackCount: 3, durationMs: 650000 },
+];
+const SRV_TRACKS: Track[] = SRV_ALBUMS.flatMap((al, ai) =>
+  Array.from({ length: al.trackCount }, (_, i) => ({
+    id: 2 ** 40 + ai * 10 + i, path: "", title: `${["Glow", "Drift", "Signal", "Harbor"][i]} (${al.title.split(" ")[0]})`, artist: al.artist,
+    albumArtist: al.artist, album: al.title, genre: null, year: al.year, trackNo: i + 1, discNo: 1, durationMs: 200000 + i * 15000,
+    sampleRate: 44100, bitDepth: 16, channels: 2, codec: "FLAC", artwork: al.cover ? "srv:" + al.cover : null,
+  })),
+);
+const srv = { queue: [] as { entryId: number; trackId: number }[], current: null as number | null,
+  snap: { state: "stopped", track: null as Track | null, entryId: null as number | null, position: 0, volume: 0.8, shuffle: false, repeat: "off", queueVersion: 0, output: null as any } };
+function srvPublish() {
+  const e = srv.current !== null ? srv.queue[srv.current] : null;
+  srv.snap.track = e ? (SRV_TRACKS.find((t) => t.id === e.trackId) ?? null) : null;
+  srv.snap.entryId = e?.entryId ?? null;
+  srv.snap.output = { description: "Speakers (shared, 48000 Hz)", format: { rate: 48000, channels: 2 }, exclusive: false };
+  emit("server://snapshot", { ...srv.snap });
+}
+function srvActivate() {
+  if (active === "server") return;
+  if (snap.state === "playing") { snap.state = "paused"; publish(); }
+  active = "server";
+  emit("sources://changed");
+}
+setInterval(() => {
+  if (srv.snap.state !== "playing" || !srv.snap.track) return;
+  srv.snap.position += 0.5;
+  emit("server://position", srv.snap.position);
+}, 500);
+function serverCmd(cmd: string, args: Record<string, any>): unknown {
+  switch (cmd) {
+    case "server_info":
+      return { kind: srvConnected ? "subsonic" : null, url: srvConnected ? "http://192.168.1.20:4533" : null, username: srvConnected ? "demo" : null, connected: srvConnected, insecure: false };
+    case "server_check_url": {
+      const u = String(args.url).trim();
+      if (!/^(https?:\/\/)?[\w.-]+(:\d+)?\/?$/.test(u)) throw { kind: "badUrl", message: "That address doesn't look like a server URL (e.g. http://192.168.1.10:4533)." };
+      const full = u.includes("://") ? u : "http://" + u;
+      return { url: full, insecure: full.startsWith("http://") && !/\/\/(192\.168|10\.|localhost|[\w-]+\.local)/.test(full) };
+    }
+    case "server_connect":
+      if (args.password !== "demo") throw { kind: "badLogin", message: "Wrong username or password." };
+      srvConnected = true;
+      emit("sources://changed");
+      return serverCmd("server_info", {});
+    case "server_disconnect":
+      srvConnected = false;
+      srv.queue = []; srv.current = null; srv.snap.state = "stopped"; srvPublish();
+      if (active === "server") active = "local";
+      emit("sources://changed");
+      return;
+    case "server_albums":
+      return args.offset ? [] : args.sort === "name" ? [...SRV_ALBUMS].sort((a, b) => a.title.localeCompare(b.title)) : SRV_ALBUMS;
+    case "server_album": {
+      const album = SRV_ALBUMS.find((a) => a.id === args.id)!;
+      return { album, tracks: SRV_TRACKS.filter((t) => t.album === album.title) };
+    }
+    case "server_artists":
+      return SRV_ALBUMS.map((a, i) => ({ id: "ar-" + i, name: a.artist, albumCount: 1, cover: a.cover }));
+    case "server_artist_albums":
+      return [SRV_ALBUMS[Number(String(args.id).slice(3))]];
+    case "server_playlists":
+      return [{ id: "pl-1", name: "Weekend", trackCount: 4, durationMs: 900000, cover: null }];
+    case "server_playlist":
+      return SRV_TRACKS.slice(2, 6);
+    case "server_search": {
+      const q = String(args.query).toLowerCase();
+      return {
+        artists: [],
+        albums: SRV_ALBUMS.filter((a) => (a.title + a.artist).toLowerCase().includes(q)),
+        tracks: SRV_TRACKS.filter((t) => (t.title + t.artist).toLowerCase().includes(q)),
+      };
+    }
+    // the server player (only reached with source: "server")
+    case "player_snapshot":
+      return { ...srv.snap };
+    case "player_play_tracks":
+      srvActivate();
+      srv.queue = args.trackIds.map((trackId: number) => ({ entryId: nextEntry++, trackId }));
+      srv.current = srv.queue.length ? args.start : null;
+      srv.snap.state = "playing"; srv.snap.position = 0;
+      emit("server://queue"); return srvPublish();
+    case "player_enqueue":
+      srv.queue.push(...args.trackIds.map((trackId: number) => ({ entryId: nextEntry++, trackId })));
+      if (srv.current === null) srv.current = 0;
+      emit("server://queue"); return srvPublish();
+    case "player_toggle":
+      if (srv.current === null) return;
+      srvActivate();
+      srv.snap.state = srv.snap.state === "playing" ? "paused" : "playing"; return srvPublish();
+    case "player_next":
+    case "player_previous":
+      if (srv.current === null) return;
+      srv.current = Math.max(0, Math.min(srv.queue.length - 1, srv.current + (cmd === "player_next" ? 1 : -1)));
+      srv.snap.position = 0; emit("server://queue"); return srvPublish();
+    case "player_seek":
+      srv.snap.position = args.secs; return srvPublish();
+    case "queue_get":
+      return { items: srv.queue.map((e) => ({ entryId: e.entryId, track: SRV_TRACKS.find((t) => t.id === e.trackId)! })), currentIndex: srv.current };
+    case "queue_jump":
+      srv.current = srv.queue.findIndex((e) => e.entryId === args.entryId); srv.snap.position = 0;
+      emit("server://queue"); return srvPublish();
+    case "queue_remove":
+      srv.queue = srv.queue.filter((e) => !args.entryIds.includes(e.entryId)); emit("server://queue"); return;
+    case "queue_clear":
+      srv.queue = srv.current !== null ? [srv.queue[srv.current]] : []; srv.current = srv.queue.length ? 0 : null;
+      emit("server://queue"); return;
+    default:
+      return null;
+  }
+}
+
 const byIds = (ids: number[]) => ids.map((id) => tracks.find((t) => t.id === id)!).filter(Boolean);
 
 export function installMocks() {
   mockWindows("main");
+  mockConvertFileSrc("windows");
   mockIPC(
     async (cmd, a) => {
       const args = (a ?? {}) as Record<string, any>;
+      if (cmd.startsWith("server_") || args.source === "server") return serverCmd(cmd, args);
       switch (cmd) {
         case "library_stats":
           return { tracks: tracks.length, albums: albums.length, artists: new Set(albums.map((x) => x.artist)).size, totalDurationMs: tracks.reduce((s, t) => s + t.durationMs, 0) };
@@ -304,6 +426,7 @@ export function installMocks() {
         case "sources_status":
           return [
             { id: "local", name: "Local files", available: true, configured: true, connected: true, active: active === "local" },
+            { id: "server", name: "My server", available: true, configured: srvConnected, connected: srvConnected, active: active === "server" },
             { id: "spotify", name: "Spotify", available: true, configured: spBuiltIn || !!spClientId, connected: spConnected, active: active === "spotify" },
             { id: "apple", name: "Apple Music", available: true, configured: true, connected: false, active: active === "apple" },
             { id: "youtube", name: "YouTube Music", available: true, configured: true, connected: ytConnected, active: active === "youtube" },

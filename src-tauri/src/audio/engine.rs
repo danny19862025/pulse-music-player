@@ -26,6 +26,9 @@ pub enum Command {
     /// What follows the current item (None = stop after it).
     SetNext(Option<PlayItem>),
     Pause,
+    /// Pause and release the audio device (so another source can use it in exclusive mode).
+    /// Resume reopens it and continues from the same position.
+    Suspend,
     Resume,
     Stop,
     Seek(f64),
@@ -138,6 +141,8 @@ struct Worker {
     last_position: Instant,
     scratch: Vec<f32>,
     retry_output_at: Option<Instant>,
+    /// Position to resume at after a Suspend released the device.
+    suspended_at: Option<f64>,
 }
 
 impl Worker {
@@ -165,6 +170,7 @@ impl Worker {
             last_position: Instant::now(),
             scratch: Vec::new(),
             retry_output_at: None,
+            suspended_at: None,
         }
     }
 
@@ -205,6 +211,7 @@ impl Worker {
                     });
                     return;
                 }
+                self.suspended_at = None;
                 self.flush();
                 self.renderer.play_now(item, offset);
                 self.set_state(PlaybackState::Playing);
@@ -212,7 +219,31 @@ impl Worker {
             }
             Command::SetNext(item) => self.renderer.set_next(item),
             Command::Pause if self.state == PlaybackState::Playing => self.set_state(PlaybackState::Paused),
-            Command::Resume if self.state == PlaybackState::Paused => self.set_state(PlaybackState::Playing),
+            Command::Resume if self.state == PlaybackState::Paused => {
+                if self.output.is_none() {
+                    // Suspended: reopen the device and pick up where we left off.
+                    let pos = self.suspended_at.take();
+                    if !self.open_output(None) {
+                        return;
+                    }
+                    if let Some(secs) = pos {
+                        self.renderer.seek(secs);
+                    }
+                }
+                self.set_state(PlaybackState::Playing);
+            }
+            Command::Suspend => {
+                if self.state == PlaybackState::Playing {
+                    self.set_state(PlaybackState::Paused);
+                }
+                if self.output.is_some() && self.state != PlaybackState::Stopped {
+                    self.suspended_at = self.audible_position().map(|(_, s)| s);
+                    self.markers.clear();
+                    self.end_at = None;
+                    self.output = None; // releases the device
+                    self.ring = None;
+                }
+            }
             Command::Pause | Command::Resume => {}
             Command::Stop => {
                 self.flush();

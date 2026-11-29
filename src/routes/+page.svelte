@@ -13,13 +13,14 @@
   import PlayerBar from "../lib/components/PlayerBar.svelte";
   import Prompt from "../lib/components/Prompt.svelte";
   import Sidebar from "../lib/components/Sidebar.svelte";
-  import { init, nav, player, sources, toasts } from "../lib/state.svelte";
+  import { init, nav, player, serverPlayer, sources, toasts } from "../lib/state.svelte";
   import AlbumView from "../lib/views/AlbumView.svelte";
   import AlbumsView from "../lib/views/AlbumsView.svelte";
   import ArtistView from "../lib/views/ArtistView.svelte";
   import ArtistsView from "../lib/views/ArtistsView.svelte";
   import PlaylistView from "../lib/views/PlaylistView.svelte";
   import SearchView from "../lib/views/SearchView.svelte";
+  import ServerView from "../lib/views/ServerView.svelte";
   import SettingsView from "../lib/views/SettingsView.svelte";
   import SourceView from "../lib/views/SourceView.svelte";
   import SpotifyListView from "../lib/views/SpotifyListView.svelte";
@@ -92,23 +93,23 @@
     };
   }
 
-  // Controls for whichever source is active (local, Spotify or YouTube).
+  // Controls for whichever source is active (local, your server, Spotify or YouTube).
   const control = {
-    toggle: () => (ytApi ? ytPlayer.toggle() : spotifyActive ? spTry(sp.toggle()) : api.toggle()),
-    next: () => (ytApi ? ytPlayer.next() : spotifyActive ? spTry(sp.next()) : api.next()),
-    previous: () => (ytApi ? ytPlayer.previous() : spotifyActive ? spTry(sp.previous()) : api.previous()),
+    toggle: () => (ytApi ? ytPlayer.toggle() : spotifyActive ? spTry(sp.toggle()) : lp.cmd.toggle()),
+    next: () => (ytApi ? ytPlayer.next() : spotifyActive ? spTry(sp.next()) : lp.cmd.next()),
+    previous: () => (ytApi ? ytPlayer.previous() : spotifyActive ? spTry(sp.previous()) : lp.cmd.previous()),
     seekBy: (d: number) =>
       ytApi
         ? ytPlayer.seek(Math.max(0, ytPlayer.position + d))
         : spotifyActive
           ? spTry(sp.seek((spotify.position + d) * 1000))
-          : api.seek(Math.max(0, player.position + d)),
+          : lp.cmd.seek(Math.max(0, lp.position + d)),
     volumeBy: (d: number) =>
       ytApi
         ? ytPlayer.setVolume(Math.min(100, Math.max(0, ytPlayer.volume + d * 100)))
         : spotifyActive
           ? spTry(sp.volume(Math.min(100, Math.max(0, (spotify.state?.device?.volume_percent ?? 50) + d * 100))))
-          : api.setVolume(Math.min(1, Math.max(0, player.snap.volume + d))),
+          : lp.cmd.setVolume(Math.min(1, Math.max(0, lp.snap.volume + d))),
   };
 
   const run: Record<Action, () => unknown> = {
@@ -119,8 +120,8 @@
     seekBack: () => control.seekBy(-5),
     volumeUp: () => control.volumeBy(0.05),
     volumeDown: () => control.volumeBy(-0.05),
-    shuffle: () => api.setShuffle(!player.snap.shuffle),
-    repeat: () => api.setRepeat(({ off: "all", all: "one", one: "off" } as const)[player.snap.repeat]),
+    shuffle: () => lp.cmd.setShuffle(!lp.snap.shuffle),
+    repeat: () => lp.cmd.setRepeat(({ off: "all", all: "one", one: "off" } as const)[lp.snap.repeat]),
     search: () => (searchEl?.focus(), searchEl?.select()),
     back: () => nav.back(),
     miniPlayer: () => toggleMini(),
@@ -151,11 +152,13 @@
   // Whichever source is active owns the player bar, right panel and Space key.
   const activeId = $derived(sources.list.find((s) => s.active)?.id);
   const spotifyActive = $derived(activeId === "spotify");
+  // Resonance's own player in charge: your server's when it's active, otherwise the local one.
+  const lp = $derived(activeId === "server" ? serverPlayer : player);
   // YouTube's API player in use (its official player shows in the right panel).
   const ytApi = $derived(ytPlayer.shown);
   const webActive = $derived(isWebApp(activeId) && !(activeId === "youtube" && ytApi) ? activeId : null);
   const cover = $derived(
-    ytApi ? (ytPlayer.current?.thumbnail ?? null) : spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(player.snap.track?.artwork),
+    ytApi ? (ytPlayer.current?.thumbnail ?? null) : spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(lp.snap.track?.artwork),
   );
   const ambient = $derived(prefs.theme.ambient ? cover : null);
 
@@ -184,7 +187,7 @@
         ? { source: "spotify", title: spotify.state?.item?.name ?? null, artist: spotify.state?.item?.artists.map((a) => a.name).join(", ") ?? null, art: img(spotify.state?.item?.album?.images, 160), playing: !!spotify.state?.is_playing, position: spotify.position, duration: (spotify.state?.item?.duration_ms ?? 0) / 1000, theme: prefs.theme, artAccent: prefs.artAccent }
         : webActive
           ? { source: webActive, title: webActive === "youtube" ? "YouTube Music" : "Apple Music", artist: "Playing in its section", art: null, playing: web.of(webActive).playing, position: 0, duration: 0, theme: prefs.theme, artAccent: prefs.artAccent }
-          : { source: "local", title: player.snap.track?.title ?? null, artist: player.snap.track?.artist ?? null, art: artUrl(player.snap.track?.artwork), playing: player.playing, position: player.position, duration: player.duration, theme: prefs.theme, artAccent: prefs.artAccent },
+          : { source: lp.source, title: lp.snap.track?.title ?? null, artist: lp.snap.track?.artist ?? null, art: artUrl(lp.snap.track?.artwork), playing: lp.playing, position: lp.position, duration: lp.duration, theme: prefs.theme, artAccent: prefs.artAccent },
   );
   $effect(() => sendMiniState($state.snapshot(miniState) as MiniState));
 
@@ -207,7 +210,7 @@
       else if (cmd === "next") control.next();
       else if (cmd === "previous") control.previous();
       else if (cmd === "seek" && arg !== undefined) {
-        const cur = ytApi ? ytPlayer.position : spotifyActive ? spotify.position : player.position;
+        const cur = ytApi ? ytPlayer.position : spotifyActive ? spotify.position : lp.position;
         control.seekBy(arg - cur);
       } else if (cmd === "showMain") {
         if (arg === -1) return sendMiniState($state.snapshot(miniState) as MiniState); // mini just opened
@@ -265,6 +268,7 @@
         {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView />
         {:else if nav.view.kind === "source" && nav.view.id === "youtube"}<YouTubeView />
         {:else if nav.view.kind === "source" && nav.view.id === "apple"}<WebAppView id="apple" />
+        {:else if nav.view.kind === "source" && nav.view.id === "server"}<ServerView />
         {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
         {:else if nav.view.kind === "spotify-list"}<SpotifyListView list={nav.view.list} id={nav.view.id} title={nav.view.title} />
         {/if}
@@ -281,10 +285,10 @@
           <p class="muted">Its queue and controls are in its section.</p>
           <button class="ghost" onclick={() => nav.go({ kind: "source", id: webActive! }, true)}>Show {webActive === "youtube" ? "YouTube Music" : "Apple Music"}</button>
         </aside>
-      {:else}<NowPlaying />{/if}
+      {:else}<NowPlaying p={lp} />{/if}
     </div>
     <div class="bottom">
-      {#if ytApi}<YouTubeBar />{:else if spotifyActive}<SpotifyPlayerBar />{:else if webActive}<WebAppBar id={webActive} />{:else}<PlayerBar />{/if}
+      {#if ytApi}<YouTubeBar />{:else if spotifyActive}<SpotifyPlayerBar />{:else if webActive}<WebAppBar id={webActive} />{:else}<PlayerBar p={lp} />{/if}
     </div>
   </div>
 

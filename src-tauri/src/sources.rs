@@ -16,10 +16,12 @@ pub enum SourceId {
     Spotify,
     Apple,
     Youtube,
+    /// Your own Jellyfin / Subsonic (Navidrome…) server.
+    Server,
 }
 
 impl SourceId {
-    pub const ALL: [SourceId; 4] = [Self::Local, Self::Spotify, Self::Apple, Self::Youtube];
+    pub const ALL: [SourceId; 5] = [Self::Local, Self::Server, Self::Spotify, Self::Apple, Self::Youtube];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -27,6 +29,7 @@ impl SourceId {
             Self::Spotify => "spotify",
             Self::Apple => "apple",
             Self::Youtube => "youtube",
+            Self::Server => "server",
         }
     }
 
@@ -36,6 +39,7 @@ impl SourceId {
             Self::Spotify => "Spotify",
             Self::Apple => "Apple Music",
             Self::Youtube => "YouTube Music",
+            Self::Server => "My server",
         }
     }
 
@@ -46,6 +50,8 @@ impl SourceId {
             Self::Spotify => &["access_token", "refresh_token"],
             Self::Apple => &["musickit_private_key", "music_user_token"],
             Self::Youtube => &["api_key", "oauth_client_secret", "access_token", "refresh_token"],
+            // Subsonic needs the password to sign each request; Jellyfin only keeps a token.
+            Self::Server => &["password", "token"],
         }
     }
 }
@@ -58,6 +64,7 @@ pub struct ServiceSettings {
     pub spotify: SpotifyConfig,
     pub apple: AppleConfig,
     pub youtube: YoutubeConfig,
+    pub server: ServerConfig,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -112,6 +119,19 @@ fn effective_client_id(saved: Option<&str>, bundled: Option<&str>) -> Option<Str
     saved.map(str::trim).filter(|s| !s.is_empty()).or(bundled).map(str::to_string)
 }
 
+/// Your media server: address and username only (the password/token is in the credential store).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ServerConfig {
+    pub kind: Option<crate::server::ServerKind>,
+    pub url: Option<String>,
+    pub username: Option<String>,
+    /// Jellyfin user id (returned at sign-in).
+    pub user_id: Option<String>,
+    /// Stable id Jellyfin shows for this device.
+    pub device_id: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct SourceStatus {
@@ -136,6 +156,7 @@ pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, ac
             (set(&cfg.apple.team_id) && set(&cfg.apple.key_id) && has("musickit_private_key"), has("music_user_token"))
         }
         SourceId::Youtube => (youtube_client(cfg, secrets).is_some(), has("refresh_token")),
+        SourceId::Server => (cfg.server.url.is_some() && cfg.server.kind.is_some(), has("password") || has("token")),
     };
     SourceStatus {
         id,

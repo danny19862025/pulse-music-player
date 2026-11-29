@@ -5,7 +5,7 @@ import { emitTo, listen } from "@tauri-apps/api/event";
 import type { Theme } from "./prefs.svelte";
 
 export type MiniState = {
-  source: "local" | "spotify" | "youtube" | "apple";
+  source: "local" | "server" | "spotify" | "youtube" | "apple";
   title: string | null;
   artist: string | null;
   art: string | null;

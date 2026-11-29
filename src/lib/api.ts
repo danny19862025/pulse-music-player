@@ -1,4 +1,4 @@
-// Typed wrappers around the Rust commands. Local library only.
+// Typed wrappers around the Rust commands.
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 
 export type TrackMeta = {
@@ -74,13 +74,66 @@ export type AppSettings = {
 };
 export type DeviceInfo = { id: string; name: string; isDefault: boolean };
 export type ImportReport = { playlistId: number; matched: number; missing: string[] };
-export type SourceId = "local" | "spotify" | "apple" | "youtube";
+export type SourceId = "local" | "server" | "spotify" | "apple" | "youtube";
 export type SourceStatus = { id: SourceId; name: string; available: boolean; configured: boolean; connected: boolean; active: boolean };
 export type ServiceSettings = {
   spotify: { clientId: string | null; deviceId: string | null };
   apple: { teamId: string | null; keyId: string | null };
   youtube: { oauthClientId: string | null };
+  server?: unknown;
 };
+
+// ── My server (Jellyfin / Subsonic) ──
+export type ServerKind = "jellyfin" | "subsonic";
+export type ServerInfo = { kind: ServerKind | null; url: string | null; username: string | null; connected: boolean; insecure: boolean };
+export type SAlbum = { id: string; title: string; artist: string; year: number | null; cover: string | null; trackCount: number; durationMs: number };
+export type SArtist = { id: string; name: string; albumCount: number; cover: string | null };
+export type SPlaylist = { id: string; name: string; trackCount: number; durationMs: number; cover: string | null };
+export type SSearch = { artists: SArtist[]; albums: SAlbum[]; tracks: Track[] };
+export type AlbumSort = "name" | "newest" | "random";
+export type CmdError = { kind: string; message: string };
+
+export const server = {
+  info: () => invoke<ServerInfo>("server_info"),
+  checkUrl: (url: string) => invoke<{ url: string; insecure: boolean }>("server_check_url", { url }),
+  connect: (kind: ServerKind, url: string, username: string, password: string, allowInsecure: boolean) =>
+    invoke<ServerInfo>("server_connect", { kind, url, username, password, allowInsecure }),
+  disconnect: () => invoke<void>("server_disconnect"),
+  albums: (sort: AlbumSort, offset: number, size: number) => invoke<SAlbum[]>("server_albums", { sort, offset, size }),
+  album: (id: string) => invoke<{ album: SAlbum; tracks: Track[] }>("server_album", { id }),
+  artists: () => invoke<SArtist[]>("server_artists"),
+  artistAlbums: (id: string) => invoke<SAlbum[]>("server_artist_albums", { id }),
+  search: (query: string) => invoke<SSearch>("server_search", { query }),
+  playlists: () => invoke<SPlaylist[]>("server_playlists"),
+  playlist: (id: string) => invoke<Track[]>("server_playlist", { id }),
+};
+
+/**
+ * Player + queue commands for one of Resonance's own players: the local
+ * library's (default) or your media server's. They never share a queue.
+ */
+export function playerApi(source?: "server") {
+  const a = source ? { source } : {};
+  return {
+    snapshot: () => invoke<Snapshot>("player_snapshot", a),
+    playTracks: (trackIds: number[], start = 0) => invoke<void>("player_play_tracks", { trackIds, start, ...a }),
+    enqueue: (trackIds: number[], next: boolean) => invoke<void>("player_enqueue", { trackIds, next, ...a }),
+    toggle: () => invoke<void>("player_toggle", a),
+    next: () => invoke<void>("player_next", a),
+    previous: () => invoke<void>("player_previous", a),
+    stop: () => invoke<void>("player_stop", a),
+    seek: (secs: number) => invoke<void>("player_seek", { secs, ...a }),
+    setVolume: (volume: number) => invoke<void>("player_set_volume", { volume }),
+    setShuffle: (on: boolean) => invoke<void>("player_set_shuffle", { on, ...a }),
+    setRepeat: (mode: Repeat) => invoke<void>("player_set_repeat", { mode, ...a }),
+    queue: () => invoke<QueueView>("queue_get", a),
+    queueJump: (entryId: number) => invoke<void>("queue_jump", { entryId, ...a }),
+    queueRemove: (entryIds: number[]) => invoke<void>("queue_remove", { entryIds, ...a }),
+    queueMove: (from: number, to: number) => invoke<void>("queue_move", { from, to, ...a }),
+    queueClear: () => invoke<void>("queue_clear", a),
+  };
+}
+export type PlayerApi = ReturnType<typeof playerApi>;
 
 export const api = {
   stats: () => invoke<Stats>("library_stats"),
@@ -98,25 +151,9 @@ export const api = {
   rescan: () => invoke<void>("library_rescan"),
   setWatch: (enabled: boolean) => invoke<void>("library_set_watch", { enabled }),
 
-  snapshot: () => invoke<Snapshot>("player_snapshot"),
-  playTracks: (trackIds: number[], start = 0) => invoke<void>("player_play_tracks", { trackIds, start }),
+  ...playerApi(),
   playAlbum: (albumId: number, start = 0) => invoke<void>("player_play_album", { albumId, start }),
   playPlaylist: (playlistId: number, start = 0) => invoke<void>("player_play_playlist", { playlistId, start }),
-  enqueue: (trackIds: number[], next: boolean) => invoke<void>("player_enqueue", { trackIds, next }),
-  toggle: () => invoke<void>("player_toggle"),
-  next: () => invoke<void>("player_next"),
-  previous: () => invoke<void>("player_previous"),
-  stop: () => invoke<void>("player_stop"),
-  seek: (secs: number) => invoke<void>("player_seek", { secs }),
-  setVolume: (volume: number) => invoke<void>("player_set_volume", { volume }),
-  setShuffle: (on: boolean) => invoke<void>("player_set_shuffle", { on }),
-  setRepeat: (mode: Repeat) => invoke<void>("player_set_repeat", { mode }),
-
-  queue: () => invoke<QueueView>("queue_get"),
-  queueJump: (entryId: number) => invoke<void>("queue_jump", { entryId }),
-  queueRemove: (entryIds: number[]) => invoke<void>("queue_remove", { entryIds }),
-  queueMove: (from: number, to: number) => invoke<void>("queue_move", { from, to }),
-  queueClear: () => invoke<void>("queue_clear"),
 
   playlists: () => invoke<Playlist[]>("playlists_list"),
   playlistCreate: (name: string, trackIds?: number[]) => invoke<number>("playlist_create", { name, trackIds }),
@@ -146,8 +183,11 @@ export function setArtworkDir(dir: string) {
   artworkDir = dir;
 }
 /** URL for a cached cover image (served by Tauri's asset protocol, scoped to the cache). */
-export function artUrl(name: string | null | undefined): string | null {
-  if (!name || !artworkDir) return null;
+export function artUrl(name: string | null | undefined, size = 300): string | null {
+  if (!name) return null;
+  // Server covers come through Resonance's own image proxy (no credentials in the web view).
+  if (name.startsWith("srv:")) return `${convertFileSrc(name.slice(4), "srvimg")}?s=${size}`;
+  if (!artworkDir) return null;
   return convertFileSrc(`${artworkDir}\\${name}`);
 }
 

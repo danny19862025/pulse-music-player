@@ -3,7 +3,7 @@
 A customisable desktop music player. Windows first, Linux and macOS later.
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
-**Status:** Phase 1 (local player), Phase 2 (streaming) and Phase 3 (customisation) built. Next: Phase 4, Jellyfin / Navidrome.
+**Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Next: Phase 5, Linux and macOS.
 Manual checks for your own music and DAC: [docs/PHASE1-CHECKLIST.md](docs/PHASE1-CHECKLIST.md).
 
 ## What works (Phase 1)
@@ -24,6 +24,13 @@ Manual checks for your own music and DAC: [docs/PHASE1-CHECKLIST.md](docs/PHASE1
 - Themes (Dark, OLED, Midnight, Slate, Warm, Light), accent colours or accent from album art, fonts, interface size, corner roundness, background glow; theme import/export.
 - Show/hide and resize panels, layout presets (Ctrl+1..4), rebindable shortcuts.
 - Mini player (Ctrl+M) and taskbar thumbnail buttons.
+
+## My server (Phase 4)
+- **Jellyfin** and **Subsonic-compatible** servers (Navidrome, Gonic, Airsonic…): sign in, browse albums, artists and playlists, and search.
+- Music streams into Resonance's own engine at original quality (no transcoding): gapless, ReplayGain, EQ and bit-perfect output all apply.
+- The server has its **own player and queue**, separate from local files. Starting one pauses the other (in exclusive mode the audio device is released).
+- Jellyfin keeps only a sign-in token; Subsonic keeps the password (needed to sign each request with a fresh salted hash). Both live only in Windows Credential Manager. Cover art is fetched by the Rust side, so no credentials reach the web view.
+- Plain http to an internet address shows a warning and needs your confirmation.
 
 ## Stack
 - **Tauri 2** shell (system WebView2, small install)

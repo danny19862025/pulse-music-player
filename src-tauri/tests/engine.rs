@@ -97,6 +97,7 @@ fn item(id: u64, path: &Path) -> PlayItem {
         gain: GainTags::default(),
         album: None,
         track_no: None,
+        remote: None,
     }
 }
 
@@ -207,4 +208,23 @@ fn real_device_smoke() {
     println!("{events:#?}");
     assert!(events.iter().any(|e| matches!(e, EngineEvent::Output { .. })), "device opened");
     assert!(events.contains(&EngineEvent::EndOfQueue), "played to the end");
+}
+
+#[test]
+fn suspend_releases_the_device_and_resume_continues_where_it_left_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = dir.path().join("a.wav");
+    write_sine_segment(&a, 0, 48_000 * 20, 440.0, 48_000); // 20 s (1 s at test speed)
+    let (engine, rx, opened) = start(settings());
+    engine.send(Command::Play(item(1, &a), 0.0));
+    collect_until(&rx, 5, |e| matches!(e, EngineEvent::Position { secs, .. } if *secs > 4.0));
+    let opens_before = opened.0.lock().unwrap().len();
+
+    engine.send(Command::Suspend);
+    collect_until(&rx, 2, |e| *e == EngineEvent::State { state: PlaybackState::Paused });
+    engine.send(Command::Resume);
+    let ev = collect_until(&rx, 5, |e| matches!(e, EngineEvent::Position { .. }));
+    assert_eq!(opened.0.lock().unwrap().len(), opens_before + 1, "device was released and reopened");
+    let Some(EngineEvent::Position { secs, .. }) = ev.last() else { panic!("no position: {ev:?}") };
+    assert!((4.0..8.0).contains(secs), "resumed near where it stopped, got {secs}");
 }

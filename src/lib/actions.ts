@@ -2,7 +2,7 @@
 import { api, type Track } from "./api";
 import type { MenuItem } from "./components/ContextMenu.svelte";
 import { ask } from "./components/Prompt.svelte";
-import { attempt, library, nav, toasts } from "./state.svelte";
+import { attempt, library, nav, serverPlayer, toasts } from "./state.svelte";
 
 export async function addToNewPlaylist(trackIds: number[]) {
   const name = await ask("New playlist", "", "Create");
@@ -63,4 +63,19 @@ export function trackMenu(
   }
   if (opts.onRemove) items.push({ label: "Remove from playlist", action: opts.onRemove, danger: true });
   return items;
+}
+
+/** Menu for tracks from your media server: they only go into the server queue. */
+export function serverTrackMenu(selection: Track[], opts: { context?: Track[]; index?: number } = {}): MenuItem[] {
+  const ids = selection.map((t) => t.id);
+  const c = serverPlayer.cmd;
+  return [
+    {
+      label: "Play",
+      action: () =>
+        opts.context && opts.index !== undefined ? c.playTracks(opts.context.map((t) => t.id), opts.index) : c.playTracks(ids, 0),
+    },
+    { label: "Play next", action: () => c.enqueue(ids, true).then(() => toasts.show("Playing next")) },
+    { label: "Add to queue", action: () => c.enqueue(ids, false).then(() => toasts.show("Added to queue")) },
+  ];
 }

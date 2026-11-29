@@ -44,9 +44,19 @@ pub struct Decoder {
 impl Decoder {
     pub fn open(path: &Path) -> Result<Self, DecodeError> {
         let file = File::open(path)?;
-        let mss = MediaSourceStream::new(Box::new(file), Default::default());
+        Self::open_source(Box::new(file), path.extension().and_then(|e| e.to_str()))
+    }
+
+    /// Stream a track from your media server (see http_stream.rs).
+    pub fn open_remote(spec: &super::http_stream::RemoteSpec) -> Result<Self, DecodeError> {
+        let s = super::http_stream::HttpStream::open(spec)?;
+        Self::open_source(Box::new(s), spec.ext.as_deref())
+    }
+
+    fn open_source(source: Box<dyn symphonia::core::io::MediaSource>, ext: Option<&str>) -> Result<Self, DecodeError> {
+        let mss = MediaSourceStream::new(source, Default::default());
         let mut hint = Hint::new();
-        if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+        if let Some(ext) = ext {
             hint.with_extension(ext);
         }
         let format =

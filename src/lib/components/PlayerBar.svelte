@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { api, type Repeat } from "../api";
+  import { type Repeat } from "../api";
   import { formatDuration, trackFormat } from "../format";
-  import { library, nav, player } from "../state.svelte";
+  import { library, nav, player as localPlayer, type Player } from "../state.svelte";
   import Cover from "./Cover.svelte";
 
+  let { p = localPlayer }: { p?: Player } = $props();
+  const player = $derived(p);
   const t = $derived(player.snap.track);
   const exclusive = $derived(player.snap.output?.exclusive ?? false);
   const pct = $derived(player.duration ? Math.min(100, (player.position / player.duration) * 100) : 0);
@@ -12,7 +14,7 @@
   function setVolume(v: number) {
     player.snap.volume = v;
     clearTimeout(volTimer);
-    volTimer = setTimeout(() => api.setVolume(v), 60);
+    volTimer = setTimeout(() => player.cmd.setVolume(v), 60);
   }
 
   // Seek bar: preview while dragging, seek on release.
@@ -34,10 +36,11 @@
   function up(e: PointerEvent) {
     if (!player.scrubbing) return;
     player.scrubbing = false;
-    api.seek(seekAt(e));
+    player.cmd.seek(seekAt(e));
   }
 
   function goAlbum() {
+    if (player.source === "server") return nav.go({ kind: "source", id: "server" }, true);
     const album = t && library.albums.find((a) => a.title === t.album && a.artist === t.albumArtist);
     if (album) nav.go({ kind: "album", album });
   }
@@ -60,17 +63,17 @@
 
   <div class="center">
     <div class="ctrls">
-      <button class:on={player.snap.shuffle} title="Shuffle (S)" aria-label="Shuffle" onclick={() => api.setShuffle(!player.snap.shuffle)}>⤨</button>
-      <button title="Previous (Ctrl+←)" aria-label="Previous" onclick={() => api.previous()}>⏮</button>
-      <button class="play" title="Play/Pause (Space)" aria-label={player.playing ? "Pause" : "Play"} onclick={() => api.toggle()}>
+      <button class:on={player.snap.shuffle} title="Shuffle (S)" aria-label="Shuffle" onclick={() => player.cmd.setShuffle(!player.snap.shuffle)}>⤨</button>
+      <button title="Previous (Ctrl+←)" aria-label="Previous" onclick={() => player.cmd.previous()}>⏮</button>
+      <button class="play" title="Play/Pause (Space)" aria-label={player.playing ? "Pause" : "Play"} onclick={() => player.cmd.toggle()}>
         {player.playing ? "⏸" : "▶"}
       </button>
-      <button title="Next (Ctrl+→)" aria-label="Next" onclick={() => api.next()}>⏭</button>
+      <button title="Next (Ctrl+→)" aria-label="Next" onclick={() => player.cmd.next()}>⏭</button>
       <button
         class:on={player.snap.repeat !== "off"}
         title="Repeat: {player.snap.repeat} (R)"
         aria-label="Repeat {player.snap.repeat}"
-        onclick={() => api.setRepeat(nextRepeat[player.snap.repeat])}
+        onclick={() => player.cmd.setRepeat(nextRepeat[player.snap.repeat])}
       >
         {player.snap.repeat === "one" ? "↻¹" : "↻"}
       </button>
@@ -91,8 +94,8 @@
         onpointermove={move}
         onpointerup={up}
         onkeydown={(e) => {
-          if (e.key === "ArrowRight") api.seek(player.position + 5);
-          if (e.key === "ArrowLeft") api.seek(player.position - 5);
+          if (e.key === "ArrowRight") player.cmd.seek(player.position + 5);
+          if (e.key === "ArrowLeft") player.cmd.seek(player.position - 5);
         }}
       >
         <div class="fill" style:width="{pct}%"></div>

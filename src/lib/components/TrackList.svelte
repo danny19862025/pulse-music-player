@@ -1,9 +1,9 @@
 <!-- Virtualised track table. Double-click plays from that row; right-click for actions. -->
 <script lang="ts">
-  import { api, type Track } from "../api";
-  import { trackMenu } from "../actions";
+  import { type Track } from "../api";
+  import { serverTrackMenu, trackMenu } from "../actions";
   import { formatDuration, trackFormat } from "../format";
-  import { player } from "../state.svelte";
+  import { player as localPlayer, type Player } from "../state.svelte";
   import { openMenu } from "./ContextMenu.svelte";
   import VirtualList from "./VirtualList.svelte";
 
@@ -15,6 +15,7 @@
     onrange,
     onplay,
     onremove,
+    p = localPlayer,
   }: {
     /** Loaded tracks; may be sparse when paging (see `count`). */
     tracks: (Track | undefined)[];
@@ -26,7 +27,10 @@
     /** Play starting at row `i` (default: play this list). */
     onplay?: (i: number) => void;
     onremove?: (i: number) => void;
+    /** Which Resonance player these tracks belong to (local library or your server). */
+    p?: Player;
   } = $props();
+  const player = $derived(p);
 
   const ROW = 36;
   let selected = $state<number | null>(null);
@@ -36,7 +40,7 @@
     if (onplay) return onplay(i);
     const loaded = tracks.filter((t): t is Track => !!t);
     const t = tracks[i];
-    if (t) api.playTracks(
+    if (t) player.cmd.playTracks(
         loaded.map((x) => x.id),
         loaded.indexOf(t),
       );
@@ -49,11 +53,13 @@
     const context = tracks.filter((x): x is Track => !!x);
     openMenu(
       e,
-      trackMenu([t], {
-        context,
-        index: context.indexOf(t),
-        onRemove: onremove ? () => onremove(i) : undefined,
-      }),
+      player.source === "server"
+        ? serverTrackMenu([t], { context, index: context.indexOf(t) })
+        : trackMenu([t], {
+            context,
+            index: context.indexOf(t),
+            onRemove: onremove ? () => onremove(i) : undefined,
+          }),
     );
   }
 </script>

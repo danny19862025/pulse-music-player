@@ -2,7 +2,9 @@
 import { listen } from "@tauri-apps/api/event";
 import {
   api,
+  playerApi,
   setArtworkDir,
+  type PlayerApi,
   type Album,
   type LibraryInfo,
   type Playlist,
@@ -66,8 +68,13 @@ export async function attempt<T>(p: Promise<T>): Promise<T | undefined> {
   }
 }
 
-// ───────────── player ─────────────
-class Player {
+// ───────────── players ─────────────
+// One store per Resonance player: the local library's and your media server's.
+export class Player {
+  readonly cmd: PlayerApi;
+  constructor(readonly source: "local" | "server") {
+    this.cmd = playerApi(source === "server" ? "server" : undefined);
+  }
   snap = $state<Snapshot>({
     state: "stopped",
     track: null,
@@ -97,11 +104,12 @@ class Player {
   }
 
   async refreshQueue() {
-    const q = await attempt(api.queue());
+    const q = await attempt(this.cmd.queue());
     if (q) this.queue = q;
   }
 }
-export const player = new Player();
+export const player = new Player("local");
+export const serverPlayer = new Player("server");
 
 // ───────────── library ─────────────
 class Library {
@@ -160,6 +168,12 @@ export async function init() {
     if (!player.scrubbing) player.position = e.payload;
   });
   await listen("player://queue", () => player.refreshQueue());
+  serverPlayer.apply(await serverPlayer.cmd.snapshot());
+  await listen<Snapshot>("server://snapshot", (e) => serverPlayer.apply(e.payload));
+  await listen<number>("server://position", (e) => {
+    if (!serverPlayer.scrubbing) serverPlayer.position = e.payload;
+  });
+  await listen("server://queue", () => serverPlayer.refreshQueue());
   await sources.refresh();
   await listen("sources://changed", () => sources.refresh());
   await listen<string>("app://error", (e) => toasts.show(e.payload, "error", 6000));

@@ -1,13 +1,14 @@
-<!-- Right panel: big artwork, track info, and the local queue. -->
+<!-- Right panel: big artwork, track info, and the queue of a Resonance player (local or server). -->
 <script lang="ts">
-  import { api } from "../api";
   import { trackMenu } from "../actions";
   import { formatDuration } from "../format";
-  import { nav, player, library } from "../state.svelte";
+  import { nav, player as localPlayer, library, type Player } from "../state.svelte";
   import { openMenu } from "./ContextMenu.svelte";
   import Cover from "./Cover.svelte";
   import VirtualList from "./VirtualList.svelte";
 
+  let { p = localPlayer }: { p?: Player } = $props();
+  const player = $derived(p);
   const t = $derived(player.snap.track);
   const cur = $derived(player.queue.currentIndex ?? -1);
   const upcoming = $derived(player.queue.items.slice(cur + 1));
@@ -15,12 +16,15 @@
   let dragFrom = $state<number | null>(null);
   function drop(toUpcoming: number) {
     if (dragFrom === null) return;
-    api.queueMove(cur + 1 + dragFrom, cur + 1 + toUpcoming);
+    player.cmd.queueMove(cur + 1 + dragFrom, cur + 1 + toUpcoming);
     dragFrom = null;
   }
 
+  // Server tracks link to the My server section, never to local albums.
+  const isServer = $derived(player.source === "server");
   function goAlbum() {
     if (!t) return;
+    if (isServer) return nav.go({ kind: "source", id: "server" }, true);
     const album = library.albums.find((a) => a.title === t.album && a.artist === t.albumArtist);
     if (album) nav.go({ kind: "album", album });
   }
@@ -31,7 +35,7 @@
     <button class="art" onclick={goAlbum} aria-label="Go to album"><Cover art={t.artwork} seed={t.albumArtist + t.album} radius="14px" /></button>
     <div class="title" title={t.title}>{t.title}</div>
     <div class="artist">
-      <button class="link" onclick={() => nav.go({ kind: "artist", name: t.albumArtist })}>{t.artist}</button> —
+      <button class="link" onclick={() => (isServer ? goAlbum() : nav.go({ kind: "artist", name: t.albumArtist }))}>{t.artist}</button> —
       <button class="link" onclick={goAlbum}>{t.album}</button>
     </div>
   {:else}
@@ -41,8 +45,8 @@
   {/if}
 
   <div class="qhead">
-    <b>Up next <small>· local queue</small></b>
-    {#if player.queue.items.length}<button class="badge" onclick={() => api.queueClear()}>Clear</button>{/if}
+    <b>Up next <small>· {isServer ? "server queue" : "local queue"}</small></b>
+    {#if player.queue.items.length}<button class="badge" onclick={() => player.cmd.queueClear()}>Clear</button>{/if}
   </div>
   <div class="queue">
     {#if upcoming.length}
@@ -56,12 +60,12 @@
               ondragstart={() => (dragFrom = i)}
               ondragover={(e) => e.preventDefault()}
               ondrop={() => drop(i)}
-              ondblclick={() => api.queueJump(q.entryId)}
+              ondblclick={() => player.cmd.queueJump(q.entryId)}
               oncontextmenu={(e) =>
                 openMenu(e, [
-                  { label: "Play now", action: () => api.queueJump(q.entryId) },
-                  { label: "Remove from queue", action: () => api.queueRemove([q.entryId]), danger: true },
-                  ...trackMenu([q.track]).slice(3),
+                  { label: "Play now", action: () => player.cmd.queueJump(q.entryId) },
+                  { label: "Remove from queue", action: () => player.cmd.queueRemove([q.entryId]), danger: true },
+                  ...(isServer ? [] : trackMenu([q.track]).slice(3)),
                 ])}
             >
               <Cover art={q.track.artwork} seed={q.track.albumArtist + q.track.album} size="36px" radius="6px" />
@@ -70,7 +74,7 @@
                 <small class="ellipsis">{q.track.artist}</small>
               </div>
               <small class="muted">{formatDuration(q.track.durationMs / 1000)}</small>
-              <button class="x" aria-label="Remove" onclick={() => api.queueRemove([q.entryId])}>✕</button>
+              <button class="x" aria-label="Remove" onclick={() => player.cmd.queueRemove([q.entryId])}>✕</button>
             </div>
           {/if}
         {/snippet}

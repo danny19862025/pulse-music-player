@@ -133,7 +133,7 @@
           <li><b>APIs &amp; Services → Library</b>: enable <b>YouTube Data API v3</b>.</li>
           <li><b>OAuth consent screen</b>: choose <b>External</b>, fill in the app name and your email, add the scope <code>…/auth/youtube.readonly</code>, and add <b>your Google account as a test user</b>.</li>
           <li><b>Credentials → Create credentials → OAuth client ID → Desktop app</b>. Copy the Client ID and Client secret.</li>
-          <li>Click <b>Download JSON</b> and save that file as <code>src-tauriyoutube.local.json</code> (git-ignored), then restart Resonance. Or paste the ID and secret under Advanced below.</li>
+          <li>Click <b>Download JSON</b> and save that file as <code>src-tauri\youtube.local.json</code> (git-ignored), then restart Resonance. Or paste the ID and secret under Advanced below.</li>
         </ol>
         <p class="hint">While your Google app is in “Testing”, Google signs you out every 7 days. Publishing it (no review needed for personal use) avoids that; Google will show an “unverified app” notice you can accept.</p>
       {/if}

@@ -16,12 +16,31 @@ use crate::audio::dsp::GainTags;
 use crate::audio::engine::{Command, Engine, EngineEvent, PlaybackState};
 use crate::audio::output::OutputFactory;
 use crate::audio::renderer::{OutputFormat, PlayItem};
+use crate::audio::http_stream::{self, RemoteSpec};
 use crate::library::{Db, Track};
 use crate::settings::{AudioSettings, Session};
 use queue::{Entry, Queue, Repeat};
 
 /// Going "previous" this far into a track restarts it instead.
 const RESTART_THRESHOLD_SECS: f64 = 3.0;
+
+/// Where a player gets its tracks: the local library, or your media server.
+pub trait Catalog: Send + Sync + 'static {
+    fn track(&self, id: i64) -> Option<Track>;
+    /// Remote location to stream from; None = the local file at `track.meta.path`.
+    fn remote(&self, _track: &Track) -> Option<RemoteSpec> {
+        None
+    }
+}
+
+/// The local music library.
+pub struct LocalCatalog(pub Arc<Mutex<Db>>);
+
+impl Catalog for LocalCatalog {
+    fn track(&self, id: i64) -> Option<Track> {
+        self.0.lock().ok()?.track(id).ok().flatten()
+    }
+}
 
 /// Where the player reports changes (the Tauri app in production).
 pub trait Notify: Send + Sync + 'static {
@@ -70,7 +89,7 @@ type OnPlay = Box<dyn Fn() + Send + Sync>;
 pub struct Player {
     inner: Arc<Mutex<Inner>>,
     engine: Arc<Engine>,
-    db: Arc<Mutex<Db>>,
+    catalog: Arc<dyn Catalog>,
     notify: Arc<dyn Notify>,
     media: Arc<Mutex<Option<media::MediaOverlay>>>,
     /// Called when local playback starts (the source arbiter pauses other sources).
@@ -79,7 +98,7 @@ pub struct Player {
 
 impl Player {
     pub fn new(
-        db: Arc<Mutex<Db>>,
+        catalog: Arc<dyn Catalog>,
         notify: Arc<dyn Notify>,
         outputs: Box<dyn OutputFactory>,
         audio: &AudioSettings,
@@ -91,7 +110,7 @@ impl Player {
         if audio.device.is_some() {
             engine.send(Command::SetDevice(audio.device.clone()));
         }
-        let track = session.queue.current().and_then(|e| db.lock().ok()?.track(e.track_id).ok().flatten());
+        let track = session.queue.current().and_then(|e| catalog.track(e.track_id));
         let inner = Inner {
             position: if track.is_some() { session.position_secs } else { 0.0 },
             queue: session.queue,
@@ -104,7 +123,7 @@ impl Player {
         let player = Self {
             inner: Arc::new(Mutex::new(inner)),
             engine,
-            db,
+            catalog,
             notify,
             media: Arc::new(Mutex::new(None)),
             on_play: Arc::new(Mutex::new(None)),
@@ -133,7 +152,8 @@ impl Player {
     }
 
     fn item(&self, e: Entry) -> Option<(PlayItem, Track)> {
-        let t = self.db.lock().ok()?.track(e.track_id).ok().flatten()?;
+        let t = self.catalog.track(e.track_id)?;
+        let remote = self.catalog.remote(&t);
         let m = &t.meta;
         let item = PlayItem {
             entry_id: e.entry_id,
@@ -147,6 +167,7 @@ impl Player {
             },
             album: Some(format!("{}\u{1f}{}", m.album_artist, m.album)),
             track_no: m.track_no.map(|n| n + 1000 * m.disc_no.unwrap_or(1)),
+            remote,
         };
         Some((item, t))
     }
@@ -204,6 +225,10 @@ impl Player {
     fn sync_next(&self) {
         let next = self.lock().queue.peek_auto_next();
         let item = next.and_then(|e| self.item(e)).map(|(i, _)| i);
+        // Streaming: start downloading the next track now so it joins gaplessly.
+        if let Some(spec) = item.as_ref().and_then(|i| i.remote.as_ref()) {
+            http_stream::prefetch(spec);
+        }
         self.engine.send(Command::SetNext(item));
     }
 
@@ -231,6 +256,13 @@ impl Player {
 
     pub fn pause(&self) {
         self.engine.send(Command::Pause);
+    }
+
+    /// Pause because another source started. In exclusive mode this also lets go of
+    /// the audio device so the other source can use it; Resume reopens it.
+    pub fn release(&self) {
+        let exclusive = self.lock().exclusive;
+        self.engine.send(if exclusive { Command::Suspend } else { Command::Pause });
     }
 
     pub fn stop(&self) {

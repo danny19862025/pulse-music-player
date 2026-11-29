@@ -20,6 +20,8 @@ pub struct PlayItem {
     /// Album identity + track number decide "next track on the same album" (never crossfaded).
     pub album: Option<String>,
     pub track_no: Option<u32>,
+    /// Set for tracks streamed from your media server; `path` is then unused.
+    pub remote: Option<super::http_stream::RemoteSpec>,
 }
 
 impl PlayItem {
@@ -475,7 +477,11 @@ impl Renderer {
     }
 
     fn open_voice(&self, item: PlayItem, offset: f64) -> Result<Voice, String> {
-        let mut dec = Decoder::open(&item.path).map_err(|e| e.to_string())?;
+        let mut dec = match &item.remote {
+            Some(spec) => Decoder::open_remote(spec),
+            None => Decoder::open(&item.path),
+        }
+        .map_err(|e| e.to_string())?;
         if offset > 0.0 {
             dec.seek(offset).map_err(|e| e.to_string())?;
         }

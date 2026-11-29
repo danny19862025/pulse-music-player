@@ -1,6 +1,6 @@
 # Music Player — Plan
 
-Status: **approved 2026-11-29**. Phases 0–3 built (see README); Phase 4 (Jellyfin/Navidrome) next.
+Status: **approved 2026-11-29**. Phases 0–4 built (see README); Phase 5 (Linux/macOS) next.
 
 ## 1. Assumptions (you skipped these — correct me if wrong)
 

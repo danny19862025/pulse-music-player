@@ -7,7 +7,7 @@
   const s = $derived(sources.get(id));
 
   type Info = { tagline: string; how: string[]; needs: string[]; step: string; terms: string };
-  const INFO: Record<Exclude<SourceId, "local">, Info> = {
+  const INFO: Record<Exclude<SourceId, "local" | "server">, Info> = {
     spotify: {
       tagline: "Browse your Spotify library in Resonance and control the Spotify app.",
       how: [
@@ -40,7 +40,7 @@
       terms: "Uses only the official YouTube IFrame Player and Data API.",
     },
   };
-  const info = $derived(id === "local" ? null : INFO[id]);
+  const info = $derived(id === "local" || id === "server" ? null : INFO[id]);
 
   async function disconnect() {
     if (!s || !confirm(`Disconnect ${s.name}? Saved sign-in details are removed from Windows Credential Manager.`)) return;

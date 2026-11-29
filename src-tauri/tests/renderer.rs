@@ -19,6 +19,7 @@ fn item(id: u64, path: &Path) -> PlayItem {
         gain: GainTags::default(),
         album: None,
         track_no: None,
+        remote: None,
     }
 }
 
@@ -215,4 +216,55 @@ fn unplayable_items_are_skipped() {
     assert!(events.iter().any(|e| matches!(e, RenderEvent::Failed { entry_id: 1, .. })));
     assert_eq!(started_frames(&events), [(2, 0)]);
     assert!(!out.is_empty());
+}
+
+#[test]
+fn streams_remote_tracks_gaplessly_with_auth_headers() {
+    use resonance_lib::audio::http_stream::RemoteSpec;
+    let dir = tempfile::tempdir().unwrap();
+    let n = 22_050;
+    let (a, b) = two_halves(dir.path(), 44_100, n);
+    let mut server = mockito::Server::new();
+    let ma = server
+        .mock("GET", "/a")
+        .match_header("authorization", "MediaBrowser Token=\"secret\"")
+        .with_body(std::fs::read(&a).unwrap())
+        .create();
+    let mb = server
+        .mock("GET", "/b")
+        .match_header("authorization", "MediaBrowser Token=\"secret\"")
+        .with_body(std::fs::read(&b).unwrap())
+        .create();
+    let remote = |id: u64, p: &str| {
+        let mut it = item(id, Path::new("unused"));
+        it.remote = Some(RemoteSpec {
+            url: format!("{}{p}", server.url()),
+            headers: vec![("Authorization".into(), "MediaBrowser Token=\"secret\"".into())],
+            ext: Some("wav".into()),
+        });
+        it
+    };
+    let (out, events) = render_all(STEREO_44, plain(), vec![remote(1, "/a"), remote(2, "/b")]);
+    ma.assert();
+    mb.assert();
+    assert_eq!(out.len(), 2 * n as usize * 2, "every sample arrived");
+    assert_eq!(started_frames(&events), [(1, 0), (2, n as u64)]);
+    let normal = max_jump(&out, 100..10_000);
+    let at_join = max_jump(&out, n as usize - 50..n as usize + 50);
+    assert!(at_join <= normal * 1.01, "remote join is seamless: {at_join} vs {normal}");
+}
+
+#[test]
+fn unreachable_remote_track_is_skipped_with_a_reason() {
+    use resonance_lib::audio::http_stream::RemoteSpec;
+    let mut server = mockito::Server::new();
+    server.mock("GET", "/gone").with_status(404).create();
+    let mut it = item(7, Path::new("unused"));
+    it.remote = Some(RemoteSpec { url: format!("{}/gone", server.url()), headers: vec![], ext: None });
+    let (_, events) = render_all(STEREO_44, plain(), vec![it]);
+    let failed = events.iter().find_map(|e| match e {
+        RenderEvent::Failed { entry_id: 7, error } => Some(error.clone()),
+        _ => None,
+    });
+    assert!(failed.is_some_and(|e| e.contains("404")), "{events:?}");
 }

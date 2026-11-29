@@ -10,6 +10,8 @@ pub mod library;
 pub mod oauth;
 pub mod player;
 pub mod secrets;
+pub mod server;
+pub mod server_commands;
 pub mod settings;
 pub mod sources;
 pub mod spotify;
@@ -27,6 +29,10 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        // Cover art from your media server, fetched by the Rust side (credentials stay here).
+        .register_asynchronous_uri_scheme_protocol("srvimg", |ctx, request, responder| {
+            server_commands::image_protocol(ctx.app_handle(), request, responder)
+        })
         .setup(|app| {
             let handle = app.handle().clone();
             let state = app::AppState::init(&handle)?;
@@ -137,6 +143,17 @@ pub fn run() {
             commands::read_text_file,
             commands::write_text_file,
             commands::mini_toggle,
+            server_commands::server_info,
+            server_commands::server_check_url,
+            server_commands::server_connect,
+            server_commands::server_disconnect,
+            server_commands::server_albums,
+            server_commands::server_album,
+            server_commands::server_artists,
+            server_commands::server_artist_albums,
+            server_commands::server_search,
+            server_commands::server_playlists,
+            server_commands::server_playlist,
             taskbar_set_playing,
             youtube_commands::youtube_sign_in,
             youtube_commands::youtube_disconnect,
