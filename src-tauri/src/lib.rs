@@ -4,6 +4,7 @@
 //! phase that owns it; Phase 0 only establishes the skeleton and the IPC path.
 
 pub mod app_info;
+pub mod audio;
 pub mod library;
 
 /// Entry point shared by the desktop binary (and, later, other targets).

@@ -35,6 +35,21 @@ impl Default for Fixture<'_> {
     }
 }
 
+/// Write frames `start..start+frames` of one continuous 16-bit stereo sine wave.
+/// Two files written with consecutive ranges join with no phase jump.
+pub fn write_sine_segment(path: &Path, start: u32, frames: u32, freq: f32, sample_rate: u32) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let spec = hound::WavSpec { channels: 2, sample_rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
+    let mut w = hound::WavWriter::create(path, spec).unwrap();
+    for i in start..start + frames {
+        let v = (i as f64 / sample_rate as f64 * freq as f64 * std::f64::consts::TAU).sin();
+        let s = (v * 0.5 * i16::MAX as f64) as i16;
+        w.write_sample(s).unwrap();
+        w.write_sample(s).unwrap();
+    }
+    w.finalize().unwrap();
+}
+
 /// Write a 16-bit stereo sine-wave WAV.
 pub fn write_sine_wav(path: &Path, seconds: f32, freq: f32, sample_rate: u32) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

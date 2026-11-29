@@ -28,6 +28,12 @@ blake3 = "1.8.8"
 thiserror = "2.0.21"
 log = "0.4.35"
 rusqlite = { version = "0.43", features = ["bundled"] }
+symphonia = { version = "0.6", features = ["all"] }
+cpal = "0.18"
+rubato = "5"
+rtrb = "0.4.1"
+crossbeam-channel = "0.5.17"
+parking_lot = "0.13.0"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
@@ -42,3 +48,6 @@ strip = true
 hound = "3"
 tauri = { version = "2", features = ["test"] }
 tempfile = "3.27.0"
+
+[target."cfg(windows)".dependencies]
+wasapi = "0.28"
