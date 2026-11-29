@@ -33,7 +33,6 @@ cpal = "0.18"
 rubato = "5"
 rtrb = "0.4.1"
 crossbeam-channel = "0.5.17"
-parking_lot = "0.13.0"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
