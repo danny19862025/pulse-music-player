@@ -35,7 +35,7 @@ impl SourceId {
             Self::Local => "Local files",
             Self::Spotify => "Spotify",
             Self::Apple => "Apple Music",
-            Self::Youtube => "YouTube",
+            Self::Youtube => "YouTube Music",
         }
     }
 
@@ -123,7 +123,8 @@ pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, ac
         id,
         name: id.name(),
         // Streaming sources are switched on as each sub-phase lands (2b Spotify, 2d Apple, 2e YouTube).
-        available: matches!(id, SourceId::Local | SourceId::Spotify),
+        // Apple Music and YouTube Music run as their official web apps (see webapps.rs).
+        available: true,
         configured,
         connected,
         active: id == active,

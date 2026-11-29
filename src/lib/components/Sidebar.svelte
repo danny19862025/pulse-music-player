@@ -1,6 +1,15 @@
 <script lang="ts">
   import { addToNewPlaylist } from "../actions";
   import { library, nav, sources, type View } from "../state.svelte";
+  import { isWebApp, web } from "../webapps.svelte";
+
+  function badge(s: (typeof sources.list)[number]): string {
+    if (isWebApp(s.id)) {
+      const w = web.of(s.id);
+      return w.playing ? (w.muted ? "muted" : "playing") : w.open ? "open" : "open ↗";
+    }
+    return s.active ? "active" : s.connected ? "connected" : s.available ? "connect" : "soon";
+  }
 
   const v = $derived(nav.view);
   const is = (k: View["kind"]) => v.kind === k;
@@ -34,9 +43,7 @@
     {:else}
       <button class="nav svc" class:on={v.kind === "source" && v.id === s.id} onclick={() => nav.go({ kind: "source", id: s.id }, true)}>
         <span class="ellipsis">{s.name}</span>
-        <span class="badge" class:live={s.active || s.connected}>
-          {s.active ? "active" : s.connected ? "connected" : s.available ? "connect" : "soon"}
-        </span>
+        <span class="badge" class:live={s.active || s.connected || (isWebApp(s.id) && web.of(s.id).open)}>{badge(s)}</span>
       </button>
     {/if}
   {/each}

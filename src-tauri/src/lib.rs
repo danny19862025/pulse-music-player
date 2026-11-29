@@ -14,6 +14,7 @@ pub mod settings;
 pub mod sources;
 pub mod spotify;
 pub mod spotify_commands;
+pub mod webapps;
 
 use tauri::Manager;
 
@@ -122,6 +123,11 @@ pub fn run() {
             spotify_commands::spotify_add_to_queue,
             spotify_commands::open_external,
             spotify_commands::spotify_client_id_info,
+            commands::webapps_state,
+            commands::webapp_open,
+            commands::webapp_set_muted,
+            commands::webapp_close,
+            commands::webapp_clear_data,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");

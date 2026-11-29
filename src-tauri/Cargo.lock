@@ -4031,6 +4031,8 @@ dependencies = [
  "url",
  "walkdir",
  "wasapi",
+ "webview2-com",
+ "windows",
 ]
 
 [[package]]

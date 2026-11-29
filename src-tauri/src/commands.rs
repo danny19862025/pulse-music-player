@@ -377,3 +377,39 @@ pub fn source_disconnect(app: AppHandle, s: State<AppState>, source: SourceId) -
     let _ = tauri::Emitter::emit(&app, "sources://changed", ());
     Ok(())
 }
+
+// ───────────────────────────── web apps (YouTube Music, Apple Music) ─────────────────────────────
+
+use crate::webapps::{WebApp, WebAppState};
+
+fn webapp(source: SourceId) -> Res<WebApp> {
+    WebApp::from_source(source).ok_or_else(|| format!("{} isn't a web app source", source.name()))
+}
+
+#[tauri::command]
+pub fn webapps_state(s: State<AppState>) -> std::collections::HashMap<WebApp, WebAppState> {
+    s.webapps.states()
+}
+
+#[tauri::command]
+pub fn webapp_open(s: State<AppState>, source: SourceId) -> Res<()> {
+    s.webapps.open(webapp(source)?)
+}
+
+#[tauri::command]
+pub fn webapp_set_muted(s: State<AppState>, source: SourceId, muted: bool) -> Res<()> {
+    s.webapps.set_muted(webapp(source)?, muted);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn webapp_close(s: State<AppState>, source: SourceId) -> Res<()> {
+    s.webapps.close(webapp(source)?);
+    Ok(())
+}
+
+/// Sign out by deleting the service's isolated profile.
+#[tauri::command]
+pub async fn webapp_clear_data(s: State<'_, AppState>, source: SourceId) -> Res<()> {
+    s.webapps.clear_data(webapp(source)?)
+}

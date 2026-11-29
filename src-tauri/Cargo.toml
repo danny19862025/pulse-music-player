@@ -63,3 +63,5 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 
 [target."cfg(windows)".dependencies]
 wasapi = "0.28"
+webview2-com = "0.39.1"
+windows = { version = "0.62.2", features = ["Win32_Foundation"] }

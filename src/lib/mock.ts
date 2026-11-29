@@ -84,7 +84,12 @@ const snap: Snapshot = {
   output: { description: "Speakers (shared, 48000 Hz)", format: { rate: 48000, channels: 2 }, exclusive: false },
 };
 // fake Spotify (fictional data)
-let active: "local" | "spotify" = "local";
+let active: "local" | "spotify" | "apple" | "youtube" = "local";
+const wa: Record<string, { open: boolean; playing: boolean; muted: boolean }> = {
+  youtubeMusic: { open: false, playing: false, muted: false },
+  appleMusic: { open: false, playing: false, muted: false },
+};
+const waKey = (src: string) => (src === "youtube" ? "youtubeMusic" : "appleMusic");
 let spClientId: string | null = null;
 const spBuiltIn = true; // simulate a build with spotify.local.json
 let spConnected = false;
@@ -121,6 +126,8 @@ function publish() {
 }
 function setQueue(ids: number[], start: number) {
   if (active !== "local") {
+    for (const k of Object.keys(wa)) if (wa[k].open) wa[k].muted = true;
+    emit("webapps://state", wa);
     active = "local";
     if (spState) {
       spState = { ...spState, is_playing: false };
@@ -282,8 +289,8 @@ export function installMocks() {
           return [
             { id: "local", name: "Local files", available: true, configured: true, connected: true, active: active === "local" },
             { id: "spotify", name: "Spotify", available: true, configured: spBuiltIn || !!spClientId, connected: spConnected, active: active === "spotify" },
-            { id: "apple", name: "Apple Music", available: false, configured: false, connected: false, active: false },
-            { id: "youtube", name: "YouTube", available: false, configured: false, connected: false, active: false },
+            { id: "apple", name: "Apple Music", available: true, configured: true, connected: false, active: active === "apple" },
+            { id: "youtube", name: "YouTube Music", available: true, configured: true, connected: false, active: active === "youtube" },
           ];
         case "services_get":
           return { spotify: { clientId: spClientId, deviceId: null }, apple: { teamId: null, keyId: null }, youtube: { oauthClientId: null } };
@@ -299,6 +306,32 @@ export function installMocks() {
         case "spotify_disconnect":
           spConnected = false;
           emit("sources://changed");
+          return;
+        case "webapps_state":
+          return wa;
+        case "webapp_open": {
+          // simulate: the window opens and starts playing a moment later
+          wa[waKey(args.source)] = { open: true, playing: false, muted: false };
+          emit("webapps://state", wa);
+          setTimeout(() => {
+            wa[waKey(args.source)].playing = true;
+            if (snap.state === "playing") { snap.state = "paused"; publish(); }
+            for (const k of Object.keys(wa)) if (k !== waKey(args.source) && wa[k].open) wa[k].muted = true;
+            active = args.source;
+            emit("webapps://state", wa);
+            emit("sources://changed");
+          }, 600);
+          return;
+        }
+        case "webapp_set_muted":
+          wa[waKey(args.source)].muted = args.muted;
+          if (!args.muted && wa[waKey(args.source)].playing) { active = args.source; emit("sources://changed"); }
+          emit("webapps://state", wa);
+          return;
+        case "webapp_close":
+        case "webapp_clear_data":
+          wa[waKey(args.source)] = { open: false, playing: false, muted: false };
+          emit("webapps://state", wa);
           return;
         case "spotify_client_id_info":
           return { builtIn: spBuiltIn, overridden: !!spClientId };

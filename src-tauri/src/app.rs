@@ -32,6 +32,7 @@ pub struct AppState {
     /// Ensures only one source plays at a time.
     pub arbiter: Arc<Arbiter>,
     pub spotify: Arc<SpotifyService>,
+    pub webapps: Arc<crate::webapps::WebApps>,
     scanning: AtomicBool,
     rescan_again: AtomicBool,
     watcher: Mutex<Option<FolderWatcher>>,
@@ -128,9 +129,12 @@ impl AppState {
             PollOutcome::Unchanged | PollOutcome::Wait(_) => {}
         });
 
+        let webapps = crate::webapps::WebApps::new(app.clone(), arbiter.clone(), data.join("webapps"));
+
         Ok(Self {
             secrets,
             spotify,
+            webapps,
             arbiter,
             db,
             db_path,
@@ -237,6 +241,9 @@ impl AppState {
             .spawn(move || {
                 for a in rx {
                     // Media keys control whichever source is active.
+                    if matches!(arbiter.active(), SourceId::Apple | SourceId::Youtube) {
+                        continue; // the web app handles its own media keys
+                    }
                     if arbiter.active() == SourceId::Spotify {
                         let sp = spotify.clone();
                         tauri::async_runtime::spawn(async move {

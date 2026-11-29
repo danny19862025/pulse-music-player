@@ -20,6 +20,9 @@
   import SpotifyDevices from "../lib/components/SpotifyDevices.svelte";
   import SpotifyNowPlaying from "../lib/components/SpotifyNowPlaying.svelte";
   import SpotifyPlayerBar from "../lib/components/SpotifyPlayerBar.svelte";
+  import WebAppBar from "../lib/components/WebAppBar.svelte";
+  import WebAppView from "../lib/views/WebAppView.svelte";
+  import { initWebApps, isWebApp, web, webapps, wTry } from "../lib/webapps.svelte";
   import { img, initSpotify, sp, spotify, spTry } from "../lib/spotify.svelte";
   import TracksView from "../lib/views/TracksView.svelte";
 
@@ -40,6 +43,7 @@
       }
       await init();
       await initSpotify();
+      await initWebApps();
       ready = true;
     } catch (e) {
       error = String(e);
@@ -105,7 +109,9 @@
   }
 
   // Whichever source is active owns the player bar, right panel and Space key.
-  const spotifyActive = $derived(sources.list.find((s) => s.active)?.id === "spotify");
+  const activeId = $derived(sources.list.find((s) => s.active)?.id);
+  const spotifyActive = $derived(activeId === "spotify");
+  const webActive = $derived(isWebApp(activeId) ? activeId : null);
   const ambient = $derived(spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(player.snap.track?.artwork));
 </script>
 
@@ -151,14 +157,27 @@
         {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
         {:else if nav.view.kind === "settings"}<SettingsView />
         {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView />
+        {:else if nav.view.kind === "source" && (nav.view.id === "youtube" || nav.view.id === "apple")}<WebAppView id={nav.view.id} />
         {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
         {:else if nav.view.kind === "spotify-list"}<SpotifyListView list={nav.view.list} id={nav.view.id} title={nav.view.title} />
         {/if}
       {/key}
     </main>
     <div class="gutter" role="separator" aria-orientation="vertical" onpointerdown={drag("right")}></div>
-    <div class="right">{#if spotifyActive}<SpotifyNowPlaying />{:else}<NowPlaying />{/if}</div>
-    <div class="bottom">{#if spotifyActive}<SpotifyPlayerBar />{:else}<PlayerBar />{/if}</div>
+    <div class="right">
+      {#if spotifyActive}<SpotifyNowPlaying />
+      {:else if webActive}
+        <aside class="webpanel">
+          <div class="webart" class:yt={webActive === "youtube"}>{webActive === "youtube" ? "▶" : "♪"}</div>
+          <b>{webActive === "youtube" ? "YouTube Music" : "Apple Music"}</b>
+          <p class="muted">Playing in its own window. Its queue and controls are there.</p>
+          <button class="ghost" onclick={() => wTry(webapps.open(webActive!))}>Show window</button>
+        </aside>
+      {:else}<NowPlaying />{/if}
+    </div>
+    <div class="bottom">
+      {#if spotifyActive}<SpotifyPlayerBar />{:else if webActive}<WebAppBar id={webActive} />{:else}<PlayerBar />{/if}
+    </div>
   </div>
 
   <div class="toasts" aria-live="polite">
@@ -262,6 +281,24 @@
   }
   .gutter:hover {
     background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .webpanel {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .webart {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 64px;
+    color: #fff;
+    background: linear-gradient(135deg, #fa2d48, #3a0d16);
+  }
+  .webart.yt {
+    background: linear-gradient(135deg, #ff0033, #2a0008);
   }
   .toasts {
     position: fixed;
