@@ -423,3 +423,35 @@ pub async fn webapp_close(s: State<'_, AppState>, source: SourceId) -> Res<()> {
 pub async fn webapp_clear_data(s: State<'_, AppState>, source: SourceId) -> Res<()> {
     s.webapps.clear_data(webapp(source)?)
 }
+
+// ───────────────────────────── theme files ─────────────────────────────
+
+const THEME_MAX_BYTES: u64 = 64 * 1024;
+
+fn theme_path_ok(path: &std::path::Path) -> Res<()> {
+    if path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).as_deref() != Some("json") {
+        return Err("Theme files must be .json".into());
+    }
+    Ok(())
+}
+
+/// Read a theme file the user picked (JSON only, small files only).
+#[tauri::command]
+pub fn read_text_file(path: PathBuf) -> Res<String> {
+    theme_path_ok(&path)?;
+    let len = std::fs::metadata(&path).map_err(err)?.len();
+    if len > THEME_MAX_BYTES {
+        return Err("That file is too large to be a theme.".into());
+    }
+    std::fs::read_to_string(&path).map_err(err)
+}
+
+/// Write a theme file to a location the user picked in a save dialog.
+#[tauri::command]
+pub fn write_text_file(path: PathBuf, contents: String) -> Res<()> {
+    theme_path_ok(&path)?;
+    if contents.len() as u64 > THEME_MAX_BYTES {
+        return Err("Theme too large.".into());
+    }
+    std::fs::write(&path, contents).map_err(err)
+}

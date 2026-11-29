@@ -66,7 +66,7 @@ select option {
 }
 .primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
   padding: 7px 16px;
   border-radius: 999px;
   font-weight: 600;
@@ -131,7 +131,7 @@ select option {
 .tabs button.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 .empty {
   flex: 1;
@@ -151,11 +151,11 @@ select option {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--line);
   border-radius: 10px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(255 255 255 / 0.2);
+  background-color: var(--muted);
 }

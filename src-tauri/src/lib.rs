@@ -131,6 +131,8 @@ pub fn run() {
             commands::webapp_set_muted,
             commands::webapp_close,
             commands::webapp_clear_data,
+            commands::read_text_file,
+            commands::write_text_file,
             youtube_commands::youtube_sign_in,
             youtube_commands::youtube_disconnect,
             youtube_commands::youtube_me,

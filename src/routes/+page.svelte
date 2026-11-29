@@ -1,5 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { getCurrentWebview } from "@tauri-apps/api/webview";
+  import { applyTheme, comboOf, prefs, vividColor, type Action } from "../lib/prefs.svelte";
+  import { capturingShortcut } from "../lib/shortcuts.svelte";
   import { api, artUrl } from "../lib/api";
   import ContextMenu from "../lib/components/ContextMenu.svelte";
   import NowPlaying from "../lib/components/NowPlaying.svelte";
@@ -35,9 +38,9 @@
   let query = $state("");
   let searchEl = $state<HTMLInputElement>();
 
-  // Resizable side panels (saved per session for now; Phase 2 persists layouts).
-  let left = $state(230);
-  let right = $state(320);
+  // Panel sizes and visibility come from the saved layout (see prefs.svelte.ts).
+  const left = $derived(prefs.layout.showLeft ? prefs.layout.left : 0);
+  const right = $derived(prefs.layout.showRight ? prefs.layout.right : 0);
 
   onMount(async () => {
     try {
@@ -46,6 +49,7 @@
         (await import("../lib/mock")).installMocks();
       }
       await init();
+      prefs.load((await api.settings()).ui);
       await initSpotify();
       await initWebApps();
       await initYouTube();
@@ -71,10 +75,11 @@
       const el = e.currentTarget as HTMLElement;
       el.setPointerCapture(e.pointerId);
       const move = (ev: PointerEvent) => {
-        if (side === "left") left = Math.max(180, Math.min(420, ev.clientX));
-        else right = Math.max(260, Math.min(520, innerWidth - ev.clientX));
+        if (side === "left") prefs.layout.left = Math.max(180, Math.min(420, ev.clientX));
+        else prefs.layout.right = Math.max(260, Math.min(560, innerWidth - ev.clientX));
       };
       const up = () => {
+        prefs.save();
         el.removeEventListener("pointermove", move);
         el.removeEventListener("pointerup", up);
       };
@@ -83,36 +88,60 @@
     };
   }
 
-  // Keyboard shortcuts (rebindable in Phase 2).
+  // Controls for whichever source is active (local, Spotify or YouTube).
+  const control = {
+    toggle: () => (ytApi ? ytPlayer.toggle() : spotifyActive ? spTry(sp.toggle()) : api.toggle()),
+    next: () => (ytApi ? ytPlayer.next() : spotifyActive ? spTry(sp.next()) : api.next()),
+    previous: () => (ytApi ? ytPlayer.previous() : spotifyActive ? spTry(sp.previous()) : api.previous()),
+    seekBy: (d: number) =>
+      ytApi
+        ? ytPlayer.seek(Math.max(0, ytPlayer.position + d))
+        : spotifyActive
+          ? spTry(sp.seek((spotify.position + d) * 1000))
+          : api.seek(Math.max(0, player.position + d)),
+    volumeBy: (d: number) =>
+      ytApi
+        ? ytPlayer.setVolume(Math.min(100, Math.max(0, ytPlayer.volume + d * 100)))
+        : spotifyActive
+          ? spTry(sp.volume(Math.min(100, Math.max(0, (spotify.state?.device?.volume_percent ?? 50) + d * 100))))
+          : api.setVolume(Math.min(1, Math.max(0, player.snap.volume + d))),
+  };
+
+  const run: Record<Action, () => unknown> = {
+    togglePlay: control.toggle,
+    next: control.next,
+    previous: control.previous,
+    seekForward: () => control.seekBy(5),
+    seekBack: () => control.seekBy(-5),
+    volumeUp: () => control.volumeBy(0.05),
+    volumeDown: () => control.volumeBy(-0.05),
+    shuffle: () => api.setShuffle(!player.snap.shuffle),
+    repeat: () => api.setRepeat(({ off: "all", all: "one", one: "off" } as const)[player.snap.repeat]),
+    search: () => (searchEl?.focus(), searchEl?.select()),
+    back: () => nav.back(),
+    miniPlayer: () => toggleMini(),
+    toggleSidebar: () => ((prefs.layout.showLeft = !prefs.layout.showLeft), prefs.save()),
+    togglePanel: () => ((prefs.layout.showRight = !prefs.layout.showRight), prefs.save()),
+    preset1: () => prefs.presets[0] && prefs.applyPreset(prefs.presets[0]),
+    preset2: () => prefs.presets[1] && prefs.applyPreset(prefs.presets[1]),
+    preset3: () => prefs.presets[2] && prefs.applyPreset(prefs.presets[2]),
+    preset4: () => prefs.presets[3] && prefs.applyPreset(prefs.presets[3]),
+    settings: () => nav.go({ kind: "settings" }, true),
+  };
+
   function keys(e: KeyboardEvent) {
-    const typing = (e.target as HTMLElement)?.matches?.("input, select, textarea");
-    if (e.ctrlKey && e.key.toLowerCase() === "f") {
+    if (capturingShortcut.active) return; // the Shortcuts editor is recording a key
+    const typing = (e.target as HTMLElement)?.matches?.("input, select, textarea, [contenteditable]");
+    if (e.key === "Escape" && typing) return (e.target as HTMLElement).blur();
+    const combo = comboOf(e);
+    if (!combo) return;
+    // While typing, only modifier shortcuts work (so letters and arrows edit text).
+    if (typing && !e.ctrlKey && !e.altKey) return;
+    const action = (Object.keys(prefs.keys) as Action[]).find((a) => prefs.keys[a] === combo);
+    if (action) {
       e.preventDefault();
-      searchEl?.focus();
-      searchEl?.select();
-      return;
-    }
-    if (e.key === "Escape" && typing) {
-      (e.target as HTMLElement).blur();
-      return;
-    }
-    if (typing) return;
-    if (e.code === "Space") {
-      e.preventDefault();
-      if (ytApi) ytPlayer.toggle();
-      else if (spotifyActive) spTry(sp.toggle());
-      else api.toggle();
-    } else if (e.ctrlKey && e.key === "ArrowRight") api.next();
-    else if (e.ctrlKey && e.key === "ArrowLeft") api.previous();
-    else if (e.ctrlKey && e.key === "ArrowUp") api.setVolume(Math.min(1, player.snap.volume + 0.05));
-    else if (e.ctrlKey && e.key === "ArrowDown") api.setVolume(Math.max(0, player.snap.volume - 0.05));
-    else if (e.key === "ArrowRight" && !e.ctrlKey) api.seek(player.position + 5);
-    else if (e.key === "ArrowLeft" && !e.ctrlKey) api.seek(Math.max(0, player.position - 5));
-    else if (e.key.toLowerCase() === "s" && !e.ctrlKey) api.setShuffle(!player.snap.shuffle);
-    else if (e.key.toLowerCase() === "r" && !e.ctrlKey)
-      api.setRepeat(({ off: "all", all: "one", one: "off" } as const)[player.snap.repeat]);
-    else if (e.altKey && e.key === "ArrowLeft") nav.back();
-    else if (e.key === "Backspace") nav.back();
+      run[action]();
+    } else if (combo === "Backspace" && !typing) nav.back();
   }
 
   // Whichever source is active owns the player bar, right panel and Space key.
@@ -121,7 +150,32 @@
   // YouTube's API player in use (its official player shows in the right panel).
   const ytApi = $derived(ytPlayer.shown);
   const webActive = $derived(isWebApp(activeId) && !(activeId === "youtube" && ytApi) ? activeId : null);
-  const ambient = $derived(spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(player.snap.track?.artwork));
+  const cover = $derived(
+    ytApi ? (ytPlayer.current?.thumbnail ?? null) : spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(player.snap.track?.artwork),
+  );
+  const ambient = $derived(prefs.theme.ambient ? cover : null);
+
+  // Apply the theme live; tint the accent from the cover when that option is on.
+  $effect(() => applyTheme(prefs.theme, prefs.artAccent));
+  $effect(() => {
+    const url = cover;
+    if (!prefs.theme.accentFromArt || !url) return void (prefs.artAccent = null);
+    let cancelled = false;
+    vividColor(url).then((c) => !cancelled && (prefs.artAccent = c));
+    return () => (cancelled = true);
+  });
+  // Interface size = WebView zoom (scales everything crisply).
+  $effect(() => {
+    const z = prefs.theme.scale;
+    if ("__TAURI_INTERNALS__" in window) getCurrentWebview().setZoom(z).catch(() => {});
+    else document.documentElement.style.zoom = String(z); // browser preview
+  });
+
+  // Mini player window.
+  async function toggleMini() {
+    const { toggleMiniPlayer } = await import("../lib/mini");
+    toggleMiniPlayer();
+  }
 </script>
 
 <svelte:window onkeydown={keys} onmouseup={(e) => e.button === 3 && nav.back()} />
@@ -134,7 +188,7 @@
 {:else if !ready}
   <div class="fatal"><div class="logo"></div></div>
 {:else}
-  <div class="app" style:--left="{left}px" style:--right="{right}px">
+  <div class="app" class:no-left={!prefs.layout.showLeft} class:no-right={!prefs.layout.showRight} style:--left="{left}px" style:--right="{right}px">
     <div class="ambient" style:background-image={ambient ? `url("${ambient}")` : "none"}></div>
 
     <header class="top">
@@ -286,6 +340,21 @@
   }
   .gutter {
     cursor: col-resize;
+  }
+  .no-left .side,
+  .no-left .gutter:nth-of-type(1),
+  .no-right .right,
+  .no-right .gutter:nth-of-type(2) {
+    display: none;
+  }
+  .no-left {
+    grid-template-columns: 0 0 1fr 6px var(--right);
+  }
+  .no-right {
+    grid-template-columns: var(--left) 6px 1fr 0 0;
+  }
+  .no-left.no-right {
+    grid-template-columns: 0 0 1fr 0 0;
   }
   .gutter:nth-of-type(1) {
     grid-area: g1;

@@ -3,6 +3,7 @@
   import { onDestroy } from "svelte";
   import { sources } from "../state.svelte";
   import { web, webapps, wTry } from "../webapps.svelte";
+  import { prefs } from "../prefs.svelte";
 
   let { id, nested = false }: { id: "youtube" | "apple"; nested?: boolean } = $props();
   const status = $derived(sources.get(id));
@@ -30,10 +31,11 @@
   function place() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (box && web.of(id).open) wTry(webapps.show(id, box.getBoundingClientRect()));
+      if (box && web.of(id).open) wTry(webapps.show(id, box.getBoundingClientRect(), prefs.theme.scale));
     });
   }
   $effect(() => {
+    void prefs.theme.scale; // re-place when the interface size changes
     if (!box || !st.open) return;
     place();
     const ro = new ResizeObserver(place);
@@ -51,7 +53,7 @@
   });
 
   async function start() {
-    if (box) await wTry(webapps.show(id, box.getBoundingClientRect()));
+    if (box) await wTry(webapps.show(id, box.getBoundingClientRect(), prefs.theme.scale));
   }
   async function stop() {
     await wTry(webapps.close(id));

@@ -1,5 +1,8 @@
 <script lang="ts">
   import { open } from "@tauri-apps/plugin-dialog";
+  import AppearanceSettings from "../components/AppearanceSettings.svelte";
+  import LayoutSettings from "../components/LayoutSettings.svelte";
+  import ShortcutSettings from "../components/ShortcutSettings.svelte";
   import { api, type AppSettings, type AudioSettings, type DeviceInfo } from "../api";
   import { formatLong, plural } from "../format";
   import { attempt, library, player, toasts } from "../state.svelte";
@@ -13,6 +16,7 @@
     Loudness: [5, 4, 1, 0, -1, 0, 0, 1, 3, 4],
   };
 
+  let tab = $state<"library" | "appearance" | "layout" | "shortcuts">("appearance");
   let settings = $state<AppSettings | null>(null);
   let devices = $state<DeviceInfo[]>([]);
 
@@ -65,7 +69,19 @@
 
 <div class="view">
   <header><h1>Settings</h1></header>
-  {#if settings}
+  <div class="tabs">
+    <button class:on={tab === "library"} onclick={() => (tab = "library")}>Library &amp; audio</button>
+    <button class:on={tab === "appearance"} onclick={() => (tab = "appearance")}>Appearance</button>
+    <button class:on={tab === "layout"} onclick={() => (tab = "layout")}>Layout</button>
+    <button class:on={tab === "shortcuts"} onclick={() => (tab = "shortcuts")}>Shortcuts</button>
+  </div>
+  {#if tab === "appearance"}
+    <div class="scroll"><AppearanceSettings /></div>
+  {:else if tab === "layout"}
+    <div class="scroll"><LayoutSettings /></div>
+  {:else if tab === "shortcuts"}
+    <div class="scroll"><ShortcutSettings /></div>
+  {:else if settings}
     <div class="scroll">
       <section>
         <h2>Music folders</h2>

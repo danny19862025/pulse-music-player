@@ -284,6 +284,12 @@ export function installMocks() {
         case "playlist_set":
           playlists.find((p) => p.id === args.id)!.trackIds = args.trackIds;
           return;
+        case "settings_set_ui":
+          settings.ui = args.ui;
+          return;
+        case "read_text_file":
+        case "write_text_file":
+          return "";
         case "settings_get":
           return structuredClone(settings);
         case "settings_set_audio":
