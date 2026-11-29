@@ -7,7 +7,7 @@ Status: **approved 2026-11-29**. Phase 0 and Phase 1 complete (see README). Date
 | Question | Assumed answer |
 |---|---|
 | Local library | Yes, you have local files. Design for **up to ~100k tracks**, across several root folders, local or mapped network drives. |
-| YouTube Music, Amazon Music | **Parked.** Neither has an official playback API open to us (see §3). |
+| YouTube Music, Amazon Music | YouTube via the official embedded player (Phase 2); Amazon Music **parked** (closed beta). |
 | Spotify / Apple Music | Stay in later phases. Account needs (Premium, Apple Developer membership) are decided when we get there. |
 | Name | Working name **"Resonance"**; easy to change. |
 
@@ -78,12 +78,11 @@ then the real SDKs, inside WebView2. We decide those phases from the result, not
 | Phase | Scope | Done when |
 |---|---|---|
 | **0. Setup** | Install Node LTS, scaffold Tauri app, Git repo, CI-style test script | Empty app launches; `cargo test` + UI tests run |
-| **1. Local player** | Library scan (multiple roots), tag reading, artwork, fast search, albums/artists/tracks/folders views, playlists (+ M3U import/export), queue, play/pause/seek/next/prev/shuffle/repeat/volume, gapless, ReplayGain (track/album), EQ (10-band + presets), crossfade, WASAPI exclusive, media keys + overlay + taskbar buttons | Scan of a test library passes, gapless boundary test passes, manual listening checklist passes |
-| **2. Customisation** | Themes (dark/light/custom), accent colour (manual or from album art), fonts, dockable/resizable panels, mini player window, rebindable shortcuts, saved layout presets, import/export theme files | Layout survives restart; every shortcut is rebindable; presets switch instantly |
-| **3. Jellyfin / Navidrome** | Server login (token in Credential Manager), browse, search, stream through our engine, own queue | Plays from a test server; tokens never written to disk in plain text |
-| **4. Spotify** | DRM spike → Option A or B (see §3) | Plays/controls via official API only |
-| **5. Apple Music** | DRM spike → MusicKit | Plays via official API only |
-| **6. Linux / macOS** | Port OS integration (MPRIS / Now Playing), output backends | Builds and passes tests on each OS |
+| **1. Local player** | Library scan (multiple roots), tag reading, artwork, fast search, albums/artists/tracks/folders views, playlists (+ M3U import/export), queue, play/pause/seek/next/prev/shuffle/repeat/volume, gapless, ReplayGain (track/album), EQ (10-band + presets), crossfade, WASAPI exclusive, media keys + overlay (taskbar buttons moved to Phase 3) | Scan of a test library passes, gapless boundary test passes, manual listening checklist passes |
+| **2. Streaming** | Spotify (remote control), Apple Music (MusicKit), YouTube (official embed); each its own section, queue and player. Amazon parked. Details: [STREAMING-PLAN.md](STREAMING-PLAN.md) | Official APIs only; one source plays at a time; tokens only in Credential Manager |
+| **3. Customisation** | Themes (dark/light/custom), accent colour (manual or from album art), fonts, dockable/resizable panels, mini player window, **taskbar buttons**, rebindable shortcuts, saved layout presets, import/export theme files | Layout survives restart; every shortcut is rebindable; presets switch instantly |
+| **4. Jellyfin / Navidrome** | Server login (token in Credential Manager), browse, search, stream through our engine, own queue | Plays from a test server; tokens never written to disk in plain text |
+| **5. Linux / macOS** | Port OS integration (MPRIS / Now Playing), output backends | Builds and passes tests on each OS |
 
 Each phase: build → test → explain the decisions → commit to Git → you approve before the next one starts.
 
