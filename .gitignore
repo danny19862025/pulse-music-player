@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+.svelte-kit/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Secrets — never commit (tokens live in Windows Credential Manager)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local/editor
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
