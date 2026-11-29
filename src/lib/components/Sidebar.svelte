@@ -2,8 +2,10 @@
   import { addToNewPlaylist } from "../actions";
   import { library, nav, sources, type View } from "../state.svelte";
   import { isWebApp, web } from "../webapps.svelte";
+  import { ytPlayer } from "../youtube.svelte";
 
   function badge(s: (typeof sources.list)[number]): string {
+    if (s.id === "youtube" && (s.connected || ytPlayer.shown)) return ytPlayer.playing ? "playing" : s.active ? "active" : "connected";
     if (isWebApp(s.id)) {
       const w = web.of(s.id);
       return w.playing ? (w.muted ? "muted" : "playing") : w.open ? "open" : "open ↗";

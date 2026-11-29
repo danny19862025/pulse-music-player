@@ -23,3 +23,5 @@ Thumbs.db
 
 # Your Spotify developer app Client ID (public, but personal; see spotify.local.example.json)
 src-tauri/spotify.local.json
+# Your Google OAuth desktop client (see youtube.local.example.json)
+src-tauri/youtube.local.json

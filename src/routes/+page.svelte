@@ -23,6 +23,10 @@
   import WebAppBar from "../lib/components/WebAppBar.svelte";
   import WebAppView from "../lib/views/WebAppView.svelte";
   import { initWebApps, isWebApp, web, webapps, wTry } from "../lib/webapps.svelte";
+  import YouTubeBar from "../lib/components/YouTubeBar.svelte";
+  import YouTubePanel from "../lib/components/YouTubePanel.svelte";
+  import YouTubeView from "../lib/views/YouTubeView.svelte";
+  import { initYouTube, watchWebsiteTab, ytPlayer } from "../lib/youtube.svelte";
   import { img, initSpotify, sp, spotify, spTry } from "../lib/spotify.svelte";
   import TracksView from "../lib/views/TracksView.svelte";
 
@@ -44,6 +48,8 @@
       await init();
       await initSpotify();
       await initWebApps();
+      await initYouTube();
+      watchWebsiteTab();
       ready = true;
     } catch (e) {
       error = String(e);
@@ -93,7 +99,8 @@
     if (typing) return;
     if (e.code === "Space") {
       e.preventDefault();
-      if (spotifyActive) spTry(sp.toggle());
+      if (ytApi) ytPlayer.toggle();
+      else if (spotifyActive) spTry(sp.toggle());
       else api.toggle();
     } else if (e.ctrlKey && e.key === "ArrowRight") api.next();
     else if (e.ctrlKey && e.key === "ArrowLeft") api.previous();
@@ -111,7 +118,9 @@
   // Whichever source is active owns the player bar, right panel and Space key.
   const activeId = $derived(sources.list.find((s) => s.active)?.id);
   const spotifyActive = $derived(activeId === "spotify");
-  const webActive = $derived(isWebApp(activeId) ? activeId : null);
+  // YouTube's API player in use (its official player shows in the right panel).
+  const ytApi = $derived(ytPlayer.shown);
+  const webActive = $derived(isWebApp(activeId) && !(activeId === "youtube" && ytApi) ? activeId : null);
   const ambient = $derived(spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(player.snap.track?.artwork));
 </script>
 
@@ -157,7 +166,8 @@
         {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
         {:else if nav.view.kind === "settings"}<SettingsView />
         {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView />
-        {:else if nav.view.kind === "source" && (nav.view.id === "youtube" || nav.view.id === "apple")}<WebAppView id={nav.view.id} />
+        {:else if nav.view.kind === "source" && nav.view.id === "youtube"}<YouTubeView />
+        {:else if nav.view.kind === "source" && nav.view.id === "apple"}<WebAppView id="apple" />
         {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
         {:else if nav.view.kind === "spotify-list"}<SpotifyListView list={nav.view.list} id={nav.view.id} title={nav.view.title} />
         {/if}
@@ -165,7 +175,8 @@
     </main>
     <div class="gutter" role="separator" aria-orientation="vertical" onpointerdown={drag("right")}></div>
     <div class="right">
-      {#if spotifyActive}<SpotifyNowPlaying />
+      {#if ytApi}<YouTubePanel />
+      {:else if spotifyActive}<SpotifyNowPlaying />
       {:else if webActive}
         <aside class="webpanel">
           <div class="webart" class:yt={webActive === "youtube"}>{webActive === "youtube" ? "▶" : "♪"}</div>
@@ -176,7 +187,7 @@
       {:else}<NowPlaying />{/if}
     </div>
     <div class="bottom">
-      {#if spotifyActive}<SpotifyPlayerBar />{:else if webActive}<WebAppBar id={webActive} />{:else}<PlayerBar />{/if}
+      {#if ytApi}<YouTubeBar />{:else if spotifyActive}<SpotifyPlayerBar />{:else if webActive}<WebAppBar id={webActive} />{:else}<PlayerBar />{/if}
     </div>
   </div>
 

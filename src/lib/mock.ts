@@ -91,7 +91,13 @@ const wa: Record<string, { open: boolean; playing: boolean; muted: boolean }> = 
 };
 const waKey = (src: string) => (src === "youtube" ? "youtubeMusic" : "appleMusic");
 let spClientId: string | null = null;
-const spBuiltIn = true; // simulate a build with spotify.local.json
+const spBuiltIn = true;
+let ytConnected = false;
+// YouTube's own IFrame API demo video, reused so the real official player can be exercised.
+const YT_DEMO = "M7lc1UVf-VE";
+const YT_VIDEOS = ["Northern Lights (Live)", "Ocean Avenue Drive", "Paper Planes Remix"].map((title, i) => ({
+  id: YT_DEMO, title, channel: "Demo Channel " + (i + 1), thumbnail: "https://i.ytimg.com/vi/" + YT_DEMO + "/hqdefault.jpg", duration: 1800 + i,
+})); // simulate a build with spotify.local.json
 let spConnected = false;
 let spState: any = null;
 const SP_DEVICE = { id: "pc", name: "THIS-PC", type: "Computer", is_active: true, is_restricted: false, volume_percent: 60, supports_volume: true };
@@ -128,6 +134,7 @@ function setQueue(ids: number[], start: number) {
   if (active !== "local") {
     for (const k of Object.keys(wa)) if (wa[k].open) wa[k].muted = true;
     emit("webapps://state", wa);
+    if (active === "youtube") emit("youtube://pause");
     active = "local";
     if (spState) {
       spState = { ...spState, is_playing: false };
@@ -290,7 +297,7 @@ export function installMocks() {
             { id: "local", name: "Local files", available: true, configured: true, connected: true, active: active === "local" },
             { id: "spotify", name: "Spotify", available: true, configured: spBuiltIn || !!spClientId, connected: spConnected, active: active === "spotify" },
             { id: "apple", name: "Apple Music", available: true, configured: true, connected: false, active: active === "apple" },
-            { id: "youtube", name: "YouTube Music", available: true, configured: true, connected: false, active: active === "youtube" },
+            { id: "youtube", name: "YouTube Music", available: true, configured: true, connected: ytConnected, active: active === "youtube" },
           ];
         case "services_get":
           return { spotify: { clientId: spClientId, deviceId: null }, apple: { teamId: null, keyId: null }, youtube: { oauthClientId: null } };
@@ -335,6 +342,34 @@ export function installMocks() {
         case "webapp_clear_data":
           wa[waKey(args.source)] = { open: false, playing: false, muted: false };
           emit("webapps://state", wa);
+          return;
+        case "youtube_client_info":
+          return { builtIn: true, overridden: false };
+        case "youtube_sign_in":
+          await new Promise((r) => setTimeout(r, 600));
+          ytConnected = true;
+          emit("sources://changed");
+          return;
+        case "youtube_disconnect":
+          ytConnected = false;
+          emit("sources://changed");
+          return;
+        case "youtube_me":
+          return "Demo listener";
+        case "youtube_playlists":
+          return { items: [{ id: "PLx", title: "Techno", thumbnail: YT_VIDEOS[0].thumbnail, count: 3 }, { id: "PLy", title: "Linux", thumbnail: YT_VIDEOS[0].thumbnail, count: 3 }], next: null };
+        case "youtube_playlist_items":
+        case "youtube_liked":
+          return { items: YT_VIDEOS, next: null };
+        case "youtube_search":
+          return { items: YT_VIDEOS.slice(0, 2), next: null };
+        case "youtube_playing":
+          if (snap.state === "playing") { snap.state = "paused"; publish(); }
+          if (spState?.is_playing) { spState = { ...spState, is_playing: false }; emit("spotify://state", spState); }
+          active = "youtube";
+          emit("sources://changed");
+          return;
+        case "youtube_set_client":
           return;
         case "spotify_client_id_info":
           return { builtIn: spBuiltIn, overridden: !!spClientId };

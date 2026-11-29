@@ -296,6 +296,10 @@ struct WebAppControl {
 
 impl SourceControl for WebAppControl {
     fn pause(&self) {
+        // The YouTube source also has an API-driven player in the UI: ask it to pause.
+        if self.which == WebApp::YoutubeMusic {
+            let _ = self.apps.app.emit("youtube://pause", ());
+        }
         let st = self.apps.states()[&self.which];
         if st.open && !st.muted {
             self.apps.set_muted(self.which, true);

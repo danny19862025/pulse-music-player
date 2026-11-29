@@ -33,6 +33,7 @@ pub struct AppState {
     pub arbiter: Arc<Arbiter>,
     pub spotify: Arc<SpotifyService>,
     pub webapps: Arc<crate::webapps::WebApps>,
+    pub youtube: Arc<crate::youtube::YouTube>,
     scanning: AtomicBool,
     rescan_again: AtomicBool,
     watcher: Mutex<Option<FolderWatcher>>,
@@ -130,11 +131,16 @@ impl AppState {
         });
 
         let webapps = crate::webapps::WebApps::new(app.clone(), arbiter.clone(), data.join("webapps"));
+        let youtube = Arc::new(crate::youtube::YouTube::new(
+            secrets.clone(),
+            crate::sources::youtube_client(&s.services, secrets.as_ref()),
+        ));
 
         Ok(Self {
             secrets,
             spotify,
             webapps,
+            youtube,
             arbiter,
             db,
             db_path,

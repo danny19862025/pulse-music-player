@@ -4,7 +4,7 @@
   import { sources } from "../state.svelte";
   import { web, webapps, wTry } from "../webapps.svelte";
 
-  let { id }: { id: "youtube" | "apple" } = $props();
+  let { id, nested = false }: { id: "youtube" | "apple"; nested?: boolean } = $props();
   const status = $derived(sources.get(id));
   const st = $derived(web.of(id));
 
@@ -62,7 +62,7 @@
   }
 </script>
 
-<div class="view" style:--svc={info.color}>
+<div class="view" class:nested style:--svc={info.color}>
   <header class="bar">
     <div class="title">
       <span class="dot" class:live={st.playing && !st.muted}></span>
@@ -100,6 +100,10 @@
 <style>
   .view {
     margin: -16px -18px 0; /* the embedded page uses the full content area */
+  }
+  .view.nested {
+    margin: 0;
+    height: 100%;
   }
   .bar {
     display: flex;

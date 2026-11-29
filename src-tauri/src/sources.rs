@@ -85,6 +85,24 @@ pub struct YoutubeConfig {
 /// Client ID built into this copy of the app from `spotify.local.json` (see build.rs), if any.
 pub const BUNDLED_SPOTIFY_CLIENT_ID: Option<&str> = option_env!("RESONANCE_SPOTIFY_CLIENT_ID");
 
+/// Google OAuth client built into this copy of the app from `youtube.local.json`, if any.
+pub const BUNDLED_YT_CLIENT: Option<(&str, &str)> =
+    match (option_env!("RESONANCE_YT_CLIENT_ID"), option_env!("RESONANCE_YT_CLIENT_SECRET")) {
+        (Some(i), Some(s)) => Some((i, s)),
+        _ => None,
+    };
+
+/// YouTube OAuth client to use: an override (id in settings + secret in the credential
+/// store) wins over the built-in one.
+pub fn youtube_client(cfg: &ServiceSettings, secrets: &dyn SecretStore) -> Option<crate::youtube::ClientCreds> {
+    let id = cfg.youtube.oauth_client_id.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    let secret = secrets.get("youtube", "oauth_client_secret").ok().flatten();
+    match (id, secret) {
+        (Some(id), Some(secret)) => Some(crate::youtube::ClientCreds { id: id.into(), secret }),
+        _ => BUNDLED_YT_CLIENT.map(|(id, secret)| crate::youtube::ClientCreds { id: id.into(), secret: secret.into() }),
+    }
+}
+
 /// The Spotify Client ID to use: an override saved in settings wins over the built-in one.
 pub fn spotify_client_id(cfg: &ServiceSettings) -> Option<String> {
     effective_client_id(cfg.spotify.client_id.as_deref(), BUNDLED_SPOTIFY_CLIENT_ID)
@@ -117,7 +135,7 @@ pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, ac
         SourceId::Apple => {
             (set(&cfg.apple.team_id) && set(&cfg.apple.key_id) && has("musickit_private_key"), has("music_user_token"))
         }
-        SourceId::Youtube => (has("api_key"), has("refresh_token")),
+        SourceId::Youtube => (youtube_client(cfg, secrets).is_some(), has("refresh_token")),
     };
     SourceStatus {
         id,

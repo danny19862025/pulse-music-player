@@ -12,6 +12,7 @@ fn main() {
         windows = windows.window_icon_path("icons/icon.ico");
     }
     bundle_spotify_client_id();
+    bundle_youtube_client();
     tauri_build::try_build(tauri_build::Attributes::new().windows_attributes(windows)).expect("tauri build");
 }
 
@@ -29,5 +30,33 @@ fn bundle_spotify_client_id() {
         println!("cargo:rustc-env=RESONANCE_SPOTIFY_CLIENT_ID={id}");
     } else {
         println!("cargo:warning=spotify.local.json: clientId should be the 32-character Client ID; ignoring it");
+    }
+}
+
+/// Optional, git-ignored `youtube.local.json` →
+/// `{ "clientId": "….apps.googleusercontent.com", "clientSecret": "…" }`
+/// from a Google Cloud "Desktop app" OAuth client (Google documents installed-app
+/// secrets as non-confidential; it still never goes in code or Git).
+fn bundle_youtube_client() {
+    let path = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("youtube.local.json");
+    println!("cargo:rerun-if-changed={}", path.display());
+    let Ok(text) = std::fs::read_to_string(&path) else { return };
+    let field = |name: &str| {
+        text.split(&format!("\"{name}\""))
+            .nth(1)
+            .and_then(|rest| rest.split('"').nth(1))
+            .map(str::trim)
+            .unwrap_or_default()
+            .to_string()
+    };
+    let (id, secret) = (field("clientId"), field("clientSecret"));
+    let ok_chars = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    if id.ends_with(".apps.googleusercontent.com") && ok_chars(&id) && ok_chars(&secret) {
+        println!("cargo:rustc-env=RESONANCE_YT_CLIENT_ID={id}");
+        println!("cargo:rustc-env=RESONANCE_YT_CLIENT_SECRET={secret}");
+    } else {
+        println!(
+            "cargo:warning=youtube.local.json: needs clientId (….apps.googleusercontent.com) and clientSecret; ignoring it"
+        );
     }
 }

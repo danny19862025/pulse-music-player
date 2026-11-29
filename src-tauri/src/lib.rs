@@ -15,6 +15,8 @@ pub mod sources;
 pub mod spotify;
 pub mod spotify_commands;
 pub mod webapps;
+pub mod youtube;
+pub mod youtube_commands;
 
 use tauri::Manager;
 
@@ -129,6 +131,16 @@ pub fn run() {
             commands::webapp_set_muted,
             commands::webapp_close,
             commands::webapp_clear_data,
+            youtube_commands::youtube_sign_in,
+            youtube_commands::youtube_disconnect,
+            youtube_commands::youtube_me,
+            youtube_commands::youtube_playlists,
+            youtube_commands::youtube_playlist_items,
+            youtube_commands::youtube_liked,
+            youtube_commands::youtube_search,
+            youtube_commands::youtube_playing,
+            youtube_commands::youtube_client_info,
+            youtube_commands::youtube_set_client,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");
