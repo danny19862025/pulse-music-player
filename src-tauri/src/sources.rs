@@ -82,6 +82,18 @@ pub struct YoutubeConfig {
     pub oauth_client_id: Option<String>,
 }
 
+/// Client ID built into this copy of the app from `spotify.local.json` (see build.rs), if any.
+pub const BUNDLED_SPOTIFY_CLIENT_ID: Option<&str> = option_env!("RESONANCE_SPOTIFY_CLIENT_ID");
+
+/// The Spotify Client ID to use: an override saved in settings wins over the built-in one.
+pub fn spotify_client_id(cfg: &ServiceSettings) -> Option<String> {
+    effective_client_id(cfg.spotify.client_id.as_deref(), BUNDLED_SPOTIFY_CLIENT_ID)
+}
+
+fn effective_client_id(saved: Option<&str>, bundled: Option<&str>) -> Option<String> {
+    saved.map(str::trim).filter(|s| !s.is_empty()).or(bundled).map(str::to_string)
+}
+
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct SourceStatus {
@@ -101,7 +113,7 @@ pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, ac
     let set = |v: &Option<String>| v.as_deref().is_some_and(|s| !s.trim().is_empty());
     let (configured, connected) = match id {
         SourceId::Local => (true, true),
-        SourceId::Spotify => (set(&cfg.spotify.client_id), has("refresh_token")),
+        SourceId::Spotify => (spotify_client_id(cfg).is_some(), has("refresh_token")),
         SourceId::Apple => {
             (set(&cfg.apple.team_id) && set(&cfg.apple.key_id) && has("musickit_private_key"), has("music_user_token"))
         }
@@ -230,6 +242,14 @@ mod tests {
         for banned in ["token", "secret", "password", "privatekey", "private_key", "apikey", "api_key"] {
             assert!(!json.contains(banned), "settings field looks like a credential: {banned} in {json}");
         }
+    }
+
+    #[test]
+    fn saved_client_id_overrides_the_built_in_one() {
+        assert_eq!(effective_client_id(None, Some("built")), Some("built".into()));
+        assert_eq!(effective_client_id(Some("mine"), Some("built")), Some("mine".into()));
+        assert_eq!(effective_client_id(Some("  "), Some("built")), Some("built".into()), "blank override ignored");
+        assert_eq!(effective_client_id(None, None), None);
     }
 
     #[test]

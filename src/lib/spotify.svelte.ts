@@ -94,6 +94,7 @@ export const sp = {
   transfer: (deviceId: string, play: boolean) => invoke<void>("spotify_transfer", { deviceId, play }),
   addToQueue: (uri: string) => invoke<void>("spotify_add_to_queue", { uri }),
   open: (url: string) => invoke<void>("open_external", { url }),
+  clientIdInfo: () => invoke<{ builtIn: boolean; overridden: boolean }>("spotify_client_id_info"),
 };
 
 /** Smallest image at least `min` px wide (Spotify returns several sizes). */

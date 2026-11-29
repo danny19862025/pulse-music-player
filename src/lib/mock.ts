@@ -86,6 +86,7 @@ const snap: Snapshot = {
 // fake Spotify (fictional data)
 let active: "local" | "spotify" = "local";
 let spClientId: string | null = null;
+const spBuiltIn = true; // simulate a build with spotify.local.json
 let spConnected = false;
 let spState: any = null;
 const SP_DEVICE = { id: "pc", name: "THIS-PC", type: "Computer", is_active: true, is_restricted: false, volume_percent: 60, supports_volume: true };
@@ -280,7 +281,7 @@ export function installMocks() {
         case "sources_status":
           return [
             { id: "local", name: "Local files", available: true, configured: true, connected: true, active: active === "local" },
-            { id: "spotify", name: "Spotify", available: true, configured: !!spClientId, connected: spConnected, active: active === "spotify" },
+            { id: "spotify", name: "Spotify", available: true, configured: spBuiltIn || !!spClientId, connected: spConnected, active: active === "spotify" },
             { id: "apple", name: "Apple Music", available: false, configured: false, connected: false, active: false },
             { id: "youtube", name: "YouTube", available: false, configured: false, connected: false, active: false },
           ];
@@ -299,6 +300,8 @@ export function installMocks() {
           spConnected = false;
           emit("sources://changed");
           return;
+        case "spotify_client_id_info":
+          return { builtIn: spBuiltIn, overridden: !!spClientId };
         case "spotify_me":
           return { id: "demo", display_name: "Demo listener" };
         case "spotify_playlists":

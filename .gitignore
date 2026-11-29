@@ -20,3 +20,6 @@ src-tauri/gen/schemas/
 .DS_Store
 Thumbs.db
 *.log
+
+# Your Spotify developer app Client ID (public, but personal; see spotify.local.example.json)
+src-tauri/spotify.local.json

@@ -121,6 +121,7 @@ pub fn run() {
             spotify_commands::spotify_transfer,
             spotify_commands::spotify_add_to_queue,
             spotify_commands::open_external,
+            spotify_commands::spotify_client_id_info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");

@@ -104,8 +104,10 @@ impl AppState {
 
         // Spotify: its own client, state and control; it never shares anything with the local player.
         let secrets: Arc<dyn SecretStore> = Arc::new(KeyringStore);
-        let spotify =
-            SpotifyService::new(Arc::new(Spotify::new(secrets.clone(), s.services.spotify.client_id.clone())));
+        let spotify = SpotifyService::new(Arc::new(Spotify::new(
+            secrets.clone(),
+            crate::sources::spotify_client_id(&s.services),
+        )));
         arbiter.register(SourceId::Spotify, Arc::new(SpotifyControl(spotify.clone())));
         let (handle, arb) = (app.clone(), arbiter.clone());
         spawn_poller(spotify.clone(), arbiter.clone(), move |outcome| match outcome {

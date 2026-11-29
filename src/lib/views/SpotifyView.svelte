@@ -22,7 +22,9 @@
     const svc = await api.services();
     svc.spotify.clientId = id;
     await attempt(api.setServices(svc));
+    clientId = "";
     await sources.refresh();
+    idInfo = await sp.clientIdInfo();
   }
   async function signIn() {
     signingIn = true;
@@ -38,13 +40,22 @@
     await spTry(sp.disconnect());
     await sources.refresh();
   }
-  async function changeClientId() {
+  /** Go back to the built-in Client ID (or none). A sign-in belongs to one Client ID, so sign out too. */
+  async function clearOverride() {
     const svc = await api.services();
     svc.spotify.clientId = null;
     await attempt(api.setServices(svc));
     await sp.disconnect();
     await sources.refresh();
+    idInfo = await sp.clientIdInfo();
   }
+
+  // Is a Client ID built into this copy of the app (spotify.local.json)?
+  let idInfo = $state<{ builtIn: boolean; overridden: boolean }>({ builtIn: false, overridden: false });
+  $effect(() => {
+    void status?.configured;
+    untrack(() => sp.clientIdInfo().then((i) => (idInfo = i)));
+  });
 
   // ───────── browse (each list loads page by page) ─────────
   let playlists = $state<SpPlaylist[]>([]);
@@ -127,38 +138,62 @@
     {/if}
   </header>
 
-  {#if !status?.configured}
-    <!-- Step 1: the user's own developer app -->
+  {#if !status?.connected}
     <div class="scroll card">
-      <h2>1 · Create your Spotify app (one time, about 2 minutes)</h2>
-      <ol>
-        <li>Open the <button class="link" onclick={() => sp.open("https://developer.spotify.com/dashboard")}>Spotify Developer Dashboard</button> and log in.</li>
-        <li>Click <b>Create app</b>. Use any name, e.g. “Resonance (personal)”.</li>
-        <li>Add the Redirect URI <code>http://127.0.0.1:43821/callback</code> exactly.</li>
-        <li>Tick <b>Web API</b>, accept Spotify's terms, and save.</li>
-        <li>Open the app's <b>Settings</b> and copy the <b>Client ID</b>. You don't need the Client Secret.</li>
-      </ol>
-      <h2>2 · Paste your Client ID</h2>
-      <form class="row" onsubmit={(e) => (e.preventDefault(), saveClientId())}>
-        <input bind:value={clientId} placeholder="32-character Client ID" spellcheck="false" autocomplete="off" />
-        <button class="primary" type="submit">Save</button>
-      </form>
-      <p class="hint">The Client ID is a public identifier, not a password. It's saved in Resonance's settings.</p>
-    </div>
-  {:else if !status.connected}
-    <!-- Step 2: sign in on Spotify's own page -->
-    <div class="scroll card">
-      <h2>Sign in with Spotify</h2>
-      <p>Your browser will open Spotify's login page. After you approve, you'll be sent back here automatically.</p>
-      <ul class="hint">
-        <li>Resonance asks to read your playlists and saved music, and to see and control playback. It can't change your library.</li>
-        <li>Your password is never seen by Resonance. The sign-in token is stored in Windows Credential Manager.</li>
-        <li>Spotify Premium is required to control playback.</li>
-      </ul>
-      <div class="row">
-        <button class="primary spotify" disabled={signingIn} onclick={signIn}>{signingIn ? "Waiting for your browser…" : "Sign in with Spotify"}</button>
-        <button class="ghost" onclick={changeClientId}>Use a different Client ID</button>
-      </div>
+      {#if status?.configured}
+        <!-- The normal case: just a login prompt -->
+        <div class="login">
+          <h2>Sign in to Spotify</h2>
+          <p class="muted">Spotify's login page opens in your browser. Approve it, and you'll be brought back here.</p>
+          <button class="primary spotify big" disabled={signingIn} onclick={signIn}>
+            {signingIn ? "Waiting for your browser…" : "Sign in with Spotify"}
+          </button>
+          {#if signingIn}<p class="hint">Finish signing in in your browser. This waits up to 5 minutes.</p>{/if}
+          <ul class="hint">
+            <li>Read-only access to your playlists and saved music, plus playback control. Resonance can't change your library.</li>
+            <li>Resonance never sees your password. The sign-in is kept in Windows Credential Manager.</li>
+            <li>Spotify Premium is required to control playback.</li>
+          </ul>
+        </div>
+      {:else}
+        <!-- No Client ID built into this copy of the app yet -->
+        <h2>One-time developer setup</h2>
+        <p class="muted">
+          Spotify only allows registered apps to sign in. Register Resonance once under your Spotify account. After
+          that, this screen is just a “Sign in” button.
+        </p>
+        <ol>
+          <li>Open the <button class="link" onclick={() => sp.open("https://developer.spotify.com/dashboard")}>Spotify Developer Dashboard</button> and log in.</li>
+          <li>Click <b>Create app</b>. Use any name, e.g. “Resonance (personal)”.</li>
+          <li>Add the Redirect URI <code>http://127.0.0.1:43821/callback</code> exactly.</li>
+          <li>Tick <b>Web API</b>, accept Spotify's terms, and save. Then copy the app's <b>Client ID</b>. You don't need the secret.</li>
+          <li>
+            Create <code>src-tauri/spotify.local.json</code> containing <code>{`{ "clientId": "…" }`}</code> (see
+            <code>spotify.local.example.json</code>) and rebuild. That file is git-ignored.
+          </li>
+        </ol>
+      {/if}
+
+      <details class="advanced" open={!status?.configured}>
+        <summary>Advanced: Client ID</summary>
+        <p class="hint">
+          {#if idInfo.overridden}
+            Using a Client ID saved in settings{idInfo.builtIn ? " instead of the built-in one" : ""}.
+          {:else if idInfo.builtIn}
+            Using the Client ID built into this copy of Resonance.
+          {:else}
+            No Client ID is built in. You can paste one here instead of rebuilding.
+          {/if}
+        </p>
+        <form class="row" onsubmit={(e) => (e.preventDefault(), saveClientId())}>
+          <input bind:value={clientId} placeholder="32-character Client ID" spellcheck="false" autocomplete="off" />
+          <button class="ghost" type="submit">Use this ID</button>
+          {#if idInfo.overridden}
+            <button class="ghost" type="button" onclick={clearOverride}>{idInfo.builtIn ? "Use built-in ID" : "Remove"}</button>
+          {/if}
+        </form>
+        <p class="hint">A Client ID is a public app identifier, not a password.</p>
+      </details>
     </div>
   {:else}
     <div class="tabs">
@@ -355,6 +390,30 @@
   }
   .more {
     margin: 14px 0;
+  }
+  .login {
+    text-align: center;
+    max-width: 460px;
+    margin: 40px auto 10px;
+  }
+  .login ul {
+    text-align: left;
+    margin-top: 22px;
+  }
+  .big {
+    font-size: 15px;
+    padding: 11px 26px;
+    margin-top: 10px;
+  }
+  .advanced {
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .advanced summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 12.5px;
   }
   .search {
     width: 100%;

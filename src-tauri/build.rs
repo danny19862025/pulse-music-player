@@ -11,5 +11,23 @@ fn main() {
         println!("cargo:rustc-link-arg=/WX"); // treat manifest warnings as errors
         windows = windows.window_icon_path("icons/icon.ico");
     }
+    bundle_spotify_client_id();
     tauri_build::try_build(tauri_build::Attributes::new().windows_attributes(windows)).expect("tauri build");
+}
+
+/// Optional, git-ignored `spotify.local.json` → `{ "clientId": "<32 hex chars>" }`.
+/// The Client ID is a *public* identifier of your Spotify developer app (PKCE uses no
+/// secret); building it in means the app only needs to show "Sign in with Spotify".
+fn bundle_spotify_client_id() {
+    let path = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("spotify.local.json");
+    println!("cargo:rerun-if-changed={}", path.display());
+    let Ok(text) = std::fs::read_to_string(&path) else { return };
+    // Tiny parser (no build dependencies): find "clientId": "<value>".
+    let id =
+        text.split("\"clientId\"").nth(1).and_then(|rest| rest.split('"').nth(1)).map(str::trim).unwrap_or_default();
+    if id.len() == 32 && id.chars().all(|c| c.is_ascii_hexdigit()) {
+        println!("cargo:rustc-env=RESONANCE_SPOTIFY_CLIENT_ID={id}");
+    } else {
+        println!("cargo:warning=spotify.local.json: clientId should be the 32-character Client ID; ignoring it");
+    }
 }

@@ -237,3 +237,21 @@ pub fn open_external(app: AppHandle, url: String) -> Result<(), String> {
     }
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClientIdInfo {
+    /// A Client ID is built into this copy of the app (spotify.local.json).
+    built_in: bool,
+    /// A different Client ID was saved under Advanced and is used instead.
+    overridden: bool,
+}
+
+#[tauri::command]
+pub fn spotify_client_id_info(s: State<'_, AppState>) -> ClientIdInfo {
+    let saved = s.settings.lock().unwrap().services.spotify.client_id.clone();
+    ClientIdInfo {
+        built_in: crate::sources::BUNDLED_SPOTIFY_CLIENT_ID.is_some(),
+        overridden: saved.is_some_and(|v| !v.trim().is_empty()),
+    }
+}
