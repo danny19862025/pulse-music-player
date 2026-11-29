@@ -46,7 +46,6 @@ src/lib/     api.ts (typed IPC), state.svelte.ts, components/, views/, mock.ts (
 | Command | What it does |
 |---|---|
 | `scripts\with-vs2022.cmd <command>` | Run a build command with the VS 2022 C++ tools (needed while a partial Visual Studio 18 install is present) |
-|---|---|
 | `npm install` | Install UI dependencies |
 | `npm run tauri dev` | Run the app with hot reload |
 | `npm run tauri build` | Build a Windows installer (NSIS) |
