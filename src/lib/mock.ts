@@ -284,6 +284,9 @@ export function installMocks() {
         case "playlist_set":
           playlists.find((p) => p.id === args.id)!.trackIds = args.trackIds;
           return;
+        case "mini_toggle":
+        case "taskbar_set_playing":
+          return false;
         case "settings_set_ui":
           settings.ui = args.ui;
           return;

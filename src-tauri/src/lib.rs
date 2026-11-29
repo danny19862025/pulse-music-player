@@ -14,6 +14,7 @@ pub mod settings;
 pub mod sources;
 pub mod spotify;
 pub mod spotify_commands;
+pub mod taskbar;
 pub mod webapps;
 pub mod youtube;
 pub mod youtube_commands;
@@ -31,6 +32,8 @@ pub fn run() {
             let state = app::AppState::init(&handle)?;
             app.manage(state);
             app::AppState::attach_media_overlay(&handle);
+            #[cfg(windows)]
+            install_taskbar_buttons(&handle);
             app::AppState::restart_watcher(&handle);
             // Pick up changes made while the app was closed.
             if !app.state::<app::AppState>().folders().is_empty() {
@@ -133,6 +136,8 @@ pub fn run() {
             commands::webapp_clear_data,
             commands::read_text_file,
             commands::write_text_file,
+            commands::mini_toggle,
+            taskbar_set_playing,
             youtube_commands::youtube_sign_in,
             youtube_commands::youtube_disconnect,
             youtube_commands::youtube_me,
@@ -146,4 +151,38 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");
+}
+
+/// Taskbar thumbnail buttons: clicks go to the UI, which controls the active source.
+#[cfg(windows)]
+fn install_taskbar_buttons(app: &tauri::AppHandle) {
+    use tauri::Emitter;
+    let Some(hwnd) = app.get_webview_window("main").and_then(|w| w.hwnd().ok()) else { return };
+    let raw = hwnd.0 as isize; // HWND isn't Send; pass the raw value to the UI thread
+    let (events, runner) = (app.clone(), app.clone());
+    let _ = runner.run_on_main_thread(move || {
+        let hwnd = windows::Win32::Foundation::HWND(raw as *mut _);
+        taskbar::install(hwnd, move |id| {
+            let cmd = match id {
+                taskbar::PREVIOUS => "previous",
+                taskbar::PLAY_PAUSE => "togglePlay",
+                taskbar::NEXT => "next",
+                _ => return,
+            };
+            let _ = events.emit("taskbar://command", cmd);
+        });
+    });
+}
+
+/// Keep the taskbar's middle button showing Play or Pause.
+#[tauri::command]
+fn taskbar_set_playing(app: tauri::AppHandle, playing: bool) {
+    #[cfg(windows)]
+    if let Some(hwnd) = app.get_webview_window("main").and_then(|w| w.hwnd().ok()) {
+        let raw = hwnd.0 as isize;
+        let _ = app
+            .run_on_main_thread(move || taskbar::set_playing(windows::Win32::Foundation::HWND(raw as *mut _), playing));
+    }
+    #[cfg(not(windows))]
+    let _ = (app, playing);
 }

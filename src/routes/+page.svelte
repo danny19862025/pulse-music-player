@@ -1,6 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
+  import { getCurrentWindow } from "@tauri-apps/api/window";
+  import { invoke } from "@tauri-apps/api/core";
+  import { listen } from "@tauri-apps/api/event";
+  import { onMiniCommand, sendMiniState, toggleMiniPlayer, type MiniState } from "../lib/mini";
   import { applyTheme, comboOf, prefs, vividColor, type Action } from "../lib/prefs.svelte";
   import { capturingShortcut } from "../lib/shortcuts.svelte";
   import { api, artUrl } from "../lib/api";
@@ -171,11 +175,50 @@
     else document.documentElement.style.zoom = String(z); // browser preview
   });
 
-  // Mini player window.
-  async function toggleMini() {
-    const { toggleMiniPlayer } = await import("../lib/mini");
-    toggleMiniPlayer();
-  }
+  // ───────── mini player: the main window owns playback and feeds the mini window ─────────
+  const toggleMini = () => toggleMiniPlayer();
+  const miniState = $derived<MiniState>(
+    ytApi
+      ? { source: "youtube", title: ytPlayer.current?.title ?? null, artist: ytPlayer.current?.channel ?? null, art: ytPlayer.current?.thumbnail ?? null, playing: ytPlayer.playing, position: ytPlayer.position, duration: ytPlayer.duration, theme: prefs.theme, artAccent: prefs.artAccent }
+      : spotifyActive
+        ? { source: "spotify", title: spotify.state?.item?.name ?? null, artist: spotify.state?.item?.artists.map((a) => a.name).join(", ") ?? null, art: img(spotify.state?.item?.album?.images, 160), playing: !!spotify.state?.is_playing, position: spotify.position, duration: (spotify.state?.item?.duration_ms ?? 0) / 1000, theme: prefs.theme, artAccent: prefs.artAccent }
+        : webActive
+          ? { source: webActive, title: webActive === "youtube" ? "YouTube Music" : "Apple Music", artist: "Playing in its section", art: null, playing: web.of(webActive).playing, position: 0, duration: 0, theme: prefs.theme, artAccent: prefs.artAccent }
+          : { source: "local", title: player.snap.track?.title ?? null, artist: player.snap.track?.artist ?? null, art: artUrl(player.snap.track?.artwork), playing: player.playing, position: player.position, duration: player.duration, theme: prefs.theme, artAccent: prefs.artAccent },
+  );
+  $effect(() => sendMiniState($state.snapshot(miniState) as MiniState));
+
+  // Taskbar thumbnail buttons (Windows): keep the icon in sync and run clicks.
+  $effect(() => {
+    const playing = miniState.playing;
+    if ("__TAURI_INTERNALS__" in window) invoke("taskbar_set_playing", { playing }).catch(() => {});
+  });
+  onMount(() => {
+    const un = listen<"previous" | "togglePlay" | "next">("taskbar://command", (e) => {
+      if (e.payload === "togglePlay") control.toggle();
+      else if (e.payload === "next") control.next();
+      else control.previous();
+    });
+    return () => void un.then((f) => f());
+  });
+  onMount(() => {
+    const un = onMiniCommand(async (cmd, arg) => {
+      if (cmd === "togglePlay") control.toggle();
+      else if (cmd === "next") control.next();
+      else if (cmd === "previous") control.previous();
+      else if (cmd === "seek" && arg !== undefined) {
+        const cur = ytApi ? ytPlayer.position : spotifyActive ? spotify.position : player.position;
+        control.seekBy(arg - cur);
+      } else if (cmd === "showMain") {
+        if (arg === -1) return sendMiniState($state.snapshot(miniState) as MiniState); // mini just opened
+        const w = getCurrentWindow();
+        await w.unminimize().catch(() => {});
+        await w.show().catch(() => {});
+        await w.setFocus().catch(() => {});
+      }
+    });
+    return () => void un.then((f) => f());
+  });
 </script>
 
 <svelte:window onkeydown={keys} onmouseup={(e) => e.button === 3 && nav.back()} />

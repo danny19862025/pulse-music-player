@@ -455,3 +455,33 @@ pub fn write_text_file(path: PathBuf, contents: String) -> Res<()> {
     }
     std::fs::write(&path, contents).map_err(err)
 }
+
+// ───────────────────────────── mini player ─────────────────────────────
+
+/// Open the mini player (small, always on top), or close it if it's open.
+/// Async: creating windows from a synchronous command blocks their webview on Windows.
+#[tauri::command]
+pub async fn mini_toggle(app: AppHandle) -> Res<bool> {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("mini") {
+        w.close().map_err(err)?;
+        return Ok(false);
+    }
+    let mut b = tauri::WebviewWindowBuilder::new(&app, "mini", tauri::WebviewUrl::App("mini".into()))
+        .title("Resonance mini player")
+        .inner_size(380.0, 112.0)
+        .resizable(false)
+        .maximizable(false)
+        .minimizable(true)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(false);
+    // First time: bottom-right of the screen the main window is on.
+    if let Some(m) = app.get_webview_window("main").and_then(|w| w.current_monitor().ok().flatten()) {
+        let s = m.scale_factor();
+        let (pos, size) = (m.position().to_logical::<f64>(s), m.size().to_logical::<f64>(s));
+        b = b.position(pos.x + size.width - 400.0, pos.y + size.height - 170.0);
+    }
+    b.build().map_err(err)?;
+    Ok(true)
+}
