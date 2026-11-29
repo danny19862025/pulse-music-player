@@ -16,6 +16,8 @@ use crate::player::{Notify, Player, Snapshot};
 use crate::secrets::{KeyringStore, SecretStore};
 use crate::settings::{self, AppSettings, Session};
 use crate::sources::{Arbiter, SourceControl, SourceId};
+use crate::spotify::Spotify;
+use crate::spotify::service::{PollOutcome, SpotifyControl, SpotifyService, spawn_poller};
 
 pub struct AppState {
     pub db: Arc<Mutex<Db>>,
@@ -29,6 +31,7 @@ pub struct AppState {
     pub secrets: Arc<dyn SecretStore>,
     /// Ensures only one source plays at a time.
     pub arbiter: Arc<Arbiter>,
+    pub spotify: Arc<SpotifyService>,
     scanning: AtomicBool,
     rescan_again: AtomicBool,
     watcher: Mutex<Option<FolderWatcher>>,
@@ -99,8 +102,33 @@ impl AppState {
             }
         });
 
+        // Spotify: its own client, state and control; it never shares anything with the local player.
+        let secrets: Arc<dyn SecretStore> = Arc::new(KeyringStore);
+        let spotify =
+            SpotifyService::new(Arc::new(Spotify::new(secrets.clone(), s.services.spotify.client_id.clone())));
+        arbiter.register(SourceId::Spotify, Arc::new(SpotifyControl(spotify.clone())));
+        let (handle, arb) = (app.clone(), arbiter.clone());
+        spawn_poller(spotify.clone(), arbiter.clone(), move |outcome| match outcome {
+            PollOutcome::Changed(st) => {
+                let _ = handle.emit("spotify://state", st);
+            }
+            PollOutcome::TookOver(st) => {
+                arb.activate(SourceId::Spotify);
+                let _ = handle.emit("spotify://state", st);
+                let _ = handle.emit("sources://changed", ());
+                let _ = handle.emit("app://info", "Spotify started playing on this PC, so local playback was paused.");
+            }
+            PollOutcome::SignedOut => {
+                let _ = handle.emit("sources://changed", ());
+                let _ = handle
+                    .emit("app://error", "Your Spotify sign-in has expired. Connect again in the Spotify section.");
+            }
+            PollOutcome::Unchanged | PollOutcome::Wait(_) => {}
+        });
+
         Ok(Self {
-            secrets: Arc::new(KeyringStore),
+            secrets,
+            spotify,
             arbiter,
             db,
             db_path,
@@ -201,10 +229,34 @@ impl AppState {
         // Actions go through a channel so overlay callbacks never re-enter the player's locks.
         let (tx, rx) = std::sync::mpsc::channel::<MediaAction>();
         let player = state.player.clone();
+        let (arbiter, spotify) = (state.arbiter.clone(), state.spotify.clone());
         std::thread::Builder::new()
             .name("media-keys".into())
             .spawn(move || {
                 for a in rx {
+                    // Media keys control whichever source is active.
+                    if arbiter.active() == SourceId::Spotify {
+                        let sp = spotify.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let c = &sp.client;
+                            let r = match a {
+                                MediaAction::Toggle if sp.is_playing() => c.pause().await,
+                                MediaAction::Toggle | MediaAction::Play => c.resume(None).await,
+                                MediaAction::Pause | MediaAction::Stop => c.pause().await,
+                                MediaAction::Next => c.next().await,
+                                MediaAction::Previous => c.previous().await,
+                                MediaAction::SeekTo(s) => c.seek((s * 1000.0) as u64).await,
+                                MediaAction::SeekBy(d) => {
+                                    let pos = sp.state().and_then(|s| s.progress_ms).unwrap_or(0) as f64 / 1000.0;
+                                    c.seek(((pos + d).max(0.0) * 1000.0) as u64).await
+                                }
+                            };
+                            if let Err(e) = r {
+                                log::warn!("spotify media key: {e}");
+                            }
+                        });
+                        continue;
+                    }
                     match a {
                         MediaAction::Toggle => player.toggle(),
                         MediaAction::Play => player.play(),

@@ -25,7 +25,8 @@ export type View =
   | { kind: "playlist"; id: number }
   | { kind: "search"; query: string }
   | { kind: "settings" }
-  | { kind: "source"; id: SourceId };
+  | { kind: "source"; id: SourceId }
+  | { kind: "spotify-list"; list: "playlist" | "album"; id: string; title: string };
 
 class Nav {
   stack = $state<View[]>([{ kind: "albums" }]);

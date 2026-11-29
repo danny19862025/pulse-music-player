@@ -83,6 +83,34 @@ const snap: Snapshot = {
   queueVersion: 0,
   output: { description: "Speakers (shared, 48000 Hz)", format: { rate: 48000, channels: 2 }, exclusive: false },
 };
+// fake Spotify (fictional data)
+let active: "local" | "spotify" = "local";
+let spClientId: string | null = null;
+let spConnected = false;
+let spState: any = null;
+const SP_DEVICE = { id: "pc", name: "THIS-PC", type: "Computer", is_active: true, is_restricted: false, volume_percent: 60, supports_volume: true };
+const spArt = (h: number) => [
+  {
+    url:
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+          "<stop offset='0' stop-color='hsl(" + h + " 70% 55%)'/><stop offset='1' stop-color='hsl(" + (h + 60) + " 60% 20%)'/>" +
+          "</linearGradient></defs><rect width='300' height='300' fill='url(#g)'/></svg>",
+      ),
+    width: 300,
+    height: 300,
+  },
+];
+const SP_ALBUM = { id: "a1", name: "Neon Harbour", uri: "spotify:album:a1", images: spArt(150), artists: [{ id: "x", name: "Velvet Static", uri: null }], release_date: "2025-03-01", total_tracks: 3, external_urls: { spotify: "https://open.spotify.com/album/a1" }, tracks: null };
+const SP_TRACKS = ["Midnight Ferry", "Glass Rain", "Slow Satellites"].map((name, i) => ({
+  id: "t" + i, name, uri: "spotify:track:t" + i, duration_ms: 200000 + i * 17000, artists: [{ id: "x", name: "Velvet Static", uri: null }],
+  album: SP_ALBUM, track_number: i + 1, explicit: i === 1, is_local: false, external_urls: { spotify: "https://open.spotify.com/track/t" + i }, type: "track",
+}));
+const SP_PLAYLISTS = [
+  { id: "p1", name: "My Commute", uri: "spotify:playlist:p1", description: null, images: spArt(200), owner: { id: "demo", display_name: "Demo listener" }, collaborative: false, external_urls: { spotify: "https://open.spotify.com/playlist/p1" }, items: { total: 3 } },
+  { id: "p2", name: "Followed Mix", uri: "spotify:playlist:p2", description: null, images: spArt(300), owner: { id: "other", display_name: "Someone else" }, collaborative: false, external_urls: { spotify: null }, items: { total: 40 } },
+];
 const playlists = [{ id: 1, name: "Late night", trackIds: [3, 9, 14, 22] }];
 
 function publish() {
@@ -91,6 +119,14 @@ function publish() {
   emit("player://snapshot", { ...snap });
 }
 function setQueue(ids: number[], start: number) {
+  if (active !== "local") {
+    active = "local";
+    if (spState) {
+      spState = { ...spState, is_playing: false };
+      emit("spotify://state", spState);
+    }
+    emit("sources://changed");
+  }
   queue = ids.map((trackId) => ({ entryId: nextEntry++, trackId }));
   current = queue.length ? start : null;
   snap.state = "playing";
@@ -116,7 +152,7 @@ const byIds = (ids: number[]) => ids.map((id) => tracks.find((t) => t.id === id)
 export function installMocks() {
   mockWindows("main");
   mockIPC(
-    (cmd, a) => {
+    async (cmd, a) => {
       const args = (a ?? {}) as Record<string, any>;
       switch (cmd) {
         case "library_stats":
@@ -243,11 +279,80 @@ export function installMocks() {
           return publish();
         case "sources_status":
           return [
-            { id: "local", name: "Local files", available: true, configured: true, connected: true, active: true },
-            { id: "spotify", name: "Spotify", available: false, configured: false, connected: false, active: false },
+            { id: "local", name: "Local files", available: true, configured: true, connected: true, active: active === "local" },
+            { id: "spotify", name: "Spotify", available: true, configured: !!spClientId, connected: spConnected, active: active === "spotify" },
             { id: "apple", name: "Apple Music", available: false, configured: false, connected: false, active: false },
             { id: "youtube", name: "YouTube", available: false, configured: false, connected: false, active: false },
           ];
+        case "services_get":
+          return { spotify: { clientId: spClientId, deviceId: null }, apple: { teamId: null, keyId: null }, youtube: { oauthClientId: null } };
+        case "services_set":
+          spClientId = args.services.spotify.clientId;
+          emit("sources://changed");
+          return;
+        case "spotify_sign_in":
+          await new Promise((r) => setTimeout(r, 800));
+          spConnected = true;
+          emit("sources://changed");
+          return;
+        case "spotify_disconnect":
+          spConnected = false;
+          emit("sources://changed");
+          return;
+        case "spotify_me":
+          return { id: "demo", display_name: "Demo listener" };
+        case "spotify_playlists":
+          return { items: SP_PLAYLISTS, total: SP_PLAYLISTS.length, offset: 0, limit: 50, next: null };
+        case "spotify_playlist":
+          return SP_PLAYLISTS.find((p) => p.id === args.id);
+        case "spotify_playlist_items":
+          if (args.id === "p2") throw { kind: "api", message: "forbidden" };
+          return { items: SP_TRACKS.map((item) => ({ item })), total: SP_TRACKS.length, offset: 0, limit: 50, next: null };
+        case "spotify_saved_albums":
+          return { items: [{ album: SP_ALBUM }], total: 1, offset: 0, limit: 50, next: null };
+        case "spotify_saved_tracks":
+          return { items: SP_TRACKS.map((track) => ({ track })), total: SP_TRACKS.length, offset: 0, limit: 50, next: null };
+        case "spotify_album":
+          return { ...SP_ALBUM, tracks: { items: SP_TRACKS, total: SP_TRACKS.length, offset: 0, limit: 50, next: null } };
+        case "spotify_search":
+          return {
+            tracks: { items: SP_TRACKS.slice(0, 2), offset: 0, limit: 10, next: null, total: 2 },
+            albums: { items: [SP_ALBUM], offset: 0, limit: 10, next: null, total: 1 },
+            artists: null,
+            playlists: { items: [null, SP_PLAYLISTS[0]], offset: 0, limit: 10, next: null, total: 2 },
+          };
+        case "spotify_state":
+          return spState;
+        case "spotify_queue":
+          return { currently_playing: spState?.item ?? null, queue: SP_TRACKS.slice(1) };
+        case "spotify_devices":
+          return [SP_DEVICE, { ...SP_DEVICE, id: "phone", name: "Pixel", type: "Smartphone", is_active: false }];
+        case "spotify_play":
+          if (snap.state === "playing") {
+            snap.state = "paused";
+            publish();
+          }
+          active = "spotify";
+          spState = { device: SP_DEVICE, is_playing: true, progress_ms: 0, shuffle_state: false, repeat_state: "off", item: SP_TRACKS[(args.offset ?? 0) % SP_TRACKS.length], context: null };
+          emit("sources://changed");
+          emit("spotify://state", spState);
+          return;
+        case "spotify_toggle":
+          if (spState) {
+            spState = { ...spState, is_playing: !spState.is_playing };
+            emit("spotify://state", spState);
+          }
+          return;
+        case "spotify_next":
+        case "spotify_previous":
+        case "spotify_seek":
+        case "spotify_volume":
+        case "spotify_shuffle":
+        case "spotify_repeat":
+        case "spotify_transfer":
+        case "spotify_add_to_queue":
+        case "open_external":
+          return;
         case "audio_devices":
           return [{ id: "spk", name: "Speakers", isDefault: true }, { id: "dac", name: "USB DAC", isDefault: false }];
         default:

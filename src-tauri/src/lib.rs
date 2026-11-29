@@ -12,6 +12,8 @@ pub mod player;
 pub mod secrets;
 pub mod settings;
 pub mod sources;
+pub mod spotify;
+pub mod spotify_commands;
 
 use tauri::Manager;
 
@@ -20,6 +22,7 @@ use tauri::Manager;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let handle = app.handle().clone();
             let state = app::AppState::init(&handle)?;
@@ -93,6 +96,31 @@ pub fn run() {
             commands::services_set,
             commands::source_set_secret,
             commands::source_disconnect,
+            spotify_commands::spotify_sign_in,
+            spotify_commands::spotify_disconnect,
+            spotify_commands::spotify_me,
+            spotify_commands::spotify_playlists,
+            spotify_commands::spotify_playlist,
+            spotify_commands::spotify_playlist_items,
+            spotify_commands::spotify_saved_albums,
+            spotify_commands::spotify_saved_tracks,
+            spotify_commands::spotify_album,
+            spotify_commands::spotify_album_tracks,
+            spotify_commands::spotify_search,
+            spotify_commands::spotify_state,
+            spotify_commands::spotify_devices,
+            spotify_commands::spotify_queue,
+            spotify_commands::spotify_play,
+            spotify_commands::spotify_toggle,
+            spotify_commands::spotify_next,
+            spotify_commands::spotify_previous,
+            spotify_commands::spotify_seek,
+            spotify_commands::spotify_volume,
+            spotify_commands::spotify_shuffle,
+            spotify_commands::spotify_repeat,
+            spotify_commands::spotify_transfer,
+            spotify_commands::spotify_add_to_queue,
+            spotify_commands::open_external,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Resonance");

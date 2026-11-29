@@ -348,6 +348,7 @@ pub fn services_get(s: State<AppState>) -> ServiceSettings {
 
 #[tauri::command]
 pub fn services_set(app: AppHandle, s: State<AppState>, services: ServiceSettings) -> Res<()> {
+    s.spotify.client.set_client_id(services.spotify.client_id.clone());
     s.settings.lock().unwrap().services = services;
     s.save_settings()?;
     let _ = tauri::Emitter::emit(&app, "sources://changed", ());

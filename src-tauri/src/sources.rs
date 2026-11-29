@@ -111,7 +111,7 @@ pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, ac
         id,
         name: id.name(),
         // Streaming sources are switched on as each sub-phase lands (2b Spotify, 2d Apple, 2e YouTube).
-        available: id == SourceId::Local,
+        available: matches!(id, SourceId::Local | SourceId::Spotify),
         configured,
         connected,
         active: id == active,

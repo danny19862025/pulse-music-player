@@ -6,7 +6,7 @@
   import PlayerBar from "../lib/components/PlayerBar.svelte";
   import Prompt from "../lib/components/Prompt.svelte";
   import Sidebar from "../lib/components/Sidebar.svelte";
-  import { init, nav, player, toasts } from "../lib/state.svelte";
+  import { init, nav, player, sources, toasts } from "../lib/state.svelte";
   import AlbumView from "../lib/views/AlbumView.svelte";
   import AlbumsView from "../lib/views/AlbumsView.svelte";
   import ArtistView from "../lib/views/ArtistView.svelte";
@@ -15,6 +15,12 @@
   import SearchView from "../lib/views/SearchView.svelte";
   import SettingsView from "../lib/views/SettingsView.svelte";
   import SourceView from "../lib/views/SourceView.svelte";
+  import SpotifyListView from "../lib/views/SpotifyListView.svelte";
+  import SpotifyView from "../lib/views/SpotifyView.svelte";
+  import SpotifyDevices from "../lib/components/SpotifyDevices.svelte";
+  import SpotifyNowPlaying from "../lib/components/SpotifyNowPlaying.svelte";
+  import SpotifyPlayerBar from "../lib/components/SpotifyPlayerBar.svelte";
+  import { img, initSpotify, sp, spotify, spTry } from "../lib/spotify.svelte";
   import TracksView from "../lib/views/TracksView.svelte";
 
   let ready = $state(false);
@@ -33,6 +39,7 @@
         (await import("../lib/mock")).installMocks();
       }
       await init();
+      await initSpotify();
       ready = true;
     } catch (e) {
       error = String(e);
@@ -82,7 +89,8 @@
     if (typing) return;
     if (e.code === "Space") {
       e.preventDefault();
-      api.toggle();
+      if (spotifyActive) spTry(sp.toggle());
+      else api.toggle();
     } else if (e.ctrlKey && e.key === "ArrowRight") api.next();
     else if (e.ctrlKey && e.key === "ArrowLeft") api.previous();
     else if (e.ctrlKey && e.key === "ArrowUp") api.setVolume(Math.min(1, player.snap.volume + 0.05));
@@ -96,7 +104,9 @@
     else if (e.key === "Backspace") nav.back();
   }
 
-  const ambient = $derived(artUrl(player.snap.track?.artwork));
+  // Whichever source is active owns the player bar, right panel and Space key.
+  const spotifyActive = $derived(sources.list.find((s) => s.active)?.id === "spotify");
+  const ambient = $derived(spotifyActive ? img(spotify.state?.item?.album?.images, 300) : artUrl(player.snap.track?.artwork));
 </script>
 
 <svelte:window onkeydown={keys} onmouseup={(e) => e.button === 3 && nav.back()} />
@@ -140,13 +150,15 @@
         {:else if nav.view.kind === "playlist"}<PlaylistView id={nav.view.id} />
         {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
         {:else if nav.view.kind === "settings"}<SettingsView />
+        {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView />
         {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
+        {:else if nav.view.kind === "spotify-list"}<SpotifyListView list={nav.view.list} id={nav.view.id} title={nav.view.title} />
         {/if}
       {/key}
     </main>
     <div class="gutter" role="separator" aria-orientation="vertical" onpointerdown={drag("right")}></div>
-    <div class="right"><NowPlaying /></div>
-    <div class="bottom"><PlayerBar /></div>
+    <div class="right">{#if spotifyActive}<SpotifyNowPlaying />{:else}<NowPlaying />{/if}</div>
+    <div class="bottom">{#if spotifyActive}<SpotifyPlayerBar />{:else}<PlayerBar />{/if}</div>
   </div>
 
   <div class="toasts" aria-live="polite">
@@ -154,6 +166,7 @@
   </div>
   <ContextMenu />
   <Prompt />
+  <SpotifyDevices />
 {/if}
 
 <style>
