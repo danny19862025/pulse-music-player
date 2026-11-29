@@ -170,8 +170,8 @@
         <aside class="webpanel">
           <div class="webart" class:yt={webActive === "youtube"}>{webActive === "youtube" ? "▶" : "♪"}</div>
           <b>{webActive === "youtube" ? "YouTube Music" : "Apple Music"}</b>
-          <p class="muted">Playing in its own window. Its queue and controls are there.</p>
-          <button class="ghost" onclick={() => wTry(webapps.open(webActive!))}>Show window</button>
+          <p class="muted">Its queue and controls are in its section.</p>
+          <button class="ghost" onclick={() => nav.go({ kind: "source", id: webActive! }, true)}>Show {webActive === "youtube" ? "YouTube Music" : "Apple Music"}</button>
         </aside>
       {:else}<NowPlaying />{/if}
     </div>

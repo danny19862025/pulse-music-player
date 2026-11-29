@@ -1,5 +1,6 @@
-<!-- YouTube Music / Apple Music section: the service's own web app in its own window. -->
+<!-- YouTube Music / Apple Music section: the service's own web app, shown inside Resonance. -->
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import { sources } from "../state.svelte";
   import { web, webapps, wTry } from "../webapps.svelte";
 
@@ -11,23 +12,50 @@
     youtube: {
       name: "YouTube Music",
       color: "#ff0033",
-      tagline: "The real YouTube Music app (your library, mixes and playlists) in its own Resonance window.",
-      signIn: [
-        "Sign in with your Google account inside the YouTube Music window.",
-        "Google sometimes blocks sign-in inside app windows (“This browser or app may not be secure”). If that happens, you can still use YouTube Music without signing in. Tell me and we can look at the YouTube API option instead.",
-      ],
-      account: "YouTube Music Premium is optional. Without it you'll hear ads and can't play in the background on mobile, as on the website.",
+      tagline: "The real YouTube Music app (your library, mixes and playlists) inside Resonance.",
+      signIn: "Sign in with your Google account in YouTube Music (top-right). YouTube Music Premium is optional; without it you'll hear ads, as on the website.",
     },
     apple: {
       name: "Apple Music",
       color: "#fa2d48",
-      tagline: "Apple's official Apple Music web player in its own Resonance window. No developer account needed.",
-      signIn: ["Click “Sign In” in the Apple Music window and use your Apple Account. Apple may ask for a code from one of your devices."],
-      account: "An Apple Music subscription is needed for full songs. Without one, Apple plays previews.",
+      tagline: "Apple's official Apple Music web player inside Resonance. No developer account needed.",
+      signIn: "Click “Sign In” and use your Apple Account. Apple may ask for a code from one of your devices. A subscription is needed for full songs (otherwise previews).",
     },
   } as const;
   const info = $derived(INFO[id]);
 
+  // The service is a separate native view placed over this box; keep it aligned.
+  let box = $state<HTMLDivElement>();
+  let frame = 0;
+  function place() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (box && web.of(id).open) wTry(webapps.show(id, box.getBoundingClientRect()));
+    });
+  }
+  $effect(() => {
+    if (!box || !st.open) return;
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      removeEventListener("resize", place);
+    };
+  });
+  // Leaving the section hides it; music keeps playing.
+  onDestroy(() => {
+    cancelAnimationFrame(frame);
+    if (web.of(id).open) webapps.hide(id);
+  });
+
+  async function start() {
+    if (box) await wTry(webapps.show(id, box.getBoundingClientRect()));
+  }
+  async function stop() {
+    await wTry(webapps.close(id));
+  }
   async function clear() {
     if (!confirm(`Sign out of ${info.name} and forget its saved data on this PC? (Your ${info.name} account isn't affected.)`)) return;
     await wTry(webapps.clearData(id));
@@ -35,108 +63,108 @@
 </script>
 
 <div class="view" style:--svc={info.color}>
-  <header>
-    <small class="kicker">Source</small>
-    <h1>{info.name}</h1>
-    <p class="sub">{info.tagline}</p>
-    <div class="chips">
-      <span class="chip" class:ok={st.open}>{st.open ? "Window open" : "Window closed"}</span>
-      {#if st.playing}<span class="chip ok">{st.muted ? "Playing (muted)" : "Playing"}</span>{/if}
-      {#if status?.active}<span class="chip ok">Active source</span>{/if}
+  <header class="bar">
+    <div class="title">
+      <span class="dot" class:live={st.playing && !st.muted}></span>
+      <b>{info.name}</b>
+      {#if st.playing}<small>{st.muted ? "playing · muted" : "playing"}</small>{:else if st.open}<small>open</small>{/if}
     </div>
+    {#if st.open}
+      <div class="ctrls">
+        <button class="ghost sm" onclick={() => wTry(webapps.setMuted(id, !st.muted))}>{st.muted ? "🔇 Unmute" : "🔊 Mute"}</button>
+        <button class="ghost sm" onclick={stop} title="Close {info.name} and stop its music">■ Stop</button>
+        <button class="ghost sm danger" onclick={clear}>Sign out</button>
+      </div>
+    {/if}
   </header>
 
-  <div class="scroll">
-    <div class="actions">
-      <button class="primary svc" onclick={() => wTry(webapps.open(id))}>{st.open ? `Show ${info.name}` : `Open ${info.name}`}</button>
-      {#if st.open}
-        <button class="ghost" onclick={() => wTry(webapps.setMuted(id, !st.muted))}>{st.muted ? "Unmute" : "Mute"}</button>
-        <button class="ghost" onclick={() => wTry(webapps.close(id))}>Close window</button>
-      {/if}
-    </div>
-
-    <section>
-      <h2>Signing in</h2>
-      <ul>
-        {#each info.signIn as line (line)}<li>{line}</li>{/each}
-        <li>{info.account}</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>How it works with the rest of Resonance</h2>
-      <ul>
-        <li>Browse and play inside the {info.name} window. Its controls are the service's own; Resonance's player bar can show, mute or unmute it.</li>
-        <li>When {info.name} starts playing, Resonance pauses your other sources. When another source starts, Resonance <b>mutes</b> this window (it can't pause the page). Click the window or <b>Unmute</b> to hear it again.</li>
-        <li>Only one source plays at a time, and nothing is mixed between services.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Privacy and the rules</h2>
-      <ul>
-        <li>This is {info.name}'s own website. Resonance doesn't read, change or scrape the page, and the page can't access Resonance.</li>
-        <li>Its sign-in and data are kept in a separate profile used only by {info.name}, isolated from Resonance and other services.</li>
-        <li>Links to other websites open in your normal browser.</li>
-      </ul>
-      <button class="ghost danger" onclick={clear}>Sign out and forget {info.name} data on this PC</button>
-    </section>
+  <!-- The service's own page is placed exactly over this box. -->
+  <div class="embed" bind:this={box}>
+    {#if !st.open}
+      <div class="intro">
+        <h1>{info.name}</h1>
+        <p class="sub">{info.tagline}</p>
+        <button class="primary svc" onclick={start}>Open {info.name}</button>
+        <ul>
+          <li>{info.signIn}</li>
+          <li>It keeps playing when you switch to other sections. Use <b>■ Stop</b> to close it.</li>
+          <li>When {info.name} plays, your other sources pause. When another source starts, {info.name} is muted (Resonance can't pause the page). Come back here or press Unmute to hear it again.</li>
+          <li>This is {info.name}'s own website in a separate, isolated profile. Resonance doesn't read or change it, and it can't access Resonance. Links to other sites open in your browser.</li>
+        </ul>
+        {#if status?.active}<p class="hint">{info.name} is the active source.</p>{/if}
+      </div>
+    {/if}
   </div>
 </div>
 
 <style>
-  .kicker {
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    font-size: 11px;
+  .view {
+    margin: -16px -18px 0; /* the embedded page uses the full content area */
   }
-  .chips {
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    flex: none;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title small {
+    color: var(--muted);
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .dot.live {
+    background: var(--svc);
+    box-shadow: 0 0 10px var(--svc);
+  }
+  .ctrls {
     display: flex;
     gap: 6px;
-    flex-wrap: wrap;
   }
-  .chip {
-    font-size: 11.5px;
+  .sm {
     padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    color: var(--muted);
+    font-size: 12px;
   }
-  .chip.ok {
-    color: var(--svc);
-    border-color: color-mix(in srgb, var(--svc) 55%, transparent);
+  .danger {
+    color: var(--danger);
   }
-  .scroll {
-    overflow-y: auto;
+  .embed {
     flex: 1;
-    max-width: 720px;
+    min-height: 0;
+    position: relative;
+    overflow-y: auto;
   }
-  .actions {
-    display: flex;
-    gap: 8px;
-    margin: 14px 0 6px;
+  .intro {
+    max-width: 640px;
+    padding: 28px 22px;
+  }
+  .intro h1 {
+    margin: 0 0 4px;
   }
   .primary.svc {
     background: var(--svc);
     font-size: 14.5px;
     padding: 10px 22px;
-  }
-  section {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  h2 {
-    font-size: 15px;
-    margin: 0 0 8px;
+    margin: 6px 0 14px;
   }
   ul {
-    margin: 0 0 10px;
     padding-left: 18px;
     color: var(--muted);
     line-height: 1.6;
   }
-  .danger {
-    color: var(--danger);
+  .hint {
+    color: var(--svc);
   }
 </style>

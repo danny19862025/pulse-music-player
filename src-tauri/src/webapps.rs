@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Rect, Webview, WebviewBuilder, WebviewUrl};
 use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
@@ -103,6 +103,32 @@ fn is_google_country_domain(host: &str) -> bool {
     }
 }
 
+/// Debug builds only: records where the service windows go, to diagnose sign-in problems.
+/// Only scheme, host and path are written: query strings and fragments can carry
+/// sign-in codes, so they are never logged. Release builds log nothing.
+#[derive(Clone)]
+struct DebugLog(Option<PathBuf>);
+
+impl DebugLog {
+    fn log(&self, w: WebApp, what: &str, url: &Url) {
+        let Some(path) = &self.0 else { return };
+        let safe = format!("{}://{}{}", url.scheme(), url.host_str().unwrap_or(""), url.path());
+        let line = format!("{:?} {:?} {what}: {safe}\n", std::time::SystemTime::now(), w);
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+            let _ = std::io::Write::write_all(&mut f, line.as_bytes());
+        }
+    }
+}
+
+/// Where to place the service inside the main window (logical px).
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub struct Bounds {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WebAppState {
@@ -116,11 +142,13 @@ pub struct WebApps {
     arbiter: Arc<Arbiter>,
     state: Mutex<HashMap<WebApp, WebAppState>>,
     data_root: PathBuf,
+    debug: DebugLog,
 }
 
 impl WebApps {
     pub fn new(app: AppHandle, arbiter: Arc<Arbiter>, data_root: PathBuf) -> Arc<Self> {
-        let me = Arc::new(Self { app, arbiter: arbiter.clone(), state: Mutex::new(HashMap::new()), data_root });
+        let debug = DebugLog(cfg!(debug_assertions).then(|| data_root.join("webapps-debug.log")));
+        let me = Arc::new(Self { app, arbiter: arbiter.clone(), state: Mutex::new(HashMap::new()), data_root, debug });
         for w in WebApp::ALL {
             arbiter.register(w.source(), Arc::new(WebAppControl { apps: me.clone(), which: w }));
         }
@@ -150,25 +178,31 @@ impl WebApps {
         })
     }
 
-    fn window(&self, w: WebApp) -> Option<WebviewWindow> {
-        self.app.get_webview_window(w.label())
+    fn webview(&self, w: WebApp) -> Option<Webview> {
+        self.app.get_webview(w.label())
     }
 
-    /// Open the service's window, or bring it to the front.
-    pub fn open(self: &Arc<Self>, w: WebApp) -> Result<(), String> {
-        if let Some(win) = self.window(w) {
-            let _ = win.unminimize();
-            let _ = win.show();
-            return win.set_focus().map_err(|e| e.to_string());
+    /// Show the service inside Resonance's main window at `bounds` (logical px of the
+    /// content area), creating it on first use. Showing it again unmutes it.
+    pub fn show(self: &Arc<Self>, w: WebApp, bounds: Bounds) -> Result<(), String> {
+        let (pos, size) =
+            (LogicalPosition::new(bounds.x, bounds.y), LogicalSize::new(bounds.width.max(1.0), bounds.height.max(1.0)));
+        if let Some(wv) = self.webview(w) {
+            wv.set_bounds(Rect { position: pos.into(), size: size.into() }).map_err(|e| e.to_string())?;
+            wv.show().map_err(|e| e.to_string())?;
+            if self.states()[&w].muted {
+                self.set_muted(w, false); // coming back to it means you want to hear it
+            }
+            return Ok(());
         }
+        let main = self.app.get_window("main").ok_or("main window not found")?;
         let (nav_app, popup_app) = (self.app.clone(), self.app.clone());
-        let win = WebviewWindowBuilder::new(&self.app, w.label(), WebviewUrl::External(w.home().parse().unwrap()))
-            .title(format!("{} — Resonance", w.name()))
-            .inner_size(1200.0, 820.0)
-            .min_inner_size(640.0, 480.0)
+        let (dbg1, dbg2, dbg3) = (self.debug.clone(), self.debug.clone(), self.debug.clone());
+        let builder = WebviewBuilder::new(w.label(), WebviewUrl::External(w.home().parse().unwrap()))
             .data_directory(self.profile_dir(w))
             .on_navigation(move |url| {
                 let ok = navigation_allowed(w, url);
+                dbg1.log(w, if ok { "navigate" } else { "navigate BLOCKED" }, url);
                 if !ok && url.scheme() == "https" {
                     // Not part of the service: open it in the normal browser instead.
                     let _ = nav_app.opener().open_url(url.as_str(), None::<&str>);
@@ -176,38 +210,33 @@ impl WebApps {
                 ok
             })
             .on_new_window(move |url, _| {
-                if navigation_allowed(w, &url) {
-                    tauri::webview::NewWindowResponse::Allow // e.g. Apple's sign-in popup
+                let ok = navigation_allowed(w, &url);
+                dbg2.log(w, if ok { "popup" } else { "popup BLOCKED" }, &url);
+                if ok {
+                    tauri::webview::NewWindowResponse::Allow // e.g. sign-in popups
                 } else {
                     let _ = popup_app.opener().open_url(url.as_str(), None::<&str>);
                     tauri::webview::NewWindowResponse::Deny
                 }
             })
-            .build()
-            .map_err(|e| e.to_string())?;
+            .on_page_load(move |_, p| dbg3.log(w, &format!("page {:?}", p.event()), p.url()));
+        let wv = main.add_child(builder, pos, size).map_err(|e| e.to_string())?;
         self.update(w, |s| *s = WebAppState { open: true, playing: false, muted: false });
-
-        let me = self.clone();
-        win.on_window_event(move |e| match e {
-            // Coming back to the window means you want to hear it.
-            WindowEvent::Focused(true) => {
-                if me.states()[&w].muted {
-                    me.set_muted(w, false);
-                }
-            }
-            WindowEvent::Destroyed => {
-                me.update(w, |s| *s = WebAppState::default());
-            }
-            _ => {}
-        });
-        self.watch_audio(w, &win);
+        self.watch_audio(w, &wv);
         Ok(())
+    }
+
+    /// Hide it (when you go to another section). It keeps playing.
+    pub fn hide(&self, w: WebApp) {
+        if let Some(wv) = self.webview(w) {
+            let _ = wv.hide();
+        }
     }
 
     /// Mute/unmute the window. Unmuting something that's playing makes it the active source.
     pub fn set_muted(self: &Arc<Self>, w: WebApp, muted: bool) {
-        if let Some(win) = self.window(w) {
-            platform::set_muted(&win, muted);
+        if let Some(wv) = self.webview(w) {
+            platform::set_muted(&wv, muted);
         }
         let st = self.update(w, |s| s.muted = muted);
         if !muted && st.playing {
@@ -216,8 +245,8 @@ impl WebApps {
     }
 
     pub fn close(&self, w: WebApp) {
-        if let Some(win) = self.window(w) {
-            let _ = win.destroy();
+        if let Some(wv) = self.webview(w) {
+            let _ = wv.close();
         }
         self.update(w, |s| *s = WebAppState::default());
     }
@@ -244,15 +273,18 @@ impl WebApps {
     }
 
     fn on_audio(self: &Arc<Self>, w: WebApp, playing: bool) {
+        if let Ok(u) = Url::parse(if playing { "audio://playing" } else { "audio://stopped" }) {
+            self.debug.log(w, "audio", &u);
+        }
         let st = self.update(w, |s| s.playing = playing);
         if playing && !st.muted {
             self.activate(w); // pauses local/Spotify, mutes the other web app
         }
     }
 
-    fn watch_audio(self: &Arc<Self>, w: WebApp, win: &WebviewWindow) {
+    fn watch_audio(self: &Arc<Self>, w: WebApp, wv: &Webview) {
         let me = self.clone();
-        platform::watch_audio(win, move |playing| me.on_audio(w, playing));
+        platform::watch_audio(wv, move |playing| me.on_audio(w, playing));
     }
 }
 
@@ -273,7 +305,7 @@ impl SourceControl for WebAppControl {
 
 #[cfg(windows)]
 mod platform {
-    use tauri::WebviewWindow;
+    use tauri::Webview;
     use webview2_com::IsDocumentPlayingAudioChangedEventHandler;
     use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_8;
     use windows::core::{BOOL, Interface};
@@ -282,9 +314,9 @@ mod platform {
         unsafe { wv.controller().CoreWebView2().ok()?.cast::<ICoreWebView2_8>().ok() }
     }
 
-    pub fn set_muted(win: &WebviewWindow, muted: bool) {
-        let _ = win.with_webview(move |wv| {
-            if let Some(c) = core8(&wv) {
+    pub fn set_muted(wv: &Webview, muted: bool) {
+        let _ = wv.with_webview(move |pw| {
+            if let Some(c) = core8(&pw) {
                 unsafe {
                     let _ = c.SetIsMuted(muted);
                 }
@@ -292,9 +324,9 @@ mod platform {
         });
     }
 
-    pub fn watch_audio(win: &WebviewWindow, on_change: impl Fn(bool) + Send + 'static) {
-        let _ = win.with_webview(move |wv| {
-            let Some(c) = core8(&wv) else {
+    pub fn watch_audio(wv: &Webview, on_change: impl Fn(bool) + Send + 'static) {
+        let _ = wv.with_webview(move |pw| {
+            let Some(c) = core8(&pw) else {
                 log::warn!("WebView2 is too old to report audio playback");
                 return;
             };
@@ -316,9 +348,9 @@ mod platform {
 
 #[cfg(not(windows))]
 mod platform {
-    use tauri::WebviewWindow;
-    pub fn set_muted(_: &WebviewWindow, _: bool) {}
-    pub fn watch_audio(_: &WebviewWindow, _: impl Fn(bool) + Send + 'static) {}
+    use tauri::Webview;
+    pub fn set_muted(_: &Webview, _: bool) {}
+    pub fn watch_audio(_: &Webview, _: impl Fn(bool) + Send + 'static) {}
 }
 
 #[cfg(test)]

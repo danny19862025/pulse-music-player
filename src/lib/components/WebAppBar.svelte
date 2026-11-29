@@ -15,12 +15,12 @@
     <div>
       <b>{name}</b>
       <small>
-        {#if !st.open}Window closed{:else if st.playing && st.muted}Playing, muted{:else if st.playing}Playing in its window{:else}Open, not playing{/if}
+        {#if !st.open}Closed{:else if st.playing && st.muted}Playing, muted{:else if st.playing}Playing{:else}Open, not playing{/if}
       </small>
     </div>
   </div>
   <div class="center">
-    <button class="primary svc" onclick={() => wTry(webapps.open(id))}>{st.open ? `Show ${name}` : `Open ${name}`}</button>
+    <button class="primary svc" onclick={() => nav.go({ kind: "source", id }, true)}>{st.open ? `Show ${name}` : `Open ${name}`}</button>
     {#if st.open}
       <button class="ghost" onclick={() => wTry(webapps.setMuted(id, !st.muted))}>{st.muted ? "🔇 Unmute" : "🔊 Mute"}</button>
     {/if}

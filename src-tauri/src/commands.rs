@@ -391,9 +391,19 @@ pub fn webapps_state(s: State<AppState>) -> std::collections::HashMap<WebApp, We
     s.webapps.states()
 }
 
+/// Show the service inside the main window at `bounds` (creating it on first use).
+/// Must be async: on Windows, creating a webview from a synchronous command
+/// blocks it from loading (it stays blank).
 #[tauri::command]
-pub fn webapp_open(s: State<AppState>, source: SourceId) -> Res<()> {
-    s.webapps.open(webapp(source)?)
+pub async fn webapp_show(s: State<'_, AppState>, source: SourceId, bounds: crate::webapps::Bounds) -> Res<()> {
+    s.webapps.show(webapp(source)?, bounds)
+}
+
+/// Hide it when you leave its section. It keeps playing.
+#[tauri::command]
+pub async fn webapp_hide(s: State<'_, AppState>, source: SourceId) -> Res<()> {
+    s.webapps.hide(webapp(source)?);
+    Ok(())
 }
 
 #[tauri::command]
@@ -403,7 +413,7 @@ pub fn webapp_set_muted(s: State<AppState>, source: SourceId, muted: bool) -> Re
 }
 
 #[tauri::command]
-pub fn webapp_close(s: State<AppState>, source: SourceId) -> Res<()> {
+pub async fn webapp_close(s: State<'_, AppState>, source: SourceId) -> Res<()> {
     s.webapps.close(webapp(source)?);
     Ok(())
 }

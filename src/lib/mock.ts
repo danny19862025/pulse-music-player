@@ -309,7 +309,10 @@ export function installMocks() {
           return;
         case "webapps_state":
           return wa;
-        case "webapp_open": {
+        case "webapp_hide":
+          return;
+        case "webapp_show": {
+          if (wa[waKey(args.source)].open) return;
           // simulate: the window opens and starts playing a moment later
           wa[waKey(args.source)] = { open: true, playing: false, muted: false };
           emit("webapps://state", wa);

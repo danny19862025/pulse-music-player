@@ -12,7 +12,10 @@ export const isWebApp = (s: SourceId | undefined): s is "youtube" | "apple" => s
 
 export const webapps = {
   state: () => invoke<Record<WebAppId, WebAppState>>("webapps_state"),
-  open: (source: SourceId) => invoke<void>("webapp_open", { source }),
+  /** Show inside the main window at the given rect (CSS px = logical px). */
+  show: (source: SourceId, r: DOMRect) =>
+    invoke<void>("webapp_show", { source, bounds: { x: r.x, y: r.y, width: r.width, height: r.height } }),
+  hide: (source: SourceId) => invoke<void>("webapp_hide", { source }),
   setMuted: (source: SourceId, muted: boolean) => invoke<void>("webapp_set_muted", { source, muted }),
   close: (source: SourceId) => invoke<void>("webapp_close", { source }),
   clearData: (source: SourceId) => invoke<void>("webapp_clear_data", { source }),
