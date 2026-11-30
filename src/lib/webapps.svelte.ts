@@ -49,5 +49,7 @@ export async function wTry<T>(p: Promise<T>): Promise<T | undefined> {
 export async function initWebApps() {
   const s = await webapps.state().catch(() => null);
   if (s) web.s = s;
-  await listen<Record<WebAppId, WebAppState>>("webapps://state", (e) => (web.s = e.payload));
+  await listen<Record<WebAppId, WebAppState>>("webapps://state", (e) => {
+    web.s = e.payload;
+  });
 }
