@@ -4,7 +4,7 @@ A customisable desktop music player. Windows first, Linux and macOS later.
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
 **Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Next: Phase 5, Linux and macOS.
-Manual checks for your own music and DAC: [docs/PHASE1-CHECKLIST.md](docs/PHASE1-CHECKLIST.md).
+Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKLIST.md](docs/WINDOWS-CHECKLIST.md).
 
 ## What works (Phase 1)
 - **Library:** multiple music folders, fast parallel incremental scan, folder watching, tags and cover art,

@@ -42,6 +42,18 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "publisher": "Resonance",
+    "copyright": "© 2026 Resonance",
+    "category": "Music",
+    "shortDescription": "A customisable desktop music player",
+    "longDescription": "Plays your local music library and your own Jellyfin or Navidrome server, with official Spotify, YouTube and Apple Music integrations.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "startMenuFolder": "Resonance"
+      }
+    }
   }
 }
