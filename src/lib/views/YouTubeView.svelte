@@ -2,13 +2,15 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import YouTubeRows from "../components/YouTubeRows.svelte";
-  import { sources, toasts } from "../state.svelte";
+  import { nav, sources, toasts } from "../state.svelte";
   import { yt, ytPlayer, ytTry, type YtPlaylist, type YtVideo } from "../youtube.svelte";
   import WebAppView from "./WebAppView.svelte";
 
   const status = $derived(sources.get("youtube"));
   type Tab = "playlists" | "liked" | "search" | "website";
-  let tab = $state<Tab>("playlists");
+  // The page comes from the sidebar; a search from the top bar arrives as `q`.
+  let { tab: startTab, q: startQ = "" }: { tab?: string; q?: string } = $props();
+  let tab = $state<Tab>(untrack(() => (startTab as Tab) ?? "playlists"));
   let me = $state<string | null>(null);
 
   // ───────── setup / sign-in ─────────
@@ -75,14 +77,15 @@
     if (status?.connected) {
       untrack(() => {
         yt.me().then((m) => (me = m)).catch(() => {});
-        loadPlaylists();
+        if (tab === "liked") loadLiked();
+        else loadPlaylists();
+        if (startQ) {
+          q = startQ;
+          search(new Event("submit"));
+        }
       });
     }
   });
-  function show(t: Tab) {
-    tab = t;
-    if (t === "liked" && !liked.length) loadLiked();
-  }
 
   // ───────── search (each search uses ~1% of the free daily quota) ─────────
   let q = $state("");
@@ -123,7 +126,7 @@
             <li>Read-only access: Resonance can't change your playlists or likes.</li>
             <li>Your password stays with Google. The sign-in is kept in Windows Credential Manager.</li>
           </ul>
-          <button class="link" onclick={() => (tab = "website")}>Or open the YouTube Music website instead →</button>
+          <button class="link" onclick={() => nav.go({ kind: "source", id: "youtube", tab: "website" }, true)}>Or open the YouTube Music website instead →</button>
         </div>
       {:else}
         <h2>One-time developer setup (Google Cloud, free)</h2>
@@ -150,17 +153,6 @@
         </form>
         <p class="hint">The secret is stored only in Windows Credential Manager.</p>
       </details>
-    </div>
-  {/if}
-
-  {#if status?.connected || tab === "website"}
-    <div class="tabs">
-      {#if status?.connected}
-        <button class:on={tab === "playlists"} onclick={() => show("playlists")}>Playlists</button>
-        <button class:on={tab === "liked"} onclick={() => show("liked")}>Liked</button>
-        <button class:on={tab === "search"} onclick={() => show("search")}>Search</button>
-      {/if}
-      <button class:on={tab === "website"} onclick={() => show("website")}>YouTube Music website</button>
     </div>
   {/if}
 
@@ -195,11 +187,7 @@
         <YouTubeRows videos={liked} onplay={(i) => ytPlayer.play(liked, i)} />
         {#if likedNext}<button class="ghost more" disabled={loading} onclick={() => loadLiked(true)}>Load more</button>{/if}
       {:else}
-        <form class="searchbar" onsubmit={search}>
-          <input bind:value={q} placeholder="Search YouTube music…" spellcheck="false" />
-          <button class="primary ytb" type="submit" disabled={loading}>Search</button>
-        </form>
-        <p class="hint">Press Enter to search. Each search uses about 1% of the free daily YouTube quota.</p>
+        <p class="hint">{q ? `Results for “${q}”.` : "Type in the search bar at the top and press Enter."} Each search uses about 1% of the free daily YouTube quota.</p>
         <YouTubeRows videos={results} onplay={(i) => ytPlayer.play(results, i)} />
       {/if}
     </div>
@@ -267,10 +255,6 @@
     padding: 11px 26px;
     margin: 10px 0;
   }
-  .tabs button.on {
-    background: var(--ytc);
-    border-color: var(--ytc);
-  }
   .advanced {
     margin-top: 22px;
     border-top: 1px solid var(--line);
@@ -282,20 +266,9 @@
     font-size: 12.5px;
   }
   .row,
-  .searchbar {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin: 8px 0;
-    flex-wrap: wrap;
-  }
   .row input {
     flex: 1;
     min-width: 200px;
-  }
-  .searchbar input {
-    flex: 1;
-    max-width: 460px;
   }
   .grid {
     display: grid;

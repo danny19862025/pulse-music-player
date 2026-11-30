@@ -8,7 +8,9 @@
 
   const status = $derived(sources.get("spotify"));
   type Tab = "playlists" | "albums" | "liked" | "search";
-  let tab = $state<Tab>("playlists");
+  // The page comes from the sidebar; a search from the top bar arrives as `q`.
+  let { tab: startTab, q: startQ = "" }: { tab?: string; q?: string } = $props();
+  let tab = $state<Tab>(untrack(() => (startTab as Tab) ?? "playlists"));
 
   // ───────── setup ─────────
   let clientId = $state("");
@@ -96,15 +98,14 @@
     if (status?.connected) {
       untrack(() => {
         sp.me().then((m) => (me = m.display_name)).catch(() => {});
-        load("playlists", true);
+        if (tab !== "search") load(tab, true);
+        if (startQ) {
+          q = startQ;
+          onSearch();
+        }
       });
     }
   });
-  function show(t: Tab) {
-    tab = t;
-    if (t === "albums" && !albums.length) load("albums", true);
-    if (t === "liked" && !liked.length) load("liked", true);
-  }
 
   // ───────── search (10 results per type is Spotify's limit for personal apps) ─────────
   let q = $state("");
@@ -196,13 +197,6 @@
       </details>
     </div>
   {:else}
-    <div class="tabs">
-      <button class:on={tab === "playlists"} onclick={() => show("playlists")}>Playlists</button>
-      <button class:on={tab === "albums"} onclick={() => show("albums")}>Albums</button>
-      <button class:on={tab === "liked"} onclick={() => show("liked")}>Liked songs</button>
-      <button class:on={tab === "search"} onclick={() => show("search")}>Search</button>
-    </div>
-
     <div class="scroll">
       {#if tab === "playlists"}
         <div class="grid">
@@ -234,7 +228,7 @@
         <SpotifyTracks tracks={liked} onplay={(i) => spTry(sp.play({ uris: likedUris.slice(i, i + 100) }))} />
         {#if more.liked}<button class="ghost more" disabled={loading} onclick={() => load("liked")}>Load more</button>{/if}
       {:else}
-        <input class="search" bind:value={q} oninput={onSearch} placeholder="Search Spotify…" spellcheck="false" />
+        {#if !q}<p class="hint">Type in the search bar at the top and press Enter.</p>{/if}
         {#if results}
           {#if results.tracks?.items.length}
             <h2>Songs</h2>
@@ -333,11 +327,6 @@
     background: var(--spotify);
     color: #000;
   }
-  .tabs button.on {
-    background: var(--spotify);
-    border-color: var(--spotify);
-    color: #000;
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -414,10 +403,5 @@
     cursor: pointer;
     color: var(--muted);
     font-size: 12.5px;
-  }
-  .search {
-    width: 100%;
-    max-width: 460px;
-    margin-bottom: 8px;
   }
 </style>

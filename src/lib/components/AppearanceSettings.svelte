@@ -57,6 +57,10 @@
     Take the accent from the current album art
   </label>
   <label class="check">
+    <input type="checkbox" checked={t.platformColors} onchange={(e) => set({ platformColors: e.currentTarget.checked })} />
+    Each platform uses its own colour (YouTube red, Spotify green, Apple pink, server purple); local music uses your accent
+  </label>
+  <label class="check">
     <input type="checkbox" checked={t.ambient} onchange={(e) => set({ ambient: e.currentTarget.checked })} />
     Soft background glow from the album art
   </label>

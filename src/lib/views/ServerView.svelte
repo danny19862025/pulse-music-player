@@ -25,7 +25,9 @@
     | { kind: "album"; album: SAlbum }
     | { kind: "artist"; artist: SArtist }
     | { kind: "playlist"; playlist: SPlaylist };
-  let tab = $state<Tab>("albums");
+  // The page comes from the sidebar; a search from the top bar arrives as `q`.
+  let { tab: startTab, q: startQ = "" }: { tab?: string; q?: string } = $props();
+  let tab = $state<Tab>(untrack(() => (startTab as Tab) ?? "albums"));
   let sort = $state<AlbumSort>("newest");
   let albums = $state<SAlbum[]>([]);
   let albumsDone = $state(false);
@@ -64,7 +66,12 @@
 
   onMount(async () => {
     await refresh();
-    if (info?.connected) loadAlbums();
+    if (!info?.connected) return;
+    await show(tab);
+    if (startQ) {
+      q = startQ;
+      search(new Event("submit"));
+    }
   });
 
   // Live check of the address: say if the login would travel unencrypted.
@@ -224,13 +231,6 @@
       </form>
     </div>
   {:else}
-    <div class="tabs">
-      <button class:on={tab === "albums"} onclick={() => show("albums")}>Albums</button>
-      <button class:on={tab === "artists"} onclick={() => show("artists")}>Artists</button>
-      <button class:on={tab === "playlists"} onclick={() => show("playlists")}>Playlists</button>
-      <button class:on={tab === "search"} onclick={() => show("search")}>Search</button>
-    </div>
-
     <div class="scroll">
       {#if open}
         <div class="plhead">
@@ -281,10 +281,7 @@
           {/each}
         </div>
       {:else}
-        <form class="searchbar" onsubmit={search}>
-          <input bind:value={q} placeholder="Search your server…" spellcheck="false" />
-          <button class="primary" type="submit" disabled={loading}>Search</button>
-        </form>
+        {#if !q}<p class="hint">Type in the search bar at the top and press Enter.</p>{/if}
         {#if results}
           {#if results.artists.length}
             <h3>Artists</h3>
@@ -403,16 +400,6 @@
     margin: 6px 0;
   }
   .toolbar,
-  .searchbar {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin: 0 0 12px;
-  }
-  .searchbar input {
-    flex: 1;
-    max-width: 460px;
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

@@ -6,7 +6,7 @@ import { api } from "./api";
 export type Palette = { bg: string; bg2: string; panel: string; line: string; text: string; muted: string; scheme: "dark" | "light" };
 
 export const PALETTES: Record<string, Palette & { label: string }> = {
-  dark: { label: "Dark", bg: "#0d0e12", bg2: "#16181e", panel: "rgb(255 255 255 / 0.045)", line: "rgb(255 255 255 / 0.08)", text: "#ecedf1", muted: "#8a8f9c", scheme: "dark" },
+  dark: { label: "Dark", bg: "#0b0b0f", bg2: "#13131a", panel: "rgb(255 255 255 / 0.05)", line: "rgb(255 255 255 / 0.08)", text: "#f4f4f7", muted: "#a1a1b2", scheme: "dark" },
   oled: { label: "OLED black", bg: "#000000", bg2: "#0b0b0d", panel: "rgb(255 255 255 / 0.05)", line: "rgb(255 255 255 / 0.09)", text: "#f2f2f4", muted: "#8c8c95", scheme: "dark" },
   midnight: { label: "Midnight", bg: "#070b1a", bg2: "#0d1430", panel: "rgb(120 150 255 / 0.06)", line: "rgb(140 160 255 / 0.12)", text: "#e6eaff", muted: "#8890b8", scheme: "dark" },
   slate: { label: "Slate", bg: "#1b1f27", bg2: "#232833", panel: "rgb(255 255 255 / 0.05)", line: "rgb(255 255 255 / 0.09)", text: "#e5e9f0", muted: "#97a0b3", scheme: "dark" },
@@ -36,6 +36,8 @@ export type Theme = {
   radius: number;
   /** Soft glow from the cover behind the UI. */
   ambient: boolean;
+  /** Each platform uses its own colour (YouTube red, Spotify green…); your accent for local music. */
+  platformColors: boolean;
 };
 
 export const DEFAULT_THEME: Theme = {
@@ -44,8 +46,9 @@ export const DEFAULT_THEME: Theme = {
   accentFromArt: false,
   font: "Segoe UI Variable",
   scale: 1,
-  radius: 10,
+  radius: 12,
   ambient: true,
+  platformColors: true,
 };
 
 // ───────────── layout ─────────────
@@ -204,6 +207,7 @@ class Prefs {
       if (typeof t.radius === "number") next.radius = Math.min(24, Math.max(0, t.radius));
       next.accentFromArt = !!t.accentFromArt;
       next.ambient = t.ambient !== false;
+      next.platformColors = t.platformColors !== false;
       this.theme = next;
       this.save();
       return null;
@@ -232,9 +236,9 @@ export function onColor(hex: string): string {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#111111" : "#ffffff";
 }
 
-export function applyTheme(t: Theme, artAccent: string | null) {
+export function applyTheme(t: Theme, artAccent: string | null, platformAccent: string | null = null) {
   const p = PALETTES[t.palette] ?? PALETTES.dark;
-  const accent = (t.accentFromArt && artAccent) || t.accent;
+  const accent = (t.accentFromArt && artAccent) || (t.platformColors && platformAccent) || t.accent;
   const s = document.documentElement.style;
   s.setProperty("--bg", p.bg);
   s.setProperty("--bg-2", p.bg2);

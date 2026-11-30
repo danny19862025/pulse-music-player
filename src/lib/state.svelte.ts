@@ -15,9 +15,11 @@ import {
   type SourceStatus,
   type Stats,
 } from "./api";
+import { platformOf, startView, type PlatformId } from "./platforms";
 
 // ───────────── navigation ─────────────
 export type View =
+  | { kind: "home" }
   | { kind: "albums" }
   | { kind: "artists" }
   | { kind: "artist"; name: string }
@@ -27,20 +29,36 @@ export type View =
   | { kind: "playlist"; id: number }
   | { kind: "search"; query: string }
   | { kind: "settings" }
-  | { kind: "source"; id: SourceId }
+  | { kind: "source"; id: SourceId; tab?: string; q?: string }
   | { kind: "spotify-list"; list: "playlist" | "album"; id: string; title: string };
 
 class Nav {
-  stack = $state<View[]>([{ kind: "albums" }]);
+  // Resonance opens on the platform picker (like Pulse).
+  stack = $state<View[]>([{ kind: "home" }]);
+  /** The workspace you are browsing (null = the start page). Not the same as what is playing. */
+  platform = $state<PlatformId | null>(null);
   get view(): View {
     return this.stack[this.stack.length - 1];
   }
   /** Top-level destinations replace the stack; drill-downs push. */
   go(v: View, root = false) {
     this.stack = root ? [v] : [...this.stack, v];
+    this.#track();
   }
   back() {
     if (this.stack.length > 1) this.stack = this.stack.slice(0, -1);
+    this.#track();
+  }
+  /** Open a workspace on its first page. */
+  open(id: PlatformId) {
+    this.go(startView(id), true);
+  }
+  home() {
+    this.go({ kind: "home" }, true);
+  }
+  #track() {
+    const p = platformOf(this.view);
+    if (p !== undefined) this.platform = p;
   }
 }
 export const nav = new Nav();

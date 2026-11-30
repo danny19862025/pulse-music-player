@@ -13,6 +13,9 @@
   import PlayerBar from "../lib/components/PlayerBar.svelte";
   import Prompt from "../lib/components/Prompt.svelte";
   import Sidebar from "../lib/components/Sidebar.svelte";
+  import Icon from "../lib/components/Icon.svelte";
+  import HomeView from "../lib/views/HomeView.svelte";
+  import { platformById } from "../lib/platforms";
   import { init, nav, player, serverPlayer, sources, toasts } from "../lib/state.svelte";
   import AlbumView from "../lib/views/AlbumView.svelte";
   import AlbumsView from "../lib/views/AlbumsView.svelte";
@@ -65,7 +68,24 @@
     }
   });
 
+  // The search bar searches the platform you're browsing.
+  const plat = $derived(platformById(nav.platform));
+  const isHome = $derived(nav.view.kind === "home");
+  function submitSearch(e: Event) {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q || !plat) return;
+    if (plat.id === "local") return onSearch();
+    nav.go({ kind: "source", id: plat.id, tab: "search", q }, true);
+  }
+  function clearSearch() {
+    query = "";
+    if (plat?.id === "local") onSearch();
+    searchEl?.focus();
+  }
+
   function onSearch() {
+    if (plat && plat.id !== "local") return; // other platforms search on Enter
     const q = query.trim();
     if (!q) {
       if (nav.view.kind === "search") nav.back();
@@ -163,7 +183,7 @@
   const ambient = $derived(prefs.theme.ambient ? cover : null);
 
   // Apply the theme live; tint the accent from the cover when that option is on.
-  $effect(() => applyTheme(prefs.theme, prefs.artAccent));
+  $effect(() => applyTheme(prefs.theme, prefs.artAccent, plat?.color ?? null));
   $effect(() => {
     const url = cover;
     if (!prefs.theme.accentFromArt || !url) return void (prefs.artAccent = null);
@@ -237,26 +257,36 @@
   <div class="app" class:no-left={!prefs.layout.showLeft} class:no-right={!prefs.layout.showRight} style:--left="{left}px" style:--right="{right}px">
     <div class="ambient" style:background-image={ambient ? `url("${ambient}")` : "none"}></div>
 
+    {#if isHome}
+      <div class="home"><HomeView playing={miniState.playing} /></div>
+    {/if}
     <header class="top">
       <button class="back" aria-label="Back" disabled={nav.stack.length < 2} onclick={() => nav.back()}>‹</button>
-      <div class="logo-text"><i></i>Resonance</div>
-      <div class="search">
-        <input
-          bind:this={searchEl}
-          bind:value={query}
-          oninput={onSearch}
-          placeholder="Search your library…  (Ctrl+F)"
-          aria-label="Search"
-          spellcheck="false"
-        />
-      </div>
+      {#if plat?.search}
+        <form class="search" onsubmit={submitSearch} role="search">
+          <Icon name="search" size={17} />
+          <input
+            bind:this={searchEl}
+            bind:value={query}
+            oninput={onSearch}
+            placeholder="{plat.search}  (Ctrl+F)"
+            aria-label="Search"
+            spellcheck="false"
+          />
+          {#if query}<button type="button" class="clear" aria-label="Clear search" onclick={clearSearch}>✕</button>{/if}
+          <button class="go" type="submit">Search</button>
+        </form>
+      {:else if plat}
+        <div class="title">{plat.name}</div>
+      {/if}
     </header>
 
-    <div class="side"><Sidebar /></div>
+    <div class="side"><Sidebar playing={miniState.playing} /></div>
     <div class="gutter" role="separator" aria-orientation="vertical" onpointerdown={drag("left")}></div>
     <main class="main">
       {#key nav.view}
-        {#if nav.view.kind === "albums"}<AlbumsView />
+        {#if nav.view.kind === "home"}<div></div>
+        {:else if nav.view.kind === "albums"}<AlbumsView />
         {:else if nav.view.kind === "recent"}<AlbumsView recent />
         {:else if nav.view.kind === "album"}<AlbumView album={nav.view.album} />
         {:else if nav.view.kind === "artists"}<ArtistsView />
@@ -265,10 +295,10 @@
         {:else if nav.view.kind === "playlist"}<PlaylistView id={nav.view.id} />
         {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
         {:else if nav.view.kind === "settings"}<SettingsView />
-        {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView />
-        {:else if nav.view.kind === "source" && nav.view.id === "youtube"}<YouTubeView />
+        {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView tab={nav.view.tab} q={nav.view.q} />
+        {:else if nav.view.kind === "source" && nav.view.id === "youtube"}<YouTubeView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source" && nav.view.id === "apple"}<WebAppView id="apple" />
-        {:else if nav.view.kind === "source" && nav.view.id === "server"}<ServerView />
+        {:else if nav.view.kind === "source" && nav.view.id === "server"}<ServerView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
         {:else if nav.view.kind === "spotify-list"}<SpotifyListView list={nav.view.list} id={nav.view.id} title={nav.view.title} />
         {/if}
@@ -304,9 +334,9 @@
   .app {
     display: grid;
     grid-template-columns: var(--left) 6px 1fr 6px var(--right);
-    grid-template-rows: 48px 1fr 84px;
+    grid-template-rows: 64px 1fr 84px;
     grid-template-areas:
-      "top top top top top"
+      "side g1 top g2 right"
       "side g1 main g2 right"
       "bottom bottom bottom bottom bottom";
     height: 100vh;
@@ -330,8 +360,20 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 14px;
+    padding: 0 18px;
     border-bottom: 1px solid var(--line);
+    min-width: 0;
+  }
+  /* the start page covers everything except the player bar */
+  .home {
+    grid-area: 1 / 1 / 3 / -1;
+    z-index: 3;
+    background: var(--bg);
+    min-height: 0;
+  }
+  .title {
+    font-weight: 700;
+    font-size: 15px;
   }
   .back {
     font-size: 22px;
@@ -344,14 +386,6 @@
     background: var(--panel);
     color: var(--text);
   }
-  .logo-text {
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: calc(var(--left) - 54px);
-  }
-  .logo-text i,
   .logo {
     width: 18px;
     height: 18px;
@@ -360,14 +394,61 @@
     display: inline-block;
   }
   .search {
-    flex: 0 1 460px;
+    flex: 0 1 620px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 5px 4px 14px;
+    color: var(--muted);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .search:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
   }
   .search input {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 7px 10px;
+    outline: none;
+    color: var(--text);
+  }
+  .search input:focus-visible {
+    outline: none;
+  }
+  .clear {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 12px;
+  }
+  .clear:hover {
+    background: var(--panel);
+    color: var(--text);
+  }
+  .go {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent, #fff);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .go:hover {
+    filter: brightness(1.08);
   }
   .side {
     grid-area: side;
     min-height: 0;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    border-right: 1px solid var(--line);
   }
   .main {
     grid-area: main;
@@ -381,6 +462,7 @@
     grid-area: right;
     min-height: 0;
     min-width: 0;
+    border-left: 1px solid var(--line);
   }
   .bottom {
     grid-area: bottom;
