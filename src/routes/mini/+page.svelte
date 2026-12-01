@@ -21,7 +21,7 @@
 
   const pct = $derived(s && s.duration ? Math.min(100, (s.position / s.duration) * 100) : 0);
   const label = $derived(
-    s ? { local: "Local", server: "My server", spotify: "Spotify", youtube: "YouTube", apple: "Apple Music" }[s.source] : "",
+    s ? { local: "Local", server: "My server", spotify: "Spotify", youtube: "YouTube", apple: "Apple Music", soundcloud: "SoundCloud" }[s.source] : "",
   );
 
   function seek(e: MouseEvent) {

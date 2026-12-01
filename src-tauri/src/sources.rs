@@ -16,12 +16,14 @@ pub enum SourceId {
     Spotify,
     Apple,
     Youtube,
+    /// SoundCloud's own website inside Pulse (its API needs a paid Artist Pro account and a server-side secret).
+    Soundcloud,
     /// Your own Jellyfin / Subsonic (Navidrome…) server.
     Server,
 }
 
 impl SourceId {
-    pub const ALL: [SourceId; 5] = [Self::Local, Self::Server, Self::Spotify, Self::Apple, Self::Youtube];
+    pub const ALL: [SourceId; 6] = [Self::Local, Self::Server, Self::Spotify, Self::Apple, Self::Youtube, Self::Soundcloud];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -30,6 +32,7 @@ impl SourceId {
             Self::Apple => "apple",
             Self::Youtube => "youtube",
             Self::Server => "server",
+            Self::Soundcloud => "soundcloud",
         }
     }
 
@@ -40,6 +43,7 @@ impl SourceId {
             Self::Apple => "Apple Music",
             Self::Youtube => "YouTube Music",
             Self::Server => "My server",
+            Self::Soundcloud => "SoundCloud",
         }
     }
 
@@ -52,6 +56,8 @@ impl SourceId {
             Self::Youtube => &["api_key", "oauth_client_secret", "access_token", "refresh_token"],
             // Subsonic needs the password to sign each request; Jellyfin only keeps a token.
             Self::Server => &["password", "token"],
+            // The website keeps its own sign-in; Pulse stores nothing for SoundCloud.
+            Self::Soundcloud => &[],
         }
     }
 }
@@ -156,6 +162,7 @@ pub fn status(id: SourceId, cfg: &ServiceSettings, secrets: &dyn SecretStore, ac
             (set(&cfg.apple.team_id) && set(&cfg.apple.key_id) && has("musickit_private_key"), has("music_user_token"))
         }
         SourceId::Youtube => (youtube_client(cfg, secrets).is_some(), has("refresh_token")),
+        SourceId::Soundcloud => (true, false),
         SourceId::Server => (cfg.server.url.is_some() && cfg.server.kind.is_some(), has("password") || has("token")),
     };
     SourceStatus {

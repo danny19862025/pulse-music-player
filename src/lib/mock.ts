@@ -84,12 +84,13 @@ const snap: Snapshot = {
   output: { description: "Speakers (shared, 48000 Hz)", format: { rate: 48000, channels: 2 }, exclusive: false },
 };
 // fake Spotify (fictional data)
-let active: "local" | "server" | "spotify" | "apple" | "youtube" = "local";
+let active: "local" | "server" | "spotify" | "apple" | "youtube" | "soundcloud" = "local";
 const wa: Record<string, { open: boolean; playing: boolean; muted: boolean }> = {
   youtubeMusic: { open: false, playing: false, muted: false },
+  soundcloud: { open: false, playing: false, muted: false },
   appleMusic: { open: false, playing: false, muted: false },
 };
-const waKey = (src: string) => (src === "youtube" ? "youtubeMusic" : "appleMusic");
+const waKey = (src: string) => (src === "youtube" ? "youtubeMusic" : src === "soundcloud" ? "soundcloud" : "appleMusic");
 let spClientId: string | null = null;
 const spBuiltIn = true;
 let ytConnected = false;
@@ -429,6 +430,7 @@ export function installMocks() {
             { id: "server", name: "My server", available: true, configured: srvConnected, connected: srvConnected, active: active === "server" },
             { id: "spotify", name: "Spotify", available: true, configured: spBuiltIn || !!spClientId, connected: spConnected, active: active === "spotify" },
             { id: "apple", name: "Apple Music", available: true, configured: true, connected: false, active: active === "apple" },
+            { id: "soundcloud", name: "SoundCloud", available: true, configured: true, connected: false, active: active === "soundcloud" },
             { id: "youtube", name: "YouTube Music", available: true, configured: true, connected: ytConnected, active: active === "youtube" },
           ];
         case "services_get":

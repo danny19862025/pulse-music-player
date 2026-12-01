@@ -1,14 +1,17 @@
-// YouTube Music and Apple Music: their official web apps in their own windows.
+// YouTube Music, Apple Music and SoundCloud: their official websites inside Pulse.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { SourceId } from "./api";
 import { toasts } from "./state.svelte";
 
-export type WebAppId = "youtubeMusic" | "appleMusic";
+export type WebAppId = "youtubeMusic" | "appleMusic" | "soundcloud";
+export type WebSource = "youtube" | "apple" | "soundcloud";
+/** Display names of the web-app sources. */
+export const WEB_NAME: Record<WebSource, string> = { youtube: "YouTube Music", apple: "Apple Music", soundcloud: "SoundCloud" };
 export type WebAppState = { open: boolean; playing: boolean; muted: boolean };
 
-export const WEBAPP_OF: Partial<Record<SourceId, WebAppId>> = { youtube: "youtubeMusic", apple: "appleMusic" };
-export const isWebApp = (s: SourceId | undefined): s is "youtube" | "apple" => s === "youtube" || s === "apple";
+export const WEBAPP_OF: Partial<Record<SourceId, WebAppId>> = { youtube: "youtubeMusic", apple: "appleMusic", soundcloud: "soundcloud" };
+export const isWebApp = (s: SourceId | undefined): s is WebSource => s === "youtube" || s === "apple" || s === "soundcloud";
 
 export const webapps = {
   state: () => invoke<Record<WebAppId, WebAppState>>("webapps_state"),
@@ -29,6 +32,7 @@ class WebAppsState {
   s = $state<Record<WebAppId, WebAppState>>({
     youtubeMusic: { open: false, playing: false, muted: false },
     appleMusic: { open: false, playing: false, muted: false },
+    soundcloud: { open: false, playing: false, muted: false },
   });
   of(source: SourceId): WebAppState {
     const id = WEBAPP_OF[source];

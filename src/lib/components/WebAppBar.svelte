@@ -1,12 +1,12 @@
-<!-- Player bar while YouTube Music / Apple Music is the active source. -->
+<!-- Player bar while YouTube Music, Apple Music or SoundCloud is the active source. -->
 <script lang="ts">
   import { nav } from "../state.svelte";
-  import { web, webapps, wTry } from "../webapps.svelte";
+  import { web, webapps, wTry, WEB_NAME, type WebSource } from "../webapps.svelte";
 
-  let { id }: { id: "youtube" | "apple" } = $props();
+  let { id }: { id: WebSource } = $props();
   const st = $derived(web.of(id));
-  const name = $derived(id === "youtube" ? "YouTube Music" : "Apple Music");
-  const color = $derived(id === "youtube" ? "#ff0033" : "#fa2d48");
+  const name = $derived(WEB_NAME[id]);
+  const color = $derived({ youtube: "#ff0033", apple: "#fa2d48", soundcloud: "#ff5500" }[id]);
 </script>
 
 <footer class="player" style:--svc={color}>

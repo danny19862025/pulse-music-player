@@ -23,6 +23,8 @@
         return ytPlayer.playing || web.of("youtube").playing;
       case "apple":
         return web.of("apple").playing;
+      case "soundcloud":
+        return web.of("soundcloud").playing;
     }
   }
 
@@ -34,7 +36,8 @@
       case "local":
         return library.stats.albums ? [`${library.stats.albums.toLocaleString()} albums`, "ok"] : ["Add your music", "plain"];
       case "apple":
-        return web.of("apple").open ? ["Open", "ok"] : ["Web player", "plain"];
+      case "soundcloud":
+        return web.of(id).open ? ["Open", "ok"] : ["Website", "plain"];
       case "youtube":
         return s?.connected ? ["Signed in", "ok"] : ["Sign in", "plain"];
       default:

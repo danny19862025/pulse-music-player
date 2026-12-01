@@ -28,15 +28,17 @@ use crate::sources::{Arbiter, SourceControl, SourceId};
 pub enum WebApp {
     YoutubeMusic,
     AppleMusic,
+    Soundcloud,
 }
 
 impl WebApp {
-    pub const ALL: [WebApp; 2] = [Self::YoutubeMusic, Self::AppleMusic];
+    pub const ALL: [WebApp; 3] = [Self::YoutubeMusic, Self::AppleMusic, Self::Soundcloud];
 
     pub fn source(self) -> SourceId {
         match self {
             Self::YoutubeMusic => SourceId::Youtube,
             Self::AppleMusic => SourceId::Apple,
+            Self::Soundcloud => SourceId::Soundcloud,
         }
     }
 
@@ -48,6 +50,7 @@ impl WebApp {
         match self {
             Self::YoutubeMusic => "webapp-youtube-music",
             Self::AppleMusic => "webapp-apple-music",
+            Self::Soundcloud => "webapp-soundcloud",
         }
     }
 
@@ -55,6 +58,7 @@ impl WebApp {
         match self {
             Self::YoutubeMusic => "YouTube Music",
             Self::AppleMusic => "Apple Music",
+            Self::Soundcloud => "SoundCloud",
         }
     }
 
@@ -62,6 +66,7 @@ impl WebApp {
         match self {
             Self::YoutubeMusic => "https://music.youtube.com/",
             Self::AppleMusic => "https://music.apple.com/",
+            Self::Soundcloud => "https://soundcloud.com/discover",
         }
     }
 
@@ -70,6 +75,8 @@ impl WebApp {
         match self {
             Self::YoutubeMusic => &["youtube.com", "google.com", "gstatic.com", "youtube-nocookie.com"],
             Self::AppleMusic => &["apple.com", "icloud.com", "mzstatic.com"],
+            // SoundCloud, its media CDN, and the sign-in options its login page offers.
+            Self::Soundcloud => &["soundcloud.com", "sndcdn.com", "accounts.google.com", "appleid.apple.com", "facebook.com"],
         }
     }
 }
@@ -89,7 +96,7 @@ pub fn navigation_allowed(app: WebApp, url: &Url) -> bool {
         return true;
     }
     // Google consent/sign-in pages may use a country domain (google.com.au, google.co.uk…).
-    app == WebApp::YoutubeMusic && is_google_country_domain(&host)
+    matches!(app, WebApp::YoutubeMusic | WebApp::Soundcloud) && is_google_country_domain(&host)
 }
 
 fn is_google_country_domain(host: &str) -> bool {
@@ -175,6 +182,7 @@ impl WebApps {
         self.data_root.join(match w {
             WebApp::YoutubeMusic => "youtube-music",
             WebApp::AppleMusic => "apple-music",
+            WebApp::Soundcloud => "soundcloud",
         })
     }
 
@@ -380,6 +388,19 @@ mod tests {
     }
 
     #[test]
+    fn soundcloud_window_stays_on_soundcloud_and_its_sign_in() {
+        let s = WebApp::Soundcloud;
+        assert!(ok(s, "https://soundcloud.com/discover"));
+        assert!(ok(s, "https://secure.soundcloud.com/signin"));
+        assert!(ok(s, "https://i1.sndcdn.com/artworks-x.jpg"));
+        assert!(ok(s, "https://accounts.google.com/o/oauth2/auth"));
+        assert!(!ok(s, "https://music.youtube.com/"), "never another service");
+        assert!(!ok(s, "https://music.apple.com/"), "Apple sign-in only, not Apple Music");
+        assert!(!ok(s, "https://soundcloud.com.evil.io/"));
+        assert!(!ok(s, "http://soundcloud.com/"), "https only");
+    }
+
+    #[test]
     fn apple_music_window_stays_on_apple_and_sign_in() {
         let a = WebApp::AppleMusic;
         assert!(ok(a, "https://music.apple.com/us/browse"));
@@ -403,6 +424,7 @@ mod tests {
     fn each_service_maps_to_its_own_source() {
         assert_eq!(WebApp::YoutubeMusic.source(), SourceId::Youtube);
         assert_eq!(WebApp::AppleMusic.source(), SourceId::Apple);
+        assert_eq!(WebApp::Soundcloud.source(), SourceId::Soundcloud);
         assert_eq!(WebApp::from_source(SourceId::Spotify), None);
         assert_ne!(WebApp::YoutubeMusic.label(), WebApp::AppleMusic.label());
     }

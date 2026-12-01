@@ -3,7 +3,7 @@
 import type { IconName } from "./components/Icon.svelte";
 import type { View } from "./state.svelte";
 
-export type PlatformId = "local" | "server" | "youtube" | "spotify" | "apple";
+export type PlatformId = "local" | "server" | "youtube" | "spotify" | "apple" | "soundcloud";
 export type NavItem = { label: string; icon: IconName; view: View };
 
 export type Platform = {
@@ -77,6 +77,14 @@ export const PLATFORMS: Platform[] = [
     tagline: "Apple's own Apple Music web player, inside Pulse. Sign in with your Apple ID.",
     search: null,
     nav: [{ label: "Apple Music", icon: "globe", view: { kind: "source", id: "apple" } }],
+  },
+  {
+    id: "soundcloud",
+    name: "SoundCloud",
+    color: "#ff5500",
+    tagline: "SoundCloud's own website inside Pulse: search tracks and remixes, your likes, playlists and feed.",
+    search: null,
+    nav: [{ label: "SoundCloud", icon: "globe", view: { kind: "source", id: "soundcloud" } }],
   },
 ];
 

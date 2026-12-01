@@ -274,7 +274,7 @@ impl AppState {
             .spawn(move || {
                 for a in rx {
                     // Media keys control whichever source is active.
-                    if matches!(arbiter.active(), SourceId::Apple | SourceId::Youtube) {
+                    if matches!(arbiter.active(), SourceId::Apple | SourceId::Youtube | SourceId::Soundcloud) {
                         continue; // the web app handles its own media keys
                     }
                     if arbiter.active() == SourceId::Spotify {

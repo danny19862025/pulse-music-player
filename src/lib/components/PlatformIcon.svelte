@@ -19,6 +19,10 @@
   {:else if id === "apple"}
     <rect x="1" y="1" width="26" height="26" rx="7" fill="#fa233b" />
     <path d="M17.5 7.2v10.1a2.3 2.3 0 1 1-1.4-2.1V10l-5.2 1.2v7.4a2.3 2.3 0 1 1-1.4-2.1V9.6z" fill="#fff" />
+  {:else if id === "soundcloud"}
+    <rect x="1" y="1" width="26" height="26" rx="7" fill="#ff5500" />
+    <path d="M6 17.5v-3M8.2 17.5v-4.6M10.4 17.5v-5.6M12.6 17.5v-6.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M14.6 17.5V10a4.6 4.6 0 0 1 8.6 2.1 2.7 2.7 0 0 1-.6 5.4z" fill="#fff" />
   {:else if id === "server"}
     <rect x="1" y="1" width="26" height="26" rx="7" fill="#8b5cf6" />
     <g stroke="#fff" stroke-width="1.6" fill="none">

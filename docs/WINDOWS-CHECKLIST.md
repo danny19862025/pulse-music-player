@@ -49,7 +49,7 @@ your accounts or real files. Tick them off in the installed app.
 ## Streaming sources (each in its own section, one plays at a time)
 - [ ] **Spotify** (needs Premium): Sign in → your playlists appear; play one → it plays in the Spotify app, controlled from Pulse.
 - [ ] **YouTube** (needs `src-tauri\youtube.local.json`, see the YouTube screen): Sign in with Google → playlists, liked videos and search; tracks play in YouTube's player in the right panel.
-- [ ] **YouTube Music website** tab and **Apple Music**: the site loads inside Pulse; signing in works; music plays.
+- [ ] **YouTube Music website** tab, **Apple Music** and **SoundCloud**: the site loads inside Pulse; signing in works; music plays.
 - [ ] While a website is playing, starting local music mutes it; the sidebar badge shows **muted**.
 - [ ] Media keys control the active source (Spotify and local; the websites handle their own).
 

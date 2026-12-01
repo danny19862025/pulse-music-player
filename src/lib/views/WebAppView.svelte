@@ -1,11 +1,11 @@
-<!-- YouTube Music / Apple Music section: the service's own web app, shown inside Pulse. -->
+<!-- YouTube Music / Apple Music / SoundCloud section: the service's own web app, shown inside Pulse. -->
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { sources } from "../state.svelte";
   import { web, webapps, wTry } from "../webapps.svelte";
   import { prefs } from "../prefs.svelte";
 
-  let { id, nested = false }: { id: "youtube" | "apple"; nested?: boolean } = $props();
+  let { id, nested = false }: { id: "youtube" | "apple" | "soundcloud"; nested?: boolean } = $props();
   const status = $derived(sources.get(id));
   const st = $derived(web.of(id));
 
@@ -21,6 +21,12 @@
       color: "#fa2d48",
       tagline: "Apple's official Apple Music web player inside Pulse. No developer account needed.",
       signIn: "Click “Sign In” and use your Apple Account. Apple may ask for a code from one of your devices. A subscription is needed for full songs (otherwise previews).",
+    },
+    soundcloud: {
+      name: "SoundCloud",
+      color: "#ff5500",
+      tagline: "SoundCloud's own website inside Pulse: search, your likes, playlists and feed, in SoundCloud's player.",
+      signIn: "Click “Sign in” on SoundCloud (email, Google or Apple). Pulse never sees your password; the sign-in stays in this section only. SoundCloud Go+ is optional.",
     },
   } as const;
   const info = $derived(INFO[id]);

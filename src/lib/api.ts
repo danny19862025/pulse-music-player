@@ -74,7 +74,7 @@ export type AppSettings = {
 };
 export type DeviceInfo = { id: string; name: string; isDefault: boolean };
 export type ImportReport = { playlistId: number; matched: number; missing: string[] };
-export type SourceId = "local" | "server" | "spotify" | "apple" | "youtube";
+export type SourceId = "local" | "server" | "spotify" | "apple" | "youtube" | "soundcloud";
 export type SourceStatus = { id: SourceId; name: string; available: boolean; configured: boolean; connected: boolean; active: boolean };
 export type ServiceSettings = {
   spotify: { clientId: string | null; deviceId: string | null };

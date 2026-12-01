@@ -33,7 +33,7 @@
   import SpotifyPlayerBar from "../lib/components/SpotifyPlayerBar.svelte";
   import WebAppBar from "../lib/components/WebAppBar.svelte";
   import WebAppView from "../lib/views/WebAppView.svelte";
-  import { initWebApps, isWebApp, web, webapps, wTry } from "../lib/webapps.svelte";
+  import { initWebApps, isWebApp, web, WEB_NAME, webapps, wTry } from "../lib/webapps.svelte";
   import YouTubeBar from "../lib/components/YouTubeBar.svelte";
   import YouTubePanel from "../lib/components/YouTubePanel.svelte";
   import YouTubeView from "../lib/views/YouTubeView.svelte";
@@ -206,7 +206,7 @@
       : spotifyActive
         ? { source: "spotify", title: spotify.state?.item?.name ?? null, artist: spotify.state?.item?.artists.map((a) => a.name).join(", ") ?? null, art: img(spotify.state?.item?.album?.images, 160), playing: !!spotify.state?.is_playing, position: spotify.position, duration: (spotify.state?.item?.duration_ms ?? 0) / 1000, theme: prefs.theme, artAccent: prefs.artAccent }
         : webActive
-          ? { source: webActive, title: webActive === "youtube" ? "YouTube Music" : "Apple Music", artist: "Playing in its section", art: null, playing: web.of(webActive).playing, position: 0, duration: 0, theme: prefs.theme, artAccent: prefs.artAccent }
+          ? { source: webActive, title: WEB_NAME[webActive], artist: "Playing in its section", art: null, playing: web.of(webActive).playing, position: 0, duration: 0, theme: prefs.theme, artAccent: prefs.artAccent }
           : { source: lp.source, title: lp.snap.track?.title ?? null, artist: lp.snap.track?.artist ?? null, art: artUrl(lp.snap.track?.artwork), playing: lp.playing, position: lp.position, duration: lp.duration, theme: prefs.theme, artAccent: prefs.artAccent },
   );
   $effect(() => sendMiniState($state.snapshot(miniState) as MiniState));
@@ -298,6 +298,7 @@
         {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source" && nav.view.id === "youtube"}<YouTubeView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source" && nav.view.id === "apple"}<WebAppView id="apple" />
+        {:else if nav.view.kind === "source" && nav.view.id === "soundcloud"}<WebAppView id="soundcloud" />
         {:else if nav.view.kind === "source" && nav.view.id === "server"}<ServerView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source"}<SourceView id={nav.view.id} />
         {:else if nav.view.kind === "spotify-list"}<SpotifyListView list={nav.view.list} id={nav.view.id} title={nav.view.title} />
@@ -310,10 +311,10 @@
       {:else if spotifyActive}<SpotifyNowPlaying />
       {:else if webActive}
         <aside class="webpanel">
-          <div class="webart" class:yt={webActive === "youtube"}>{webActive === "youtube" ? "▶" : "♪"}</div>
-          <b>{webActive === "youtube" ? "YouTube Music" : "Apple Music"}</b>
+          <div class="webart" class:yt={webActive === "youtube"} class:sc={webActive === "soundcloud"}>{webActive === "youtube" ? "▶" : webActive === "soundcloud" ? "☁" : "♪"}</div>
+          <b>{WEB_NAME[webActive]}</b>
           <p class="muted">Its queue and controls are in its section.</p>
-          <button class="ghost" onclick={() => nav.go({ kind: "source", id: webActive! }, true)}>Show {webActive === "youtube" ? "YouTube Music" : "Apple Music"}</button>
+          <button class="ghost" onclick={() => nav.go({ kind: "source", id: webActive! }, true)}>Show {WEB_NAME[webActive]}</button>
         </aside>
       {:else}<NowPlaying p={lp} />{/if}
     </div>
@@ -505,6 +506,9 @@
     font-size: 64px;
     color: #fff;
     background: linear-gradient(135deg, #fa2d48, #3a0d16);
+  }
+  .webart.sc {
+    background: linear-gradient(135deg, #ff5500, #2a0e00);
   }
   .webart.yt {
     background: linear-gradient(135deg, #ff0033, #2a0008);
