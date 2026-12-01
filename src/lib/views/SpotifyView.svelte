@@ -151,8 +151,8 @@
           </button>
           {#if signingIn}<p class="hint">Finish signing in in your browser. This waits up to 5 minutes.</p>{/if}
           <ul class="hint">
-            <li>Read-only access to your playlists and saved music, plus playback control. Resonance can't change your library.</li>
-            <li>Resonance never sees your password. The sign-in is kept in Windows Credential Manager.</li>
+            <li>Read-only access to your playlists and saved music, plus playback control. Pulse can't change your library.</li>
+            <li>Pulse never sees your password. The sign-in is kept in Windows Credential Manager.</li>
             <li>Spotify Premium is required to control playback.</li>
           </ul>
         </div>
@@ -160,12 +160,12 @@
         <!-- No Client ID built into this copy of the app yet -->
         <h2>One-time developer setup</h2>
         <p class="muted">
-          Spotify only allows registered apps to sign in. Register Resonance once under your Spotify account. After
+          Spotify only allows registered apps to sign in. Register Pulse once under your Spotify account. After
           that, this screen is just a “Sign in” button.
         </p>
         <ol>
           <li>Open the <button class="link" onclick={() => sp.open("https://developer.spotify.com/dashboard")}>Spotify Developer Dashboard</button> and log in.</li>
-          <li>Click <b>Create app</b>. Use any name, e.g. “Resonance (personal)”.</li>
+          <li>Click <b>Create app</b>. Use any name, e.g. “Pulse (personal)”.</li>
           <li>Add the Redirect URI <code>http://127.0.0.1:43821/callback</code> exactly.</li>
           <li>Tick <b>Web API</b>, accept Spotify's terms, and save. Then copy the app's <b>Client ID</b>. You don't need the secret.</li>
           <li>
@@ -181,7 +181,7 @@
           {#if idInfo.overridden}
             Using a Client ID saved in settings{idInfo.builtIn ? " instead of the built-in one" : ""}.
           {:else if idInfo.builtIn}
-            Using the Client ID built into this copy of Resonance.
+            Using the Client ID built into this copy of Pulse.
           {:else}
             No Client ID is built in. You can paste one here instead of rebuilding.
           {/if}

@@ -1,4 +1,4 @@
-//! Spotify section: official Web API only. Resonance browses your library and
+//! Spotify section: official Web API only. Pulse browses your library and
 //! *remote-controls* the Spotify app (Spotify Connect); it never receives,
 //! decodes or records Spotify audio. Tokens live only in the OS credential store.
 
@@ -79,7 +79,7 @@ impl Spotify {
     pub fn with_endpoints(secrets: Arc<dyn SecretStore>, client_id: Option<String>, api: &str, accounts: &str) -> Self {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(15))
-            .user_agent(concat!("Resonance/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("Pulse/", env!("CARGO_PKG_VERSION")))
             .build()
             .expect("http client");
         Self {

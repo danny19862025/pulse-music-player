@@ -27,7 +27,7 @@
     /** Play starting at row `i` (default: play this list). */
     onplay?: (i: number) => void;
     onremove?: (i: number) => void;
-    /** Which Resonance player these tracks belong to (local library or your server). */
+    /** Which Pulse player these tracks belong to (local library or your server). */
     p?: Player;
   } = $props();
   const player = $derived(p);

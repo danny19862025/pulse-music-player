@@ -109,7 +109,7 @@ export const server = {
 };
 
 /**
- * Player + queue commands for one of Resonance's own players: the local
+ * Player + queue commands for one of Pulse's own players: the local
  * library's (default) or your media server's. They never share a queue.
  */
 export function playerApi(source?: "server") {
@@ -185,7 +185,7 @@ export function setArtworkDir(dir: string) {
 /** URL for a cached cover image (served by Tauri's asset protocol, scoped to the cache). */
 export function artUrl(name: string | null | undefined, size = 300): string | null {
   if (!name) return null;
-  // Server covers come through Resonance's own image proxy (no credentials in the web view).
+  // Server covers come through Pulse's own image proxy (no credentials in the web view).
   if (name.startsWith("srv:")) return `${convertFileSrc(name.slice(4), "srvimg")}?s=${size}`;
   if (!artworkDir) return null;
   return convertFileSrc(`${artworkDir}\\${name}`);

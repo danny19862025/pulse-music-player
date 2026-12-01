@@ -1,7 +1,7 @@
 //! Progressive HTTP source for the decoder: a background thread downloads the
 //! file while the decoder reads; reads only wait if they get ahead of the
 //! download. Used for your own media server (Jellyfin / Subsonic); streamed
-//! audio goes through Resonance's normal engine (gapless, ReplayGain, EQ…).
+//! audio goes through Pulse's normal engine (gapless, ReplayGain, EQ…).
 //!
 //! Recently opened/prefetched streams are kept in a small cache so the next
 //! track can start downloading before the current one ends (gapless).

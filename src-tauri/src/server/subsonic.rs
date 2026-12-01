@@ -11,7 +11,7 @@ use super::{AlbumSort, Res, SAlbum, SArtist, SPlaylist, SSong, ServerError};
 use crate::audio::http_stream::RemoteSpec;
 
 const API_VERSION: &str = "1.16.1";
-const CLIENT: &str = "Resonance";
+const CLIENT: &str = "Pulse";
 
 pub struct Subsonic {
     http: reqwest::Client,

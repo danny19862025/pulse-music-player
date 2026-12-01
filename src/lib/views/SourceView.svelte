@@ -9,18 +9,18 @@
   type Info = { tagline: string; how: string[]; needs: string[]; step: string; terms: string };
   const INFO: Record<Exclude<SourceId, "local" | "server">, Info> = {
     spotify: {
-      tagline: "Browse your Spotify library in Resonance and control the Spotify app.",
+      tagline: "Browse your Spotify library in Pulse and control the Spotify app.",
       how: [
         "Your playlists, saved albums and search appear here.",
         "Play, pause, skip, seek and volume control the Spotify app on this PC, your phone or a speaker (Spotify Connect).",
-        "Sound comes from Spotify itself, so Resonance needs no DRM and never touches Spotify audio.",
+        "Sound comes from Spotify itself, so Pulse needs no DRM and never touches Spotify audio.",
       ],
       needs: ["Spotify Premium", "A free Spotify developer app (step-by-step instructions are shown when you connect)"],
       step: "Step 2b",
       terms: "Uses only the official Spotify Web API.",
     },
     apple: {
-      tagline: "Play Apple Music inside Resonance with Apple's official MusicKit.",
+      tagline: "Play Apple Music inside Pulse with Apple's official MusicKit.",
       how: [
         "Your Apple Music library, playlists and the catalogue appear here.",
         "Playback runs in a separate, sandboxed Apple Music window. If Windows can't play Apple's protected audio there, you'll get browse/search with “Open in Apple Music” instead.",
@@ -75,7 +75,7 @@
         <h2>Your privacy and the rules</h2>
         <ul>
           <li>{info.terms} No scraping, downloading or DRM workarounds.</li>
-          <li>You sign in on {s.name}'s own page in your browser. Resonance never sees your password.</li>
+          <li>You sign in on {s.name}'s own page in your browser. Pulse never sees your password.</li>
           <li>Sign-in tokens and keys are kept only in Windows Credential Manager, never in files.</li>
           <li>{s.name} has its own section, queue and player. Starting it pauses everything else, and nothing is mixed with other sources.</li>
         </ul>

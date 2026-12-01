@@ -1,9 +1,10 @@
-# Resonance
+# Pulse Music Player
 
 A customisable desktop music player. Windows first, Linux and macOS later.
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
 **Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Next: Phase 5, Linux and macOS.
+Data and saved sign-ins still live under the internal ID `com.resonance.player` (kept so nothing is lost after the rename).
 Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKLIST.md](docs/WINDOWS-CHECKLIST.md).
 
 ## What works (Phase 1)
@@ -16,8 +17,8 @@ Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKL
 
 ## Streaming (Phase 2)
 - **Spotify:** browse + remote-control the Spotify app (Web API). Needs Premium and your own developer Client ID (`src-tauri/spotify.local.json`).
-- **YouTube:** your playlists, liked videos and search, played in YouTube's official player driven by Resonance (Data API). Needs a Google Cloud Desktop OAuth client (`src-tauri/youtube.local.json`, Google's downloaded file works as-is). The YouTube Music website is also available as a tab.
-- **Apple Music:** Apple's web player inside Resonance (full API integration would need the Apple Developer Program).
+- **YouTube:** your playlists, liked videos and search, played in YouTube's official player driven by Pulse (Data API). Needs a Google Cloud Desktop OAuth client (`src-tauri/youtube.local.json`, Google's downloaded file works as-is). The YouTube Music website is also available as a tab.
+- **Apple Music:** Apple's web player inside Pulse (full API integration would need the Apple Developer Program).
 - One source plays at a time; credentials live only in Windows Credential Manager.
 
 ## Customisation (Phase 3)
@@ -27,7 +28,7 @@ Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKL
 
 ## My server (Phase 4)
 - **Jellyfin** and **Subsonic-compatible** servers (Navidrome, Gonic, Airsonic…): sign in, browse albums, artists and playlists, and search.
-- Music streams into Resonance's own engine at original quality (no transcoding): gapless, ReplayGain, EQ and bit-perfect output all apply.
+- Music streams into Pulse's own engine at original quality (no transcoding): gapless, ReplayGain, EQ and bit-perfect output all apply.
 - The server has its **own player and queue**, separate from local files. Starting one pauses the other (in exclusive mode the audio device is released).
 - Jellyfin keeps only a sign-in token; Subsonic keeps the password (needed to sign each request with a fresh salted hash). Both live only in Windows Credential Manager. Cover art is fetched by the Rust side, so no credentials reach the web view.
 - Plain http to an internet address shows a warning and needs your confirmation.

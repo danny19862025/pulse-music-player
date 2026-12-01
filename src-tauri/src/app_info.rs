@@ -15,7 +15,7 @@ pub struct AppInfo {
 /// Pure function so it can be unit-tested without a running Tauri app.
 pub fn current() -> AppInfo {
     AppInfo {
-        name: "Resonance",
+        name: "Pulse",
         version: env!("CARGO_PKG_VERSION"),
         os: std::env::consts::OS,
         arch: std::env::consts::ARCH,
@@ -34,7 +34,7 @@ mod tests {
     #[test]
     fn reports_name_and_crate_version() {
         let info = current();
-        assert_eq!(info.name, "Resonance");
+        assert_eq!(info.name, "Pulse");
         assert_eq!(info.version, env!("CARGO_PKG_VERSION"));
         assert!(!info.os.is_empty());
     }

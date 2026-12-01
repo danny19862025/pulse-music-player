@@ -1,6 +1,6 @@
 //! "My server": your own Jellyfin or Subsonic-compatible server (Navidrome,
 //! Gonic, Airsonic…). Browsing uses each server's documented API; audio is
-//! streamed into Resonance's own engine (gapless, ReplayGain, EQ, bit-perfect).
+//! streamed into Pulse's own engine (gapless, ReplayGain, EQ, bit-perfect).
 //! Its queue and player are separate from the local library.
 
 pub mod jellyfin;
@@ -284,7 +284,7 @@ fn to_track(id: i64, s: &SSong) -> Track {
             rg_track_peak: s.rg_track_peak,
             rg_album_gain: s.rg_album_gain,
             rg_album_peak: s.rg_album_peak,
-            // "srv:<id>" tells the UI to load the cover through Resonance's image proxy.
+            // "srv:<id>" tells the UI to load the cover through Pulse's image proxy.
             artwork: s.cover.as_ref().map(|c| format!("srv:{c}")),
             mtime: 0,
             size: 0,

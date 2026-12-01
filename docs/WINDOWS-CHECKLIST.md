@@ -5,10 +5,10 @@ YouTube, Navidrome and Jellyfin servers). These checks need your ears, your DAC,
 your accounts or real files. Tick them off in the installed app.
 
 ## Install
-- [ ] Run `Resonance_0.1.0_x64-setup.exe`. It installs without asking for admin rights.
+- [ ] Run `Pulse Music Player_0.1.0_x64-setup.exe`. It installs without asking for admin rights.
       (Windows SmartScreen may warn because the installer isn't code-signed: **More info → Run anyway**.)
-- [ ] Start menu → **Resonance** opens the app with the Resonance icon in the taskbar.
-- [ ] Settings → Apps → Installed apps → Resonance → Uninstall removes it. Your library and settings stay in
+- [ ] Start menu → **Pulse Music Player** opens the app with the Pulse icon in the taskbar.
+- [ ] Settings → Apps → Installed apps → Pulse Music Player → Uninstall removes it. Your library and settings stay in
       `%LOCALAPPDATA%\com.resonance.player` and `%APPDATA%\com.resonance.player`.
 
 ## Library
@@ -33,10 +33,10 @@ your accounts or real files. Tick them off in the installed app.
 ## Bit-perfect (exclusive mode)
 - [ ] Settings → Output → tick **Bit-perfect output**. The player bar shows **BIT-PERFECT** and the volume slider is disabled.
 - [ ] Your DAC's display (if it has one) shows each file's own rate (44.1 / 48 / 96 kHz…).
-- [ ] Another app can't play sound while Resonance is playing (expected in exclusive mode).
+- [ ] Another app can't play sound while Pulse is playing (expected in exclusive mode).
 - [ ] Switching between files with different sample rates leaves a short gap (expected: the DAC must re-lock).
 - [ ] Start a YouTube or Spotify track while local music plays in exclusive mode: local music pauses and the
-      other source can be heard (Resonance lets go of the device). Press play again: local music continues where it stopped.
+      other source can be heard (Pulse lets go of the device). Press play again: local music continues where it stopped.
 
 ## Customisation
 - [ ] Settings → Appearance: each theme, accent and font applies immediately; **Accent from album art** follows the cover.
@@ -47,9 +47,9 @@ your accounts or real files. Tick them off in the installed app.
 - [ ] Hover the taskbar icon: ⏮ ⏯ ⏭ buttons appear under the preview and work; ⏯ shows the right icon.
 
 ## Streaming sources (each in its own section, one plays at a time)
-- [ ] **Spotify** (needs Premium): Sign in → your playlists appear; play one → it plays in the Spotify app, controlled from Resonance.
+- [ ] **Spotify** (needs Premium): Sign in → your playlists appear; play one → it plays in the Spotify app, controlled from Pulse.
 - [ ] **YouTube** (needs `src-tauri\youtube.local.json`, see the YouTube screen): Sign in with Google → playlists, liked videos and search; tracks play in YouTube's player in the right panel.
-- [ ] **YouTube Music website** tab and **Apple Music**: the site loads inside Resonance; signing in works; music plays.
+- [ ] **YouTube Music website** tab and **Apple Music**: the site loads inside Pulse; signing in works; music plays.
 - [ ] While a website is playing, starting local music mutes it; the sidebar badge shows **muted**.
 - [ ] Media keys control the active source (Spotify and local; the websites handle their own).
 

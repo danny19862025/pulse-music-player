@@ -12,14 +12,14 @@
   };
 
   async function exportTheme() {
-    const path = await save({ defaultPath: "my-theme.resonance-theme.json", filters: [{ name: "Resonance theme", extensions: ["json"] }] });
+    const path = await save({ defaultPath: "my-theme.resonance-theme.json", filters: [{ name: "Pulse theme", extensions: ["json"] }] });
     if (!path) return;
     await invoke("write_text_file", { path, contents: prefs.exportTheme() })
       .then(() => toasts.show("Theme exported"))
       .catch((e) => toasts.show(String(e), "error"));
   }
   async function importTheme() {
-    const path = await open({ multiple: false, filters: [{ name: "Resonance theme", extensions: ["json"] }] });
+    const path = await open({ multiple: false, filters: [{ name: "Pulse theme", extensions: ["json"] }] });
     if (typeof path !== "string") return;
     const text = await invoke<string>("read_text_file", { path }).catch((e) => (toasts.show(String(e), "error"), null));
     if (text === null) return;

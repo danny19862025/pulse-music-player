@@ -1,4 +1,4 @@
-<!-- Player bar while YouTube is active: Resonance's controls drive YouTube's official player. -->
+<!-- Player bar while YouTube is active: Pulse's controls drive YouTube's official player. -->
 <script lang="ts">
   import { formatDuration } from "../format";
   import { ytPlayer } from "../youtube.svelte";

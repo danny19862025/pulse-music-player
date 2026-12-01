@@ -114,7 +114,7 @@ impl YouTube {
     ) -> Self {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(15))
-            .user_agent(concat!("Resonance/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("Pulse/", env!("CARGO_PKG_VERSION")))
             .build()
             .expect("http client");
         Self {

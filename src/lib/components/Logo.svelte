@@ -1,9 +1,9 @@
-<!-- Animated Resonance logo (Pulse style): glowing halo, rings that ripple
+<!-- Animated Pulse logo: glowing halo, rings that ripple
      faster while music plays, and letters that dance. Respects reduced motion. -->
 <script lang="ts">
   let { size = 42, playing = false, text = false, big = false }: { size?: number; playing?: boolean; text?: boolean; big?: boolean } =
     $props();
-  const letters = "Resonance".split("");
+  const letters = "Pulse".split("");
 </script>
 
 <span class="logo" class:playing class:big>
@@ -26,7 +26,7 @@
     </svg>
   </span>
   {#if text}
-    <span class="word" aria-label="Resonance">
+    <span class="word" aria-label="Pulse">
       {#each letters as l, i (i)}<span style:animation-delay="{i * 0.08}s">{l}</span>{/each}
     </span>
   {/if}

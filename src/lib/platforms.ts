@@ -35,7 +35,7 @@ export const PLATFORMS: Platform[] = [
     id: "server",
     name: "My server",
     color: "#8b5cf6",
-    tagline: "Stream your own Jellyfin or Navidrome server at original quality through Resonance's player.",
+    tagline: "Stream your own Jellyfin or Navidrome server at original quality through Pulse's player.",
     search: "Search your server…",
     nav: [
       { label: "Albums", icon: "album", view: { kind: "source", id: "server", tab: "albums" } },
@@ -48,7 +48,7 @@ export const PLATFORMS: Platform[] = [
     id: "youtube",
     name: "YouTube Music",
     color: "#ff2d55",
-    tagline: "Your YouTube playlists and liked videos, plus search, played in YouTube's official player inside Resonance.",
+    tagline: "Your YouTube playlists and liked videos, plus search, played in YouTube's official player inside Pulse.",
     search: "Search YouTube…",
     nav: [
       { label: "Playlists", icon: "list", view: { kind: "source", id: "youtube", tab: "playlists" } },
@@ -61,7 +61,7 @@ export const PLATFORMS: Platform[] = [
     id: "spotify",
     name: "Spotify",
     color: "#1db954",
-    tagline: "Browse your playlists, albums and liked songs and control Spotify from Resonance (Premium).",
+    tagline: "Browse your playlists, albums and liked songs and control Spotify from Pulse (Premium).",
     search: "Search Spotify…",
     nav: [
       { label: "Playlists", icon: "list", view: { kind: "source", id: "spotify", tab: "playlists" } },
@@ -74,7 +74,7 @@ export const PLATFORMS: Platform[] = [
     id: "apple",
     name: "Apple Music",
     color: "#fa233b",
-    tagline: "Apple's own Apple Music web player, inside Resonance. Sign in with your Apple ID.",
+    tagline: "Apple's own Apple Music web player, inside Pulse. Sign in with your Apple ID.",
     search: null,
     nav: [{ label: "Apple Music", icon: "globe", view: { kind: "source", id: "apple" } }],
   },

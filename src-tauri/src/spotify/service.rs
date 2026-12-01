@@ -1,4 +1,4 @@
-//! Keeps Resonance in sync with Spotify's player and enforces "one source at a time".
+//! Keeps Pulse in sync with Spotify's player and enforces "one source at a time".
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -22,7 +22,7 @@ pub struct SpotifyService {
 pub enum PollOutcome {
     Unchanged,
     Changed(Option<PlaybackState>),
-    /// Spotify started on this PC from outside Resonance: switch the active source to it.
+    /// Spotify started on this PC from outside Pulse: switch the active source to it.
     TookOver(Option<PlaybackState>),
     Wait(Duration),
     SignedOut,
@@ -87,7 +87,7 @@ impl SpotifyService {
     }
 }
 
-/// Decide what a fresh playback state means for Resonance.
+/// Decide what a fresh playback state means for Pulse.
 pub fn decide(
     prev: Option<&PlaybackState>,
     now: Option<PlaybackState>,

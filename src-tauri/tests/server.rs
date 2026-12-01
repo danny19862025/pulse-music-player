@@ -29,7 +29,7 @@ fn signed() -> Matcher {
         Matcher::UrlEncoded("u".into(), "dan".into()),
         Matcher::Regex("t=[0-9a-f]{32}".into()),
         Matcher::Regex("s=[0-9a-f]+".into()),
-        Matcher::UrlEncoded("c".into(), "Resonance".into()),
+        Matcher::UrlEncoded("c".into(), "Pulse".into()),
     ])
 }
 
@@ -92,7 +92,7 @@ async fn jellyfin_signs_in_once_then_uses_the_token_header() {
     let mut srv = Server::new_async().await;
     let auth = srv
         .mock("POST", "/Users/AuthenticateByName")
-        .match_header("authorization", Matcher::Regex(r#"^MediaBrowser Client="Resonance".*DeviceId="dev-1""#.into()))
+        .match_header("authorization", Matcher::Regex(r#"^MediaBrowser Client="Pulse".*DeviceId="dev-1""#.into()))
         .match_body(Matcher::Json(serde_json::json!({ "Username": "dan", "Pw": "hunter2" })))
         .with_body(r#"{"AccessToken":"TOKEN-1","User":{"Id":"u1"}}"#)
         .create_async()

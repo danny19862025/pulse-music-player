@@ -19,7 +19,7 @@ pub struct Jellyfin {
 
 fn auth_header(device_id: &str, token: Option<&str>) -> String {
     let mut h = format!(
-        r#"MediaBrowser Client="Resonance", Device="Windows PC", DeviceId="{device_id}", Version="{}""#,
+        r#"MediaBrowser Client="Pulse", Device="Windows PC", DeviceId="{device_id}", Version="{}""#,
         env!("CARGO_PKG_VERSION")
     );
     if let Some(t) = token {

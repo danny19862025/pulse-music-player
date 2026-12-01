@@ -3,13 +3,13 @@
 //!
 //! - No scraping and no injected scripts: the page is the service's own site.
 //! - Isolated: each service gets its own WebView2 profile folder (cookies,
-//!   storage), separate from Resonance and from each other.
-//! - No access to Resonance: these windows load remote content and are in no
-//!   capability, so they cannot call any Resonance command.
+//!   storage), separate from Pulse and from each other.
+//! - No access to Pulse: these windows load remote content and are in no
+//!   capability, so they cannot call any Pulse command.
 //! - Restricted: top-level navigation is limited to the service's own and
 //!   sign-in domains; anything else opens in your normal browser.
 //! - One source at a time: WebView2 reports when the page plays audio
-//!   (`IsDocumentPlayingAudio`), and Resonance mutes the window (`IsMuted`)
+//!   (`IsDocumentPlayingAudio`), and Pulse mutes the window (`IsMuted`)
 //!   when another source starts. It cannot pause the page itself.
 
 use std::collections::HashMap;
@@ -182,7 +182,7 @@ impl WebApps {
         self.app.get_webview(w.label())
     }
 
-    /// Show the service inside Resonance's main window at `bounds` (logical px of the
+    /// Show the service inside Pulse's main window at `bounds` (logical px of the
     /// content area), creating it on first use. Showing it again unmutes it.
     pub fn show(self: &Arc<Self>, w: WebApp, bounds: Bounds) -> Result<(), String> {
         let (pos, size) =

@@ -1,4 +1,4 @@
-<!-- The YouTube section: official API in Resonance's UI, plus the YouTube Music website tab. -->
+<!-- The YouTube section: official API in Pulse's UI, plus the YouTube Music website tab. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import YouTubeRows from "../components/YouTubeRows.svelte";
@@ -39,7 +39,7 @@
     }
   }
   async function signOut() {
-    if (!confirm("Sign out of YouTube in Resonance? Your sign-in is removed from Windows Credential Manager.")) return;
+    if (!confirm("Sign out of YouTube in Pulse? Your sign-in is removed from Windows Credential Manager.")) return;
     await ytTry(yt.disconnect());
     sources.refresh();
   }
@@ -108,7 +108,7 @@
     <h1>YouTube Music</h1>
     {#if status?.connected}
       <p class="sub">
-        Signed in{me ? ` as ${me}` : ""} · plays in YouTube's official player, controlled by Resonance ·
+        Signed in{me ? ` as ${me}` : ""} · plays in YouTube's official player, controlled by Pulse ·
         <button class="link" onclick={signOut}>Sign out</button>
       </p>
     {/if}
@@ -119,11 +119,11 @@
       {#if status?.configured}
         <div class="login">
           <h2>Sign in with Google</h2>
-          <p class="muted">See your YouTube Music playlists and liked songs, search, and play them here with Resonance's controls.</p>
+          <p class="muted">See your YouTube Music playlists and liked songs, search, and play them here with Pulse's controls.</p>
           <button class="primary ytb big" disabled={signingIn} onclick={signIn}>{signingIn ? "Waiting for your browser…" : "Sign in with Google"}</button>
           {#if signingIn}<p class="hint">Finish in your browser. This waits up to 5 minutes.</p>{/if}
           <ul class="hint">
-            <li>Read-only access: Resonance can't change your playlists or likes.</li>
+            <li>Read-only access: Pulse can't change your playlists or likes.</li>
             <li>Your password stays with Google. The sign-in is kept in Windows Credential Manager.</li>
           </ul>
           <button class="link" onclick={() => nav.go({ kind: "source", id: "youtube", tab: "website" }, true)}>Or open the YouTube Music website instead →</button>
@@ -132,18 +132,18 @@
         <h2>One-time developer setup (Google Cloud, free)</h2>
         <p class="muted">Google only lets registered apps use the YouTube API. Register once, then this screen becomes a “Sign in with Google” button.</p>
         <ol>
-          <li>Go to <b>console.cloud.google.com</b>, create a project (e.g. “Resonance”).</li>
+          <li>Go to <b>console.cloud.google.com</b>, create a project (e.g. “Pulse”).</li>
           <li><b>APIs &amp; Services → Library</b>: enable <b>YouTube Data API v3</b>.</li>
           <li><b>OAuth consent screen</b>: choose <b>External</b>, fill in the app name and your email, add the scope <code>…/auth/youtube.readonly</code>, and add <b>your Google account as a test user</b>.</li>
           <li><b>Credentials → Create credentials → OAuth client ID → Desktop app</b>. Copy the Client ID and Client secret.</li>
-          <li>Click <b>Download JSON</b> and save that file as <code>src-tauri\youtube.local.json</code> (git-ignored), then restart Resonance. Or paste the ID and secret under Advanced below.</li>
+          <li>Click <b>Download JSON</b> and save that file as <code>src-tauri\youtube.local.json</code> (git-ignored), then restart Pulse. Or paste the ID and secret under Advanced below.</li>
         </ol>
         <p class="hint">While your Google app is in “Testing”, Google signs you out every 7 days. Publishing it (no review needed for personal use) avoids that; Google will show an “unverified app” notice you can accept.</p>
       {/if}
       <details class="advanced" open={!status?.configured}>
         <summary>Advanced: Google OAuth client</summary>
         <p class="hint">
-          {idInfo.overridden ? "Using a client saved on this PC." : idInfo.builtIn ? "Using the client built into this copy of Resonance." : "No client built in."}
+          {idInfo.overridden ? "Using a client saved on this PC." : idInfo.builtIn ? "Using the client built into this copy of Pulse." : "No client built in."}
         </p>
         <form class="row" onsubmit={(e) => (e.preventDefault(), saveClient())}>
           <input bind:value={cid} placeholder="Client ID (….apps.googleusercontent.com)" spellcheck="false" autocomplete="off" />

@@ -1,4 +1,4 @@
-//! Resonance core.
+//! Pulse core.
 //!
 //! Module layout follows docs/PLAN.md §4.
 
@@ -167,7 +167,7 @@ pub fn run() {
             youtube_commands::youtube_set_client,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Resonance");
+        .expect("error while running Pulse");
 }
 
 /// Taskbar thumbnail buttons: clicks go to the UI, which controls the active source.

@@ -1,4 +1,4 @@
-//! Spotify Web API objects (only the fields Resonance uses).
+//! Spotify Web API objects (only the fields Pulse uses).
 //! Every field is optional/defaulted: Spotify removed several fields for
 //! Development Mode apps in 2026, and more may go; missing data must not break parsing.
 

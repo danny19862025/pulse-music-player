@@ -1,4 +1,4 @@
-<!-- YouTube Music / Apple Music section: the service's own web app, shown inside Resonance. -->
+<!-- YouTube Music / Apple Music section: the service's own web app, shown inside Pulse. -->
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { sources } from "../state.svelte";
@@ -13,13 +13,13 @@
     youtube: {
       name: "YouTube Music",
       color: "#ff0033",
-      tagline: "The real YouTube Music app (your library, mixes and playlists) inside Resonance.",
+      tagline: "The real YouTube Music app (your library, mixes and playlists) inside Pulse.",
       signIn: "Sign in with your Google account in YouTube Music (top-right). YouTube Music Premium is optional; without it you'll hear ads, as on the website.",
     },
     apple: {
       name: "Apple Music",
       color: "#fa2d48",
-      tagline: "Apple's official Apple Music web player inside Resonance. No developer account needed.",
+      tagline: "Apple's official Apple Music web player inside Pulse. No developer account needed.",
       signIn: "Click “Sign In” and use your Apple Account. Apple may ask for a code from one of your devices. A subscription is needed for full songs (otherwise previews).",
     },
   } as const;
@@ -90,8 +90,8 @@
         <ul>
           <li>{info.signIn}</li>
           <li>It keeps playing when you switch to other sections. Use <b>■ Stop</b> to close it.</li>
-          <li>When {info.name} plays, your other sources pause. When another source starts, {info.name} is muted (Resonance can't pause the page). Come back here or press Unmute to hear it again.</li>
-          <li>This is {info.name}'s own website in a separate, isolated profile. Resonance doesn't read or change it, and it can't access Resonance. Links to other sites open in your browser.</li>
+          <li>When {info.name} plays, your other sources pause. When another source starts, {info.name} is muted (Pulse can't pause the page). Come back here or press Unmute to hear it again.</li>
+          <li>This is {info.name}'s own website in a separate, isolated profile. Pulse doesn't read or change it, and it can't access Pulse. Links to other sites open in your browser.</li>
         </ul>
         {#if status?.active}<p class="hint">{info.name} is the active source.</p>{/if}
       </div>

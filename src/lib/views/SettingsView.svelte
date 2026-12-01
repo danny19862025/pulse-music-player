@@ -85,7 +85,7 @@
     <div class="scroll">
       <section>
         <h2>Music folders</h2>
-        <p class="hint">Resonance reads these folders and never changes your files.</p>
+        <p class="hint">Pulse reads these folders and never changes your files.</p>
         {#each settings.musicFolders as f (f)}
           <div class="row folder">
             <span class="path" title={f}>🗀 {f}</span>
@@ -146,7 +146,7 @@
             </label>
             <p class="hint">
               Sends each file's samples to your DAC untouched, at the file's own sample rate. EQ, ReplayGain, crossfade
-              and volume are bypassed, and other apps can't play sound while Resonance is playing.
+              and volume are bypassed, and other apps can't play sound while Pulse is playing.
             </p>
           </div>
         </div>

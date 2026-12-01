@@ -1,4 +1,4 @@
-<!-- Right panel: big artwork, track info, and the queue of a Resonance player (local or server). -->
+<!-- Right panel: big artwork, track info, and the queue of a Pulse player (local or server). -->
 <script lang="ts">
   import { trackMenu } from "../actions";
   import { formatDuration } from "../format";

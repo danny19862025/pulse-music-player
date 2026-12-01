@@ -1,4 +1,4 @@
-<!-- Start page: pick a platform (Pulse style). Music keeps playing in the
+<!-- Start page: pick a platform. Music keeps playing in the
      player bar while you switch. -->
 <script lang="ts">
   import Logo from "../components/Logo.svelte";

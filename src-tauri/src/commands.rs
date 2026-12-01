@@ -490,7 +490,7 @@ pub async fn mini_toggle(app: AppHandle) -> Res<bool> {
         return Ok(false);
     }
     let mut b = tauri::WebviewWindowBuilder::new(&app, "mini", tauri::WebviewUrl::App("mini".into()))
-        .title("Resonance mini player")
+        .title("Pulse mini player")
         .inner_size(380.0, 112.0)
         .resizable(false)
         .maximizable(false)

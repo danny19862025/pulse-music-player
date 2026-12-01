@@ -198,7 +198,7 @@ class Prefs {
   importTheme(text: string): string | null {
     try {
       const t = JSON.parse(text);
-      if (t?.resonanceTheme !== 1) return "That isn't a Resonance theme file.";
+      if (t?.resonanceTheme !== 1) return "That isn't a Pulse theme file.";
       const next: Theme = { ...DEFAULT_THEME };
       if (PALETTES[t.palette]) next.palette = t.palette;
       if (typeof t.accent === "string" && /^#[0-9a-f]{6}$/i.test(t.accent)) next.accent = t.accent;

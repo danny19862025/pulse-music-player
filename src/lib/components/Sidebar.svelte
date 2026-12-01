@@ -1,4 +1,4 @@
-<!-- Sidebar (Pulse style): brand, "Switch platform", then only the pages of the
+<!-- Sidebar: brand, "Switch platform", then only the pages of the
      platform you're browsing. Shows where music is playing if that's elsewhere. -->
 <script lang="ts">
   import { addToNewPlaylist } from "../actions";

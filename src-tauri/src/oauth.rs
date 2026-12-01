@@ -147,11 +147,11 @@ fn handle(mut stream: TcpStream, path: &str, expected_state: &str) -> Option<Res
     };
 
     let (title, msg) = match &result {
-        Ok(_) => ("Connected", "You're signed in. You can close this tab and return to Resonance."),
-        Err(_) => ("Not connected", "Sign-in didn't complete. You can close this tab and try again in Resonance."),
+        Ok(_) => ("Connected", "You're signed in. You can close this tab and return to Pulse."),
+        Err(_) => ("Not connected", "Sign-in didn't complete. You can close this tab and try again in Pulse."),
     };
     let body = format!(
-        "<!doctype html><meta charset=utf-8><title>Resonance — {title}</title>\
+        "<!doctype html><meta charset=utf-8><title>Pulse — {title}</title>\
          <body style=\"font-family:Segoe UI,system-ui,sans-serif;background:#0d0e12;color:#ecedf1;display:grid;place-content:center;height:90vh;text-align:center\">\
          <h1 style=\"font-weight:600\">{title}</h1><p style=\"color:#8a8f9c\">{msg}</p></body>"
     );

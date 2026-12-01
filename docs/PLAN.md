@@ -9,7 +9,7 @@ Status: **approved 2026-11-29**. Phases 0–4 built (see README); Phase 5 (Linux
 | Local library | Yes, you have local files. Design for **up to ~100k tracks**, across several root folders, local or mapped network drives. |
 | YouTube Music, Amazon Music | YouTube via the official embedded player (Phase 2); Amazon Music **parked** (closed beta). |
 | Spotify / Apple Music | Stay in later phases. Account needs (Premium, Apple Developer membership) are decided when we get there. |
-| Name | Working name **"Resonance"**; easy to change. |
+| Name | Working name **"Pulse"**; easy to change. |
 
 ## 2. Framework decision: **Tauri 2 + Rust audio core**
 

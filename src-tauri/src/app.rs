@@ -60,7 +60,7 @@ impl Notify for UiNotify {
     }
 }
 
-/// Lets the arbiter pause one of Resonance's own players (local or server) when
+/// Lets the arbiter pause one of Pulse's own players (local or server) when
 /// another source starts.
 struct PlayerControl(Player);
 

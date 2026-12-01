@@ -43,7 +43,7 @@
           <button class="link" onclick={load}>refresh</button>.
         </p>
       {/if}
-      <p class="hint">Resonance controls Spotify; the sound comes from the device you choose.</p>
+      <p class="hint">Pulse controls Spotify; the sound comes from the device you choose.</p>
     </div>
   </div>
 {/if}

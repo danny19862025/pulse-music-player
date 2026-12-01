@@ -36,14 +36,14 @@ Apple Music and YouTube run in **separate webview windows** with their own minim
 
 ### Spotify: remote control *(works on Windows, Linux and macOS)*
 - Browse your playlists, saved albums and tracks, and search, using the Web API.
-- Play, pause, skip, seek, volume, shuffle and repeat are commands to the **Spotify app** (desktop, phone or speaker). Audio comes from that device, so no DRM is needed in Resonance.
+- Play, pause, skip, seek, volume, shuffle and repeat are commands to the **Spotify app** (desktop, phone or speaker). Audio comes from that device, so no DRM is needed in Pulse.
 - Pick the target device in the Spotify section.
-- **Needs:** Spotify Premium. If the Spotify app isn't running, Resonance tells you to open it.
+- **Needs:** Spotify Premium. If the Spotify app isn't running, Pulse tells you to open it.
 
 ### Apple Music: MusicKit JS *(risk: DRM)*
-- Browse your library and playlists, search the catalogue, and play full tracks inside Resonance's Apple window.
-- **Risk:** playback needs Widevine DRM inside WebView2. I'll test this **before** building (see §5). If it fails, the fallback is browse and search in Resonance with an "Open in Apple Music" link. There's no way to remote-control Apple's Windows app.
-- **Needs:** an Apple Music subscription, plus an Apple Developer Program membership to create a MusicKit key (.p8). The key stays in Credential Manager, and Resonance uses it to sign the developer token on your PC.
+- Browse your library and playlists, search the catalogue, and play full tracks inside Pulse's Apple window.
+- **Risk:** playback needs Widevine DRM inside WebView2. I'll test this **before** building (see §5). If it fails, the fallback is browse and search in Pulse with an "Open in Apple Music" link. There's no way to remote-control Apple's Windows app.
+- **Needs:** an Apple Music subscription, plus an Apple Developer Program membership to create a MusicKit key (.p8). The key stays in Credential Manager, and Pulse uses it to sign the developer token on your PC.
 
 ### YouTube: official embedded player *(not YouTube Music)*
 - Search YouTube and open your YouTube playlists (Data API v3), then play them in YouTube's own embedded player, shown as video as the terms require.
@@ -57,7 +57,7 @@ The Web API is a closed beta. It gets revisited only if Amazon opens access or a
 
 | Service | Your steps | Cost |
 |---|---|---|
-| Spotify | Create an app at developer.spotify.com, add the redirect URI `http://127.0.0.1:43821/callback`, and paste the **Client ID** into Resonance | Free (Premium needed to play) |
+| Spotify | Create an app at developer.spotify.com, add the redirect URI `http://127.0.0.1:43821/callback`, and paste the **Client ID** into Pulse | Free (Premium needed to play) |
 | Apple Music | Join the Apple Developer Program and create a MusicKit key, then paste the Key ID and Team ID and choose the .p8 file | About $99/yr + subscription |
 | YouTube | Create a Google Cloud project, enable YouTube Data API v3, create an API key and a Desktop OAuth client | Free |
 

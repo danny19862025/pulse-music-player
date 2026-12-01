@@ -172,7 +172,7 @@
   // Whichever source is active owns the player bar, right panel and Space key.
   const activeId = $derived(sources.list.find((s) => s.active)?.id);
   const spotifyActive = $derived(activeId === "spotify");
-  // Resonance's own player in charge: your server's when it's active, otherwise the local one.
+  // Pulse's own player in charge: your server's when it's active, otherwise the local one.
   const lp = $derived(activeId === "server" ? serverPlayer : player);
   // YouTube's API player in use (its official player shows in the right panel).
   const ytApi = $derived(ytPlayer.shown);
@@ -248,7 +248,7 @@
 
 {#if error}
   <div class="fatal">
-    <h2>Resonance couldn't start</h2>
+    <h2>Pulse couldn't start</h2>
     <p>{error}</p>
   </div>
 {:else if !ready}

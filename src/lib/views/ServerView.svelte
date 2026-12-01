@@ -1,5 +1,5 @@
 <!-- My server: your own Jellyfin or Navidrome/Subsonic server. Browsing uses the
-     server's API; playback runs in Resonance's engine with its own server queue. -->
+     server's API; playback runs in Pulse's engine with its own server queue. -->
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { server, type AlbumSort, type CmdError, type SAlbum, type SArtist, type ServerInfo, type ServerKind, type SPlaylist, type Track } from "../api";
@@ -187,7 +187,7 @@
     <h1>My server</h1>
     {#if info?.connected}
       <p class="sub">
-        {serverName} · {info.username} @ {info.url} · streams into Resonance's player, with its own queue ·
+        {serverName} · {info.username} @ {info.url} · streams into Pulse's player, with its own queue ·
         <button class="link" onclick={disconnect}>Disconnect</button>
       </p>
       {#if info.insecure}<p class="warn">⚠ This server uses plain http over the internet, so your login and music travel unencrypted. Use https if you can.</p>{/if}
@@ -222,7 +222,7 @@
         </button>
         <ul class="hint">
           {#if kind === "jellyfin"}
-            <li>Jellyfin gives Resonance a sign-in token; your password isn't kept.</li>
+            <li>Jellyfin gives Pulse a sign-in token; your password isn't kept.</li>
           {:else}
             <li>Subsonic servers need the password to sign each request. It's kept only in Windows Credential Manager and never sent as plain text (each request uses a fresh salted hash).</li>
           {/if}

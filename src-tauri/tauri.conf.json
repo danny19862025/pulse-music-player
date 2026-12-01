@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Resonance",
+  "productName": "Pulse Music Player",
   "version": "0.1.0",
   "identifier": "com.resonance.player",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Resonance",
+        "title": "Pulse Music Player",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
@@ -43,8 +43,8 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "Resonance",
-    "copyright": "© 2026 Resonance",
+    "publisher": "Pulse",
+    "copyright": "© 2026 Pulse",
     "category": "Music",
     "shortDescription": "A customisable desktop music player",
     "longDescription": "Plays your local music library and your own Jellyfin or Navidrome server, with official Spotify, YouTube and Apple Music integrations.",
@@ -52,7 +52,7 @@
       "nsis": {
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
-        "startMenuFolder": "Resonance"
+        "startMenuFolder": "Pulse Music Player"
       }
     }
   }

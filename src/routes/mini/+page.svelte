@@ -42,7 +42,7 @@
         <small>{s?.artist ?? ""}{label ? ` · ${label}` : ""}</small>
       </div>
       <div class="win">
-        <button title="Show Resonance" aria-label="Show Resonance" onclick={() => send("showMain")}>⤢</button>
+        <button title="Show Pulse" aria-label="Show Pulse" onclick={() => send("showMain")}>⤢</button>
         <button title="Close mini player" aria-label="Close" onclick={() => getCurrentWindow().close()}>✕</button>
       </div>
     </div>

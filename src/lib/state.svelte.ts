@@ -33,7 +33,7 @@ export type View =
   | { kind: "spotify-list"; list: "playlist" | "album"; id: string; title: string };
 
 class Nav {
-  // Resonance opens on the platform picker (like Pulse).
+  // The app opens on the platform picker.
   stack = $state<View[]>([{ kind: "home" }]);
   /** The workspace you are browsing (null = the start page). Not the same as what is playing. */
   platform = $state<PlatformId | null>(null);
@@ -87,7 +87,7 @@ export async function attempt<T>(p: Promise<T>): Promise<T | undefined> {
 }
 
 // ───────────── players ─────────────
-// One store per Resonance player: the local library's and your media server's.
+// One store per Pulse player: the local library's and your media server's.
 export class Player {
   readonly cmd: PlayerApi;
   constructor(readonly source: "local" | "server") {

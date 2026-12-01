@@ -1,6 +1,6 @@
 # Step 2c — Compatibility test results (2026-11-29)
 
-A throwaway test (now removed) ran inside Resonance's own WebView2 windows on this PC.
+A throwaway test (now removed) ran inside Pulse's own WebView2 windows on this PC.
 WebView2/Edge 158.
 
 | Test | Dev (`http://localhost:1420`) | Installed-style (`http://tauri.localhost`) | Installed-style (`https://tauri.localhost`) |
@@ -14,18 +14,18 @@ WebView2/Edge 158.
 
 ## What this means
 
-- **DRM is not a blocker** on Windows: protected streams (what Apple Music needs) play inside Resonance.
-- **YouTube's embed works** inside Resonance, so no "Error 153" here.
+- **DRM is not a blocker** on Windows: protected streams (what Apple Music needs) play inside Pulse.
+- **YouTube's embed works** inside Pulse, so no "Error 153" here.
 - **Not tested (needs you):** signing in. Google may refuse sign-in inside embedded app windows. Apple sign-in on the web player is expected to work but is unverified.
 
 ## Options
 
 1. **Official web apps in their own windows** (YouTube Music, Apple Music web player)
    - Real YouTube Music, and Apple Music without the $99/yr developer membership.
-   - Resonance doesn't script or scrape them. It uses WebView2's own audio APIs to detect when a window is playing (to pause other sources) and to **mute** it when another source starts, which keeps the "one source at a time" rule.
-   - Limits: browsing and controls stay inside each service's page, not Resonance's player bar.
-2. **Apple MusicKit JS** (plan option): deeper integration (library in Resonance's UI, player bar control). Needs the Apple Developer Program.
-3. **YouTube Data API + embed** (plan option): YouTube (videos), search and playlists in Resonance's UI. Not YouTube Music.
+   - Pulse doesn't script or scrape them. It uses WebView2's own audio APIs to detect when a window is playing (to pause other sources) and to **mute** it when another source starts, which keeps the "one source at a time" rule.
+   - Limits: browsing and controls stay inside each service's page, not Pulse's player bar.
+2. **Apple MusicKit JS** (plan option): deeper integration (library in Pulse's UI, player bar control). Needs the Apple Developer Program.
+3. **YouTube Data API + embed** (plan option): YouTube (videos), search and playlists in Pulse's UI. Not YouTube Music.
 
 ## Side findings fixed during the test
 

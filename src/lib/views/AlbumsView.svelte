@@ -58,7 +58,7 @@
   {#if library.stats.tracks === 0}
     <div class="empty">
       <h2>Your library is empty</h2>
-      <p>Add a music folder and Resonance will scan it for audio files.</p>
+      <p>Add a music folder and Pulse will scan it for audio files.</p>
       <button class="primary" onclick={() => nav.go({ kind: "settings" }, true)}>Add a music folder</button>
     </div>
   {:else if shown.length === 0}

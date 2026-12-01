@@ -29,6 +29,6 @@ fn ui_can_invoke_app_info() {
     .expect("command succeeds");
 
     let json: serde_json::Value = res.deserialize().unwrap();
-    assert_eq!(json["name"], "Resonance");
+    assert_eq!(json["name"], "Pulse");
     assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
 }

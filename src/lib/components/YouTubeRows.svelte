@@ -1,4 +1,4 @@
-<!-- Video rows for YouTube lists. Double-click plays from that row in Resonance. -->
+<!-- Video rows for YouTube lists. Double-click plays from that row in Pulse. -->
 <script lang="ts">
   import { formatDuration } from "../format";
   import { ytPlayer, type YtVideo } from "../youtube.svelte";

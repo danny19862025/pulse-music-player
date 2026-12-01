@@ -38,7 +38,7 @@ impl MediaOverlay {
         artwork_dir: std::path::PathBuf,
         on_action: impl Fn(MediaAction) + Send + 'static,
     ) -> Result<Self, String> {
-        let config = PlatformConfig { dbus_name: "resonance", display_name: "Resonance", hwnd };
+        let config = PlatformConfig { dbus_name: "resonance", display_name: "Pulse Music Player", hwnd };
         let mut controls = MediaControls::new(config).map_err(|e| format!("{e:?}"))?;
         controls
             .attach(move |ev: MediaControlEvent| {

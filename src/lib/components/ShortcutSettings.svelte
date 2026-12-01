@@ -44,7 +44,7 @@
 
 <section>
   <h2>Keyboard shortcuts</h2>
-  <p class="hint">Click a shortcut and press the keys you want. They work anywhere in Resonance (letters and arrows don't act while you're typing in a box).</p>
+  <p class="hint">Click a shortcut and press the keys you want. They work anywhere in Pulse (letters and arrows don't act while you're typing in a box).</p>
   {#if message}<p class="msg">{message}</p>{/if}
   <div class="list">
     {#each Object.entries(ACTIONS) as [action, label] (action)}
