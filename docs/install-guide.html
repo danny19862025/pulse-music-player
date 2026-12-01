@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How to install Pulse Music Player</title>
+<style>
+  :root { --bg:#0b0b0f; --card:#13131a; --line:rgb(255 255 255 / .09); --text:#f4f4f7; --muted:#a1a1b2; --accent:#ff6b4a; --accent2:#ef476f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 15% 0%, rgb(255 107 74 / .14), transparent 40%), radial-gradient(circle at 90% 10%, rgb(99 102 241 / .12), transparent 40%), var(--bg);
+         color:var(--text); font:15px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 22px 60px; }
+  header { text-align:center; margin-bottom: 30px; }
+  .logo { width:84px; height:84px; border-radius:26px; margin:0 auto 14px; display:grid; place-items:center;
+          background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 12px 40px rgb(255 107 74 / .35); }
+  h1 { font-size: 34px; letter-spacing:-.02em; margin: 0 0 6px; }
+  h1 span { display:inline-block; animation: dance .9s ease-in-out 4; }
+  h1 span:nth-child(2){animation-delay:.08s} h1 span:nth-child(3){animation-delay:.16s} h1 span:nth-child(4){animation-delay:.24s} h1 span:nth-child(5){animation-delay:.32s}
+  @keyframes dance { 30% { transform: translateY(-5px) rotate(-4deg); color: var(--accent); } 60% { transform: translateY(2px) rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { h1 span { animation: none; } }
+  .lead { color: var(--muted); margin: 0; }
+  .need { display:inline-block; margin-top:14px; padding:6px 14px; border-radius:999px; background: rgb(255 255 255 / .06); border:1px solid var(--line); font-size:13.5px; }
+  .step { display:flex; gap:16px; background: var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 22px; margin: 14px 0; }
+  .num { flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-weight:800;
+         background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .step h2 { margin: 4px 0 6px; font-size: 19px; }
+  .step p, .step li { color: #d9d9e2; }
+  .step > div:not(.num) { min-width: 0; flex: 1; }
+  .warn { border-left: 3px solid #ffb020; background: rgb(255 176 32 / .08); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 10px 0; }
+  .fake-dialog { background:#0f5fa8; border-radius:10px; padding:14px 16px; color:#fff; font-size:13.5px; margin:10px 0; max-width:420px; }
+  .fake-dialog b { display:block; font-size:16px; margin-bottom:4px; }
+  .fake-dialog .btns { margin-top:10px; display:flex; gap:8px; }
+  .fake-dialog span { border:1px solid rgb(255 255 255 / .7); padding:3px 10px; border-radius:4px; }
+  code { background: rgb(255 255 255 / .08); padding: 1px 6px; border-radius: 6px; font-size: 13.5px; }
+  kbd { background:#24242e; border:1px solid #3a3a48; border-bottom-width:2px; border-radius:6px; padding:1px 7px; font: 600 12.5px "Segoe UI",sans-serif; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:10px; margin-top:10px; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:12px 14px; background: rgb(255 255 255 / .03); }
+  .card b { display:flex; align-items:center; gap:8px; }
+  .card i { width:12px; height:12px; border-radius:4px; display:inline-block; }
+  .card small { color: var(--muted); display:block; margin-top:3px; }
+  table { width:100%; border-collapse: collapse; margin-top: 8px; }
+  td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  details { background: var(--card); border:1px solid var(--line); border-radius:14px; padding: 12px 18px; margin: 10px 0; }
+  summary { cursor:pointer; font-weight:650; }
+  a { color: #ff8a6b; }
+  footer { text-align:center; color: var(--muted); font-size: 13px; margin-top: 34px; }
+  ol { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 120 120" width="58" height="58" fill="none" stroke="#fff" stroke-linecap="round">
+        <circle cx="60" cy="60" r="10" fill="#fff" stroke="none" />
+        <path d="M 60 38 A 22 22 0 0 1 82 60 M 60 82 A 22 22 0 0 1 38 60" stroke-width="7" />
+        <path d="M 60 24 A 36 36 0 0 1 96 60 M 60 96 A 36 36 0 0 1 24 60" stroke-width="6" opacity=".7" />
+      </svg>
+    </div>
+    <h1><span>P</span><span>u</span><span>l</span><span>s</span><span>e</span> Music Player</h1>
+    <p class="lead">Your music, your server, YouTube Music, Spotify, Apple Music and SoundCloud: one player.</p>
+    <div class="need">You need: a Windows 10 or 11 PC · internet for the first install · about 2 minutes</div>
+  </header>
+
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2>Get the installer</h2>
+      <p>Find the file <code>Pulse Music Player_0.1.0_x64-setup.exe</code> (about 5 MB) next to this guide, or download it from
+        <a href="https://github.com/danny19862025/pulse-music-player/releases">the Releases page</a>.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Double-click it</h2>
+      <p>If you see this blue window, don't worry. It appears for apps from small developers without a paid signing certificate:</p>
+      <div class="fake-dialog"><b>Windows protected your PC</b>Microsoft Defender SmartScreen prevented an unrecognised app from starting…
+        <div class="btns"><span>More info</span><span>Don't run</span></div></div>
+      <ol>
+        <li>Click <b>More info</b>.</li>
+        <li>Click <b>Run anyway</b>.</li>
+      </ol>
+      <div class="warn">Only do this for a file you got from someone you trust.</div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Install</h2>
+      <p>Click <b>Next</b>, then <b>Install</b>. <b>No administrator password is needed</b>, because Pulse installs just for your Windows account.
+        If Microsoft's WebView2 component is missing (rare), the installer fetches it for you.</p>
+      <p>Leave <b>Run Pulse Music Player</b> ticked and click <b>Finish</b>.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2>Pick where to listen</h2>
+      <p>Pulse opens on its start page (watch the logo dance). Click a card:</p>
+      <div class="cards">
+        <div class="card"><b><i style="background:#ff6b4a"></i>Local library</b><small>Music files on your PC. Nothing else needed.</small></div>
+        <div class="card"><b><i style="background:#8b5cf6"></i>My server</b><small>Your Jellyfin or Navidrome server.</small></div>
+        <div class="card"><b><i style="background:#ff2d55"></i>YouTube Music</b><small>Sign in with Google. Premium optional.</small></div>
+        <div class="card"><b><i style="background:#1db954"></i>Spotify</b><small>Needs Premium and a one-time setup (below).</small></div>
+        <div class="card"><b><i style="background:#fa233b"></i>Apple Music</b><small>Sign in with your Apple Account.</small></div>
+        <div class="card"><b><i style="background:#ff5500"></i>SoundCloud</b><small>Free. Sign in to see your likes.</small></div>
+      </div>
+      <p>The player bar at the bottom keeps playing while you switch. Click <b>Switch platform</b> or the logo to come back here.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">5</div>
+    <div>
+      <h2>Add your music</h2>
+      <ol>
+        <li>Click <b>Settings &amp; EQ</b> (bottom left).</li>
+        <li>Under <b>Music folders</b>, click <b>＋ Add folder</b> and pick your music folder.</li>
+        <li>Wait for the scan. Your albums appear with their covers.</li>
+      </ol>
+      <p>New songs you copy into that folder appear by themselves.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">6</div>
+    <div>
+      <h2>Enjoy</h2>
+      <table>
+        <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>→</kbd> / <kbd>←</kbd></td><td>Next / previous track</td></tr>
+        <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td>Skip 5 seconds</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Search</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>M</kbd></td><td>Mini player that stays on top</td></tr>
+      </table>
+      <p>Your keyboard's media keys work too. In <b>Settings</b> you can change themes, colours, fonts, the equaliser and every shortcut.</p>
+    </div>
+  </section>
+
+  <h2 style="margin-top:34px">Connecting services</h2>
+
+  <details>
+    <summary>YouTube Music</summary>
+    <p>Open <b>YouTube Music</b>, then <b>YouTube Music website</b> in the sidebar, and click <b>Sign in</b> on the site.
+      (The Playlists, Liked and Search pages need a one-time Google Cloud setup that the app explains. The website page works straight away.)</p>
+  </details>
+  <details>
+    <summary>Apple Music &amp; SoundCloud</summary>
+    <p>Open the card and click <b>Sign in</b> on the site. You type your password on Apple's or SoundCloud's own page. Pulse never sees it.</p>
+  </details>
+  <details>
+    <summary>My server (Jellyfin / Navidrome)</summary>
+    <p>Choose the server type, then enter its address (e.g. <code>http://192.168.1.10:4533</code>), your username and password, and click <b>Connect</b>.
+      No server? Try the demo: <code>https://demo.navidrome.org</code>, user <code>demo</code>, password <code>demo</code>.</p>
+  </details>
+  <details>
+    <summary>Spotify (Premium only)</summary>
+    <ol>
+      <li>Go to the <a href="https://developer.spotify.com/dashboard">Spotify Developer Dashboard</a> and log in.</li>
+      <li>Click <b>Create app</b> (any name, e.g. "Pulse (personal)").</li>
+      <li>Add the Redirect URI <code>http://127.0.0.1:43821/callback</code> exactly.</li>
+      <li>Tick <b>Web API</b>, accept the terms, save, and copy the <b>Client ID</b>.</li>
+      <li>In Pulse, open <b>Spotify → Advanced: Client ID</b>, paste it, click <b>Use this ID</b>, then <b>Sign in with Spotify</b>.</li>
+    </ol>
+    <p>Keep the Spotify app open on your PC or phone. Pulse controls it.</p>
+  </details>
+
+  <h2 style="margin-top:30px">Help</h2>
+  <details>
+    <summary>I can't find Pulse after installing</summary>
+    <p>Press the <kbd>Windows</kbd> key, type <b>Pulse</b>, press <kbd>Enter</kbd>. Right-click it to <b>Pin to taskbar</b>.</p>
+  </details>
+  <details>
+    <summary>There's no sound</summary>
+    <p>Check the volume slider (bottom right) and <b>Settings → Output</b>. Turn off <b>Bit-perfect output</b> if another app needs your speakers.</p>
+  </details>
+  <details>
+    <summary>A website section is blank</summary>
+    <p>Check your internet connection, then click <b>Sign out</b> in that section (it clears its saved data) and sign in again.</p>
+  </details>
+  <details>
+    <summary>How do I uninstall?</summary>
+    <p><b>Settings → Apps → Installed apps → Pulse Music Player → ⋯ → Uninstall</b>. Your library list and settings are kept in
+      <code>%LOCALAPPDATA%\com.resonance.player</code> and <code>%APPDATA%\com.resonance.player</code>. Delete those too to remove everything.</p>
+  </details>
+
+  <footer>No account, no ads, no tracking. Your sign-ins stay on your PC.<br />
+    <a href="https://github.com/danny19862025/pulse-music-player">github.com/danny19862025/pulse-music-player</a></footer>
+</main>
+</body>
+</html>

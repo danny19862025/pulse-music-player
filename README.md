@@ -5,6 +5,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/m
 
 **Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Next: Phase 5, Linux and macOS.
 Data and saved sign-ins still live under the internal ID `com.resonance.player` (kept so nothing is lost after the rename).
+**Installing:** see [INSTALL.md](INSTALL.md) (step by step, for anyone). A friendly one-page version is in [docs/install-guide.html](docs/install-guide.html).
 Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKLIST.md](docs/WINDOWS-CHECKLIST.md).
 
 ## What works (Phase 1)
