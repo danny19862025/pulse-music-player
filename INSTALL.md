@@ -8,7 +8,7 @@ A friendly, step-by-step guide. No technical knowledge needed. Takes about 2 min
 
 ## Step 1: Get the installer
 
-Download **`Pulse Music Player_0.1.0_x64-setup.exe`** (about 5 MB), from the link or file your friend sent you, or from the
+Download the **Pulse Music Player installer** (the file ending in `x64-setup.exe`, about 5 MB), from the link or file your friend sent you, or from the
 [Releases page on GitHub](https://github.com/danny19862025/pulse-music-player/releases).
 
 Save it anywhere, for example your **Downloads** folder.
