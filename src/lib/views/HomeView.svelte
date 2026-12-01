@@ -52,7 +52,7 @@
   </div>
   <div class="center">
     <div class="hero">
-      <Logo size={72} text big {playing} />
+      <Logo size={72} text big {playing} intro />
       <p class="subtitle">Choose where to listen. Everything plays through the same player bar, and only one source plays at a time.</p>
     </div>
     <div class="cards">
@@ -71,7 +71,6 @@
         </button>
       {/each}
     </div>
-    <p class="foot">Amazon Music has no public API for apps, so it isn't available.</p>
   </div>
 </div>
 
@@ -214,11 +213,5 @@
   }
   .card:hover .arrow {
     transform: translateX(4px);
-  }
-  .foot {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    margin: 0;
   }
 </style>

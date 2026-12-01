@@ -1,12 +1,30 @@
 <!-- Animated Pulse logo: glowing halo, rings that ripple
      faster while music plays, and letters that dance. Respects reduced motion. -->
 <script lang="ts">
-  let { size = 42, playing = false, text = false, big = false }: { size?: number; playing?: boolean; text?: boolean; big?: boolean } =
+  import { onMount } from "svelte";
+
+  let {
+    size = 42,
+    playing = false,
+    text = false,
+    big = false,
+    intro = false,
+  }: { size?: number; playing?: boolean; text?: boolean; big?: boolean; /** Dance for a few seconds when shown. */ intro?: boolean } =
     $props();
   const letters = "Pulse".split("");
+
+  // Four dance cycles (0.9 s each, plus the letter stagger), then settle unless music plays.
+  let introOn = $state(false);
+  onMount(() => {
+    if (!intro) return;
+    introOn = true;
+    const t = setTimeout(() => (introOn = false), 3900);
+    return () => clearTimeout(t);
+  });
+  const dancing = $derived(playing || introOn);
 </script>
 
-<span class="logo" class:playing class:big>
+<span class="logo" class:dancing class:big>
   <span class="mark" style:width="{size}px" style:height="{size}px">
     <span class="halo"></span>
     <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true">
@@ -65,7 +83,7 @@
     animation-delay: 0.4s;
     opacity: 0.7;
   }
-  .playing .ring {
+  .dancing .ring {
     animation-duration: 0.9s;
   }
   .word {
@@ -85,7 +103,7 @@
   .word span {
     display: inline-block;
   }
-  .playing .word span {
+  .dancing .word span {
     animation: dance 0.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   }
   @keyframes halo {
