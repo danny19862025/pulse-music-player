@@ -197,6 +197,8 @@ impl WebApps {
             (LogicalPosition::new(bounds.x, bounds.y), LogicalSize::new(bounds.width.max(1.0), bounds.height.max(1.0)));
         if let Some(wv) = self.webview(w) {
             wv.set_bounds(Rect { position: pos.into(), size: size.into() }).map_err(|e| e.to_string())?;
+            #[cfg(target_os = "linux")]
+            platform::place(&wv, &bounds);
             wv.show().map_err(|e| e.to_string())?;
             if self.states()[&w].muted {
                 self.set_muted(w, false); // coming back to it means you want to hear it
@@ -229,6 +231,8 @@ impl WebApps {
             })
             .on_page_load(move |_, p| dbg3.log(w, &format!("page {:?}", p.event()), p.url()));
         let wv = main.add_child(builder, pos, size).map_err(|e| e.to_string())?;
+        #[cfg(target_os = "linux")]
+        platform::place(&wv, &bounds);
         self.update(w, |s| *s = WebAppState { open: true, playing: false, muted: false });
         self.watch_audio(w, &wv);
         Ok(())
@@ -370,6 +374,41 @@ mod platform {
     pub fn watch_audio(wv: &Webview, on_change: impl Fn(bool) + Send + 'static) {
         let _ = wv.with_webview(move |pw| {
             pw.inner().connect_is_playing_audio_notify(move |v| on_change(v.is_playing_audio()));
+        });
+    }
+
+    /// Put the service's web view over the main UI at `bounds` (logical px).
+    ///
+    /// On Linux, Tauri packs extra web views into the window's vertical box next to
+    /// the main one and ignores their position, so the service ends up covering part
+    /// of the app. The first time, move the main web view into a `gtk::Overlay` and
+    /// float the service on top of it, placed with margins.
+    pub fn place(wv: &Webview, bounds: &super::Bounds) {
+        use gtk::prelude::*;
+        let (x, y) = (bounds.x.round() as i32, bounds.y.round() as i32);
+        let (w, h) = (bounds.width.max(1.0).round() as i32, bounds.height.max(1.0).round() as i32);
+        let _ = wv.with_webview(move |pw| {
+            let child: gtk::Widget = pw.inner().upcast();
+            if let Some(vbox) = child.parent().and_then(|p| p.downcast::<gtk::Box>().ok()) {
+                let overlay = vbox.children().into_iter().find_map(|c| c.downcast::<gtk::Overlay>().ok());
+                let overlay = overlay.unwrap_or_else(|| {
+                    let overlay = gtk::Overlay::new();
+                    if let Some(main) = vbox.children().into_iter().find(|c| c != &child) {
+                        vbox.remove(&main); // `main` holds a reference, so it survives the move
+                        overlay.add(&main);
+                    }
+                    vbox.pack_start(&overlay, true, true, 0);
+                    overlay.show();
+                    overlay
+                });
+                vbox.remove(&child);
+                overlay.add_overlay(&child);
+            }
+            child.set_halign(gtk::Align::Start);
+            child.set_valign(gtk::Align::Start);
+            child.set_margin_start(x);
+            child.set_margin_top(y);
+            child.set_size_request(w, h);
         });
     }
 }

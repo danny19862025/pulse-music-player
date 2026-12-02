@@ -71,3 +71,5 @@ windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_Shell"
 [target.'cfg(target_os = "linux")'.dependencies]
 # Same WebKitGTK binding Tauri uses: mute web players and see when they make sound.
 webkit2gtk = { version = "2.0", features = ["v2_30"] }
+# Same GTK as Tauri: float the service web views over the main UI.
+gtk = "0.18"

@@ -4017,6 +4017,7 @@ dependencies = [
  "cpal",
  "crossbeam-channel",
  "getrandom 0.3.4",
+ "gtk",
  "hound",
  "keyring",
  "lofty",
