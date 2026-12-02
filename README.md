@@ -1,5 +1,7 @@
 # Pulse Music Player
 
+**Website & Interactive Preview:** [danny19862025.github.io/pulse-music-player](https://danny19862025.github.io/pulse-music-player/)
+
 A customisable desktop music player for Windows and Linux (macOS later).
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
