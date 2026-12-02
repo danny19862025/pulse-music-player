@@ -67,3 +67,7 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 wasapi = "0.28"
 webview2-com = "0.39.1"
 windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_System_Com"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Same WebKitGTK binding Tauri uses: mute web players and see when they make sound.
+webkit2gtk = { version = "2.0", features = ["v2_30"] }

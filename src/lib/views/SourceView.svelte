@@ -1,5 +1,6 @@
 <!-- Connect screen for a streaming service. Each service is its own section. -->
 <script lang="ts">
+  import { credentialStore } from "../os";
   import { api, type SourceId } from "../api";
   import { attempt, sources, toasts } from "../state.svelte";
 
@@ -23,7 +24,7 @@
       tagline: "Play Apple Music inside Pulse with Apple's official MusicKit.",
       how: [
         "Your Apple Music library, playlists and the catalogue appear here.",
-        "Playback runs in a separate, sandboxed Apple Music window. If Windows can't play Apple's protected audio there, you'll get browse/search with “Open in Apple Music” instead.",
+        "Playback runs in a separate, sandboxed Apple Music window. If your system can't play Apple's protected audio there, you'll get browse/search with “Open in Apple Music” instead.",
       ],
       needs: ["An Apple Music subscription", "An Apple Developer Program membership (about $99/year) to create a MusicKit key"],
       step: "Step 2d",
@@ -43,7 +44,7 @@
   const info = $derived(id === "local" || id === "server" || id === "soundcloud" ? null : INFO[id]);
 
   async function disconnect() {
-    if (!s || !confirm(`Disconnect ${s.name}? Saved sign-in details are removed from Windows Credential Manager.`)) return;
+    if (!s || !confirm(`Disconnect ${s.name}? Saved sign-in details are removed from ${credentialStore}.`)) return;
     if ((await attempt(api.disconnectSource(id))) !== undefined) toasts.show(`Disconnected ${s.name}`);
   }
 </script>
@@ -76,7 +77,7 @@
         <ul>
           <li>{info.terms} No scraping, downloading or DRM workarounds.</li>
           <li>You sign in on {s.name}'s own page in your browser. Pulse never sees your password.</li>
-          <li>Sign-in tokens and keys are kept only in Windows Credential Manager, never in files.</li>
+          <li>Sign-in tokens and keys are kept only in {credentialStore}, never in files.</li>
           <li>{s.name} has its own section, queue and player. Starting it pauses everything else, and nothing is mixed with other sources.</li>
         </ul>
       </section>

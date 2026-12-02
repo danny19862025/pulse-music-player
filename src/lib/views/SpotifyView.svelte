@@ -1,5 +1,6 @@
 <!-- The Spotify section: set up → sign in → browse. Separate from the local library. -->
 <script lang="ts">
+  import { credentialStore } from "../os";
   import { untrack } from "svelte";
   import { api } from "../api";
   import SpotifyTracks from "../components/SpotifyTracks.svelte";
@@ -38,7 +39,7 @@
     }
   }
   async function disconnect() {
-    if (!confirm("Disconnect Spotify? Your sign-in is removed from Windows Credential Manager.")) return;
+    if (!confirm(`Disconnect Spotify? Your sign-in is removed from ${credentialStore}.`)) return;
     await spTry(sp.disconnect());
     await sources.refresh();
   }
@@ -152,7 +153,7 @@
           {#if signingIn}<p class="hint">Finish signing in in your browser. This waits up to 5 minutes.</p>{/if}
           <ul class="hint">
             <li>Read-only access to your playlists and saved music, plus playback control. Pulse can't change your library.</li>
-            <li>Pulse never sees your password. The sign-in is kept in Windows Credential Manager.</li>
+            <li>Pulse never sees your password. The sign-in is kept in {credentialStore}.</li>
             <li>Spotify Premium is required to control playback.</li>
           </ul>
         </div>

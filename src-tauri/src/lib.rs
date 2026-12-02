@@ -40,6 +40,24 @@ pub fn run() {
             app::AppState::attach_media_overlay(&handle);
             #[cfg(windows)]
             install_taskbar_buttons(&handle);
+            #[cfg(target_os = "linux")]
+            if std::env::var_os("PULSE_WEB_CONSOLE").is_some() {
+                // Debug aid (PULSE_WEB_CONSOLE=1): print the web view's console, load failures and crashes to stdout.
+                use tauri::Manager;
+                use webkit2gtk::{SettingsExt, WebViewExt};
+                if let Some(w) = handle.get_webview_window("main") {
+                    let _ = w.with_webview(|pw| {
+                        if let Some(s) = pw.inner().settings() {
+                            s.set_enable_write_console_messages_to_stdout(true);
+                        }
+                        pw.inner().connect_load_failed(|_, _, uri, err| {
+                            println!("[web] load failed {uri}: {err}");
+                            false
+                        });
+                        pw.inner().connect_web_process_terminated(|_, r| println!("[web] process ended: {r:?}"));
+                    });
+                }
+            }
             app::AppState::restart_watcher(&handle);
             // Pick up changes made while the app was closed.
             if !app.state::<app::AppState>().folders().is_empty() {

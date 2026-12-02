@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hasExclusiveMode } from "../os";
   import { open } from "@tauri-apps/plugin-dialog";
   import AppearanceSettings from "../components/AppearanceSettings.svelte";
   import LayoutSettings from "../components/LayoutSettings.svelte";
@@ -138,6 +139,7 @@
             {#each devices as d (d.id)}<option value={d.id}>{d.name}{d.isDefault ? " (default)" : ""}</option>{/each}
           </select>
 
+          {#if hasExclusiveMode || settings.audio.exclusive}
           <label for="excl">Exclusive mode</label>
           <div>
             <label class="check">
@@ -148,7 +150,9 @@
               Sends each file's samples to your DAC untouched, at the file's own sample rate. EQ, ReplayGain, crossfade
               and volume are bypassed, and other apps can't play sound while Pulse is playing.
             </p>
+            {#if !hasExclusiveMode}<p class="hint">Exclusive mode is only available on Windows for now. Turn it off to hear sound here.</p>{/if}
           </div>
+          {/if}
         </div>
         {#if player.snap.output}<p class="status">Now using: {player.snap.output.description}</p>{/if}
       </section>

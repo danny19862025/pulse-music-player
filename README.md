@@ -1,9 +1,9 @@
 # Pulse Music Player
 
-A customisable desktop music player. Windows first, Linux and macOS later.
+A customisable desktop music player for Windows and Linux (macOS later).
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
-**Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Next: Phase 5, Linux and macOS.
+**Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Phase 5: Linux done (see below); macOS next.
 Data and saved sign-ins still live under the internal ID `com.resonance.player` (kept so nothing is lost after the rename).
 **Installing:** see [INSTALL.md](INSTALL.md) (step by step, for anyone). A friendly one-page version is in [docs/install-guide.html](docs/install-guide.html).
 Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKLIST.md](docs/WINDOWS-CHECKLIST.md).
@@ -20,7 +20,7 @@ Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKL
 - **Spotify:** browse + remote-control the Spotify app (Web API). Needs Premium and your own developer Client ID (`src-tauri/spotify.local.json`).
 - **YouTube:** your playlists, liked videos and search, played in YouTube's official player driven by Pulse (Data API). Needs a Google Cloud Desktop OAuth client (`src-tauri/youtube.local.json`, Google's downloaded file works as-is). The YouTube Music website is also available as a tab.
 - **Apple Music:** Apple's web player inside Pulse (full API integration would need the Apple Developer Program).
-- One source plays at a time; credentials live only in Windows Credential Manager.
+- One source plays at a time; credentials live only in the OS credential store (Windows Credential Manager, or the Secret Service on Linux).
 
 ## Customisation (Phase 3)
 - Themes (Dark, OLED, Midnight, Slate, Warm, Light), accent colours or accent from album art, fonts, interface size, corner roundness, background glow; theme import/export.
@@ -31,7 +31,7 @@ Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKL
 - **Jellyfin** and **Subsonic-compatible** servers (Navidrome, Gonic, Airsonic…): sign in, browse albums, artists and playlists, and search.
 - Music streams into Pulse's own engine at original quality (no transcoding): gapless, ReplayGain, EQ and bit-perfect output all apply.
 - The server has its **own player and queue**, separate from local files. Starting one pauses the other (in exclusive mode the audio device is released).
-- Jellyfin keeps only a sign-in token; Subsonic keeps the password (needed to sign each request with a fresh salted hash). Both live only in Windows Credential Manager. Cover art is fetched by the Rust side, so no credentials reach the web view.
+- Jellyfin keeps only a sign-in token; Subsonic keeps the password (needed to sign each request with a fresh salted hash). Both live only in the OS credential store (Windows Credential Manager, or the Secret Service on Linux). Cover art is fetched by the Rust side, so no credentials reach the web view.
 - Plain http to an internet address shows a warning and needs your confirmation.
 
 ## Stack
@@ -47,6 +47,15 @@ src-tauri/src/
   app.rs, commands.rs, settings.rs
 src/lib/     api.ts (typed IPC), state.svelte.ts, components/, views/, mock.ts (dev-only fake backend)
 ```
+
+## Linux
+- Same app and UI, built on WebKitGTK. Packages: `.deb`, `.rpm` and AppImage (`npm run tauri build`), or `scripts/install-linux.sh` to build and install for your user (Arch etc.).
+- Audio through cpal/ALSA (works with PipeWire and PulseAudio). Bit-perfect exclusive mode is Windows-only for now, so the option is hidden.
+- Media keys and desktop media controls via MPRIS. Sign-ins in the Secret Service (KDE Wallet / GNOME Keyring).
+- Web players (YouTube Music, SoundCloud, Apple Music) are muted/paused and detected through WebKitGTK. Apple Music's protected audio may not play.
+- Debugging: `PULSE_WEB_CONSOLE=1 pulse-music-player` prints the web view's console to the terminal.
+- Prerequisites: `webkit2gtk-4.1`, `gtk3`, `alsa-lib` (dev packages on Debian/Fedora: see the Tauri Linux prerequisites), Node.js, Rust.
+- Data: `~/.local/share/com.resonance.player/` (library, covers) and `~/.config/com.resonance.player/` (settings).
 
 ## Prerequisites (Windows)
 - Node.js LTS, Rust (stable), Visual Studio 2022 C++ build tools, WebView2 (included with Windows 11)
@@ -72,5 +81,5 @@ src/lib/     api.ts (typed IPC), state.svelte.ts, components/, views/, mock.ts (
 ## Rules this project follows
 - Each streaming service lives in its own section with its own queue and player. Content and audio are never mixed.
 - Official APIs only: no scraping, unofficial APIs, downloading or DRM bypass.
-- No secrets in code or Git. Tokens go in Windows Credential Manager.
+- No secrets in code or Git. Tokens go in the OS credential store (Windows Credential Manager / Secret Service).
 - Your music files are only read, never modified.

@@ -358,7 +358,23 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod platform {
+    use tauri::Webview;
+    use webkit2gtk::WebViewExt;
+
+    pub fn set_muted(wv: &Webview, muted: bool) {
+        let _ = wv.with_webview(move |pw| pw.inner().set_is_muted(muted));
+    }
+
+    pub fn watch_audio(wv: &Webview, on_change: impl Fn(bool) + Send + 'static) {
+        let _ = wv.with_webview(move |pw| {
+            pw.inner().connect_is_playing_audio_notify(move |v| on_change(v.is_playing_audio()));
+        });
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod platform {
     use tauri::Webview;
     pub fn set_muted(_: &Webview, _: bool) {}

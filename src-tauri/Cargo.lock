@@ -4045,6 +4045,7 @@ dependencies = [
  "uuid",
  "walkdir",
  "wasapi",
+ "webkit2gtk",
  "webview2-com",
  "windows",
 ]

@@ -1,6 +1,7 @@
 <!-- My server: your own Jellyfin or Navidrome/Subsonic server. Browsing uses the
      server's API; playback runs in Pulse's engine with its own server queue. -->
 <script lang="ts">
+  import { credentialStore } from "../os";
   import { onMount, untrack } from "svelte";
   import { server, type AlbumSort, type CmdError, type SAlbum, type SArtist, type ServerInfo, type ServerKind, type SPlaylist, type Track } from "../api";
   import Cover from "../components/Cover.svelte";
@@ -224,7 +225,7 @@
           {#if kind === "jellyfin"}
             <li>Jellyfin gives Pulse a sign-in token; your password isn't kept.</li>
           {:else}
-            <li>Subsonic servers need the password to sign each request. It's kept only in Windows Credential Manager and never sent as plain text (each request uses a fresh salted hash).</li>
+            <li>Subsonic servers need the password to sign each request. It's kept only in {credentialStore} and never sent as plain text (each request uses a fresh salted hash).</li>
           {/if}
           <li>Music plays at the original quality (no transcoding), with gapless playback, ReplayGain and your EQ.</li>
         </ul>

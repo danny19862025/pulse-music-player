@@ -188,7 +188,9 @@ export function artUrl(name: string | null | undefined, size = 300): string | nu
   // Server covers come through Pulse's own image proxy (no credentials in the web view).
   if (name.startsWith("srv:")) return `${convertFileSrc(name.slice(4), "srvimg")}?s=${size}`;
   if (!artworkDir) return null;
-  return convertFileSrc(`${artworkDir}\\${name}`);
+  // Join with the separator the backend's own path uses (backslash on Windows, slash elsewhere).
+  const sep = artworkDir.includes("\\") && !artworkDir.includes("/") ? "\\" : "/";
+  return convertFileSrc(`${artworkDir}${sep}${name}`);
 }
 
 /** Stable placeholder gradient for albums without art. */

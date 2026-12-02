@@ -20,7 +20,8 @@ fn ui_can_invoke_app_info() {
             cmd: "app_info".into(),
             callback: CallbackFn(0),
             error: CallbackFn(1),
-            url: "http://tauri.localhost".parse().unwrap(),
+            // The app origin differs by platform (WebView2 vs WebKitGTK/WKWebView).
+            url: if cfg!(windows) { "http://tauri.localhost" } else { "tauri://localhost" }.parse().unwrap(),
             body: InvokeBody::default(),
             headers: Default::default(),
             invoke_key: INVOKE_KEY.to_string(),

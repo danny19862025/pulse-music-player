@@ -4,6 +4,8 @@ A friendly, step-by-step guide. No technical knowledge needed. Takes about 2 min
 
 **You need:** a Windows 10 or Windows 11 PC (64-bit) and an internet connection for the first install.
 
+**On Linux?** Skip to [Installing on Linux](#installing-on-linux) at the end.
+
 ---
 
 ## Step 1: Get the installer
@@ -126,3 +128,30 @@ Delete those folders too if you want everything gone.
 
 **Privacy:** Pulse has no account, no ads and no tracking. Your passwords and sign-ins stay on your PC (in Windows Credential Manager or inside
 each service's own sign-in page).
+
+---
+
+## Installing on Linux
+
+Pulse runs on 64-bit Linux with a desktop such as KDE Plasma or GNOME (Wayland or X11).
+From the [Releases page](https://github.com/danny19862025/pulse-music-player/releases), pick the file that fits your system:
+
+| Your system | File | How to install |
+|---|---|---|
+| Ubuntu, Debian, Linux Mint, Pop!_OS | `..._amd64.deb` | Double-click it, or run `sudo apt install ./<file>.deb` |
+| Fedora, openSUSE | `...x86_64.rpm` | Double-click it, or run `sudo dnf install ./<file>.rpm` |
+| Anything else (including Arch) | `..._amd64.AppImage` | Right-click → **Properties → Permissions → Allow executing**, then double-click it |
+
+**Arch Linux, or building it yourself:** install `webkit2gtk-4.1`, `nodejs`, `npm` and Rust, then from the project folder run
+`scripts/install-linux.sh`. It builds Pulse and adds **Pulse Music Player** to your app menu (no root needed).
+Run it again to update, or `scripts/install-linux.sh --uninstall` to remove it.
+
+What's different on Linux:
+- Sign-ins are kept in your system keyring (KDE Wallet or GNOME Keyring). The first time, your desktop may ask you to create or unlock it;
+  Pulse waits until you answer.
+- Media keys and your desktop's media controls work (MPRIS).
+- **Bit-perfect (exclusive) output** is Windows-only for now. Normal output works with PipeWire, PulseAudio or ALSA.
+- **Apple Music** may not play inside Pulse: Linux's web engine can't play Apple's protected audio. Browsing and signing in still work.
+- No taskbar thumbnail buttons (that's a Windows feature); use the player bar, media keys or your desktop's media widget instead.
+
+Your library and settings live in `~/.local/share/com.resonance.player` and `~/.config/com.resonance.player`.

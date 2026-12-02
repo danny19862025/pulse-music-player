@@ -1,5 +1,6 @@
 <!-- The YouTube section: official API in Pulse's UI, plus the YouTube Music website tab. -->
 <script lang="ts">
+  import { credentialStore } from "../os";
   import { untrack } from "svelte";
   import YouTubeRows from "../components/YouTubeRows.svelte";
   import { nav, sources, toasts } from "../state.svelte";
@@ -39,7 +40,7 @@
     }
   }
   async function signOut() {
-    if (!confirm("Sign out of YouTube in Pulse? Your sign-in is removed from Windows Credential Manager.")) return;
+    if (!confirm(`Sign out of YouTube in Pulse? Your sign-in is removed from ${credentialStore}.`)) return;
     await ytTry(yt.disconnect());
     sources.refresh();
   }
@@ -124,7 +125,7 @@
           {#if signingIn}<p class="hint">Finish in your browser. This waits up to 5 minutes.</p>{/if}
           <ul class="hint">
             <li>Read-only access: Pulse can't change your playlists or likes.</li>
-            <li>Your password stays with Google. The sign-in is kept in Windows Credential Manager.</li>
+            <li>Your password stays with Google. The sign-in is kept in {credentialStore}.</li>
           </ul>
           <button class="link" onclick={() => nav.go({ kind: "source", id: "youtube", tab: "website" }, true)}>Or open the YouTube Music website instead →</button>
         </div>
@@ -151,7 +152,7 @@
           <button class="ghost" type="submit">Save</button>
           {#if idInfo.overridden}<button class="ghost" type="button" onclick={() => ytTry(yt.setClient(null, null)).then(() => yt.clientInfo().then((i) => (idInfo = i)))}>Remove</button>{/if}
         </form>
-        <p class="hint">The secret is stored only in Windows Credential Manager.</p>
+        <p class="hint">The secret is stored only in {credentialStore}.</p>
       </details>
     </div>
   {/if}
