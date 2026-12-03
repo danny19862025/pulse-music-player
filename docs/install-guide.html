@@ -60,7 +60,7 @@
     </div>
     <h1><span>P</span><span>u</span><span>l</span><span>s</span><span>e</span> Music Player</h1>
     <p class="lead">Your music, your server, YouTube Music, Spotify, Apple Music and SoundCloud: one player.</p>
-    <div class="need">You need: a Windows 10 or 11 PC · internet for the first install · about 2 minutes</div>
+    <div class="need">You need: Windows 10/11 or 64-bit Linux (KDE / GNOME, Wayland or X11) · about 2 minutes · <a href="#linux">On Linux? Jump to Linux steps ↓</a></div>
   </header>
 
   <section class="step">
@@ -169,6 +169,24 @@
     </ol>
     <p>Keep the Spotify app open on your PC or phone. Pulse controls it.</p>
   </details>
+
+  <h2 id="linux" style="margin-top:34px">Installing on Linux</h2>
+  <section class="step">
+    <div class="num">L</div>
+    <div>
+      <h2>Packages or one-script install (64-bit Linux)</h2>
+      <p>Pulse runs on 64-bit Linux desktops such as KDE Plasma or GNOME (Wayland or X11). Pick the package from
+        <a href="https://github.com/danny19862025/pulse-music-player/releases">the Releases page</a>:</p>
+      <table>
+        <tr><td>Ubuntu, Debian, Mint, Pop!_OS</td><td><code>..._amd64.deb</code> — double-click, or run <code>sudo apt install ./&lt;file&gt;.deb</code></td></tr>
+        <tr><td>Fedora, openSUSE</td><td><code>...x86_64.rpm</code> — double-click, or run <code>sudo dnf install ./&lt;file&gt;.rpm</code></td></tr>
+        <tr><td>Anything else (incl. Arch)</td><td><code>..._amd64.AppImage</code> — enable <b>Allow executing</b>, then double-click</td></tr>
+      </table>
+      <p style="margin-top:12px"><b>Arch Linux or building from source:</b> install <code>webkit2gtk-4.1</code>, <code>nodejs</code>, <code>npm</code> and Rust, then run
+        <code>./scripts/install-linux.sh</code> from the project folder (no root needed; adds <b>Pulse Music Player</b> to your app menu). Re-run to update, or pass <code>--uninstall</code> to remove.</p>
+      <p><b>What's different on Linux:</b> sign-ins live in KDE Wallet or GNOME Keyring (Secret Service); media keys &amp; desktop widgets work via MPRIS; audio runs via PipeWire, PulseAudio or ALSA (bit-perfect exclusive mode and taskbar thumbnail buttons are Windows-only); Apple Music's protected audio may not play inside Linux's web engine. Library &amp; settings live in <code>~/.local/share/com.resonance.player</code> and <code>~/.config/com.resonance.player</code>.</p>
+    </div>
+  </section>
 
   <h2 style="margin-top:30px">Help</h2>
   <details>

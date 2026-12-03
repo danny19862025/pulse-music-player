@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Music Player v0.1.0 — Customisable Rust + Tauri Desktop Music Player</title>
+  <title>Pulse Music Player — Customisable Rust + Tauri Desktop Music Player for Windows &amp; Linux</title>
   <meta
     name="description"
-    content="Pulse Music Player v0.1.0 — Fast, private desktop music player built with Tauri 2, Rust, and Svelte. Local library with WASAPI bit-perfect audio, Jellyfin & Navidrome streaming, YouTube Music, Spotify, Apple Music, and SoundCloud."
+    content="Pulse Music Player — Fast, private desktop music player for Windows and Linux built with Tauri 2, Rust, and Svelte. Local lossless library, Jellyfin & Navidrome streaming, YouTube Music, Spotify, Apple Music, and SoundCloud."
   />
   <meta name="theme-color" content="#0b0b0f" />
   <link rel="icon" type="image/svg+xml" href="assets/pulse-icon.svg" />
@@ -49,7 +49,7 @@
       <div class="container hero-inner">
         <div class="hero-kicker">
           <span class="pulse-dot"></span>
-          v0.1.0 for Windows 10 &amp; 11 &middot; Tauri 2 + Rust + Svelte 5 &middot; ~5 MB Installer
+          Windows 10/11 &amp; Linux (Wayland / X11) &middot; Tauri 2 + Rust + Svelte 5 &middot; Phase 5 Linux Ready
         </div>
 
         <h1 class="hero-title">
@@ -62,8 +62,8 @@
         <p class="hero-sub">
           Your local lossless library, your <strong>Jellyfin</strong> &amp; <strong>Navidrome</strong> servers,
           plus <strong>YouTube Music</strong>, <strong>Spotify</strong>, <strong>Apple Music</strong>, and
-          <strong>SoundCloud</strong> — unified in one private, deeply customisable Rust desktop player with
-          <strong>bit-perfect WASAPI exclusive</strong> output.
+          <strong>SoundCloud</strong> — unified in one private, deeply customisable Rust desktop player for
+          <strong>Windows &amp; Linux</strong> with gapless audio, 10-band EQ, and bit-perfect WASAPI on Windows.
         </p>
 
         <div class="hero-cta">
@@ -73,17 +73,17 @@
           >
             Download for Windows (.exe &middot; 5 MB)
           </a>
+          <a class="btn btn-glass btn-lg" href="#linux-install">Install on Linux (.deb / .rpm / Arch)</a>
           <a class="btn btn-glass btn-lg" href="install-guide.html">Step-by-Step Install Guide</a>
-          <a class="btn btn-glass btn-lg" href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">View on GitHub &nearr;</a>
         </div>
 
         <div class="platform-strip">
-          <span class="chip accent">Bit-Perfect WASAPI Exclusive</span>
+          <span class="chip accent">Windows + Linux (WebKitGTK)</span>
           <span class="chip accent">Gapless + ReplayGain + 10-Band EQ</span>
+          <span class="chip">Bit-Perfect WASAPI (Win) &middot; PipeWire / ALSA</span>
           <span class="chip">Jellyfin &amp; Navidrome</span>
-          <span class="chip">6 Themes + Dynamic Accent</span>
-          <span class="chip">Mini Player (Ctrl+M)</span>
-          <span class="chip">Zero Ads &middot; Zero Tracking</span>
+          <span class="chip">MPRIS &amp; Media Keys</span>
+          <span class="chip">Zero Ads &middot; OS Keyring Privacy</span>
         </div>
       </div>
     </section>
@@ -192,7 +192,7 @@
     <section class="section section-border" id="features">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Built Across 4 Complete Phases</span>
+          <span class="eyebrow">Built Across 5 Phases &middot; Windows &amp; Linux</span>
           <h2>Audiophile engine meets effortless everyday listening.</h2>
         </div>
 
@@ -237,11 +237,12 @@
           </article>
 
           <article class="card">
-            <span class="card-tag">Windows Integration</span>
-            <h3>Media Keys, Flyout &amp; Taskbar Controls</h3>
+            <span class="card-tag">Phase 5 &middot; Windows &amp; Linux</span>
+            <h3>Native Desktop Integration Everywhere</h3>
             <p>
-              Full Windows system media flyout with title, artist, cover art, and controls, hardware media key
-              support, taskbar thumbnail playback buttons, and automatic session restore on launch.
+              Windows media flyout, taskbar thumbnail buttons, and WASAPI exclusive mode — plus full <strong>Linux</strong>
+              support on Wayland &amp; X11 with <strong>WebKitGTK</strong> web players floated inside their panel,
+              <strong>MPRIS</strong> desktop media controls, and PipeWire / PulseAudio / ALSA output.
             </p>
           </article>
 
@@ -249,8 +250,9 @@
             <span class="card-tag">Privacy First</span>
             <h3>No Account. No Ads. No Tracking.</h3>
             <p>
-              Official APIs only — zero scraping or DRM bypass. Tokens and server credentials stay strictly inside
-              <strong>Windows Credential Manager</strong>, cover art is fetched in Rust, and your files are read-only.
+              Official APIs only — zero scraping or DRM bypass. Tokens and server credentials stay strictly inside your
+              <strong>OS credential store</strong> (Windows Credential Manager, or KDE Wallet / GNOME Keyring on Linux),
+              cover art is fetched in Rust, and your files are read-only.
             </p>
           </article>
         </div>
@@ -261,9 +263,9 @@
     <section class="section section-border" id="install">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Download v0.1.0</span>
+          <span class="eyebrow">Download &amp; Install</span>
           <h2>Up and playing in 2 minutes.</h2>
-          <p>Windows 10 &amp; 11 (64-bit) ready today — Linux and macOS coming in Phase 5.</p>
+          <p>Ready on Windows 10/11 and 64-bit Linux (KDE Plasma, GNOME, Wayland &amp; X11) — macOS coming next.</p>
         </div>
 
         <div class="install-wrap">
@@ -314,6 +316,68 @@
             </div>
           </div>
 
+          <!-- Linux Support (Phase 5) -->
+          <div class="download-banner linux-banner" id="linux-install">
+            <div>
+              <span class="card-tag linux-tag">New &middot; Phase 5 Linux Support</span>
+              <h3>Pulse Music Player for Linux (64-bit)</h3>
+              <p>
+                Same app &amp; UI built on <strong>WebKitGTK</strong> with <code>gtk::Overlay</code> web player panels,
+                <strong>MPRIS</strong> media keys, PipeWire / PulseAudio / ALSA output, and KDE Wallet / GNOME Keyring sign-ins.
+                Packages: <code>.deb</code>, <code>.rpm</code>, <code>AppImage</code>, or one-script user install for Arch &amp; others.
+              </p>
+              <div class="download-meta">
+                <span><code>.deb</code> (Ubuntu / Debian / Mint)</span>
+                <span><code>.rpm</code> (Fedora / openSUSE)</span>
+                <span><code>AppImage</code> &middot; <code>scripts/install-linux.sh</code></span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub Releases &nearr;
+              </a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/blob/main/scripts/install-linux.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View install-linux.sh &nearr;
+              </a>
+            </div>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>Linux Quick Install (Arch &amp; Build from Source — no root needed; adds App Menu entry)</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;./scripts/install-linux.sh">Copy</button>
+            </div>
+            <pre><code># Prerequisites: webkit2gtk-4.1, gtk3, alsa-lib, nodejs, npm, rust
+git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh          # re-run to update, or --uninstall to remove</code></pre>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>Keyring &amp; MPRIS</strong>
+              <span>Sign-ins stay in KDE Wallet or GNOME Keyring; desktop media widgets &amp; hardware keys work via MPRIS.</span>
+            </div>
+            <div class="step-item">
+              <strong>Web Players in Panel</strong>
+              <span>YouTube Music, SoundCloud &amp; Apple Music run via WebKitGTK inside their panel (note: Apple protected audio is Windows-only).</span>
+            </div>
+            <div class="step-item">
+              <strong>Audio &amp; Debug Aid</strong>
+              <span>Uses PipeWire, PulseAudio, or ALSA (WASAPI exclusive is Windows-only). Run <code>PULSE_WEB_CONSOLE=1 pulse-music-player</code> to inspect webview logs.</span>
+            </div>
+          </div>
+
           <div class="shortcut-strip">
             <span><kbd>Space</kbd> Play / Pause</span>
             <span><kbd>Ctrl</kbd>+<kbd>&larr;</kbd>/<kbd>&rarr;</kbd> Prev / Next</span>
@@ -325,7 +389,7 @@
 
           <div class="code-box">
             <div class="code-top">
-              <span>For Developers: Build from Source (Node.js LTS + Rust + VS 2022 C++ Build Tools)</span>
+              <span>For Developers: Build Bundles (Windows NSIS or Linux .deb / .rpm / AppImage)</span>
               <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;npm install&#10;npm run tauri build">Copy</button>
             </div>
             <pre><code>git clone https://github.com/danny19862025/pulse-music-player.git

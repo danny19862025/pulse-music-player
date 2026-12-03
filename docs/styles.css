@@ -470,6 +470,13 @@ body {
   background: linear-gradient(135deg, rgba(255, 107, 74, 0.14), rgba(239, 71, 111, 0.1));
   border: 1px solid rgba(255, 107, 74, 0.36);
 }
+.linux-banner {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.1));
+  border-color: rgba(129, 140, 248, 0.38);
+}
+.linux-tag {
+  color: #86efac;
+}
 .download-banner h3 { margin: 0 0 6px; font-size: 1.25rem; }
 .download-banner p { margin: 0 0 12px; color: var(--sub); font-size: 0.92rem; }
 .download-meta {

@@ -8,7 +8,7 @@
       desc: 'Multi-folder parallel incremental scanning with live folder watching, instant SQLite FTS5 accent-insensitive search, and sample-exact gapless playback through Rust (symphonia + rubato + cpal).',
       bullets: [
         'Read-only library scanning — your music files are never modified',
-        'Bit-perfect WASAPI exclusive output for USB DACs',
+        'Bit-perfect WASAPI exclusive output on Windows; PipeWire / PulseAudio / ALSA on Linux',
         'Playlists with M3U / M3U8 import & export, crossfade (never inside an album)',
       ],
       track: 'Dawn Over Kyoto (Remastered)',
@@ -21,9 +21,9 @@
       title: 'Jellyfin & Navidrome / Subsonic',
       desc: 'Browse albums, artists, and playlists from your self-hosted Jellyfin, Navidrome, Gonic, or Airsonic server — streamed directly into Pulse’s Rust audio engine without transcoding.',
       bullets: [
-        'Gapless playback, ReplayGain, 10-band EQ & bit-perfect WASAPI all apply',
+        'Gapless playback, ReplayGain, 10-band EQ & bit-perfect WASAPI (Windows) all apply',
         'Separate server queue & player — automatically pauses local audio',
-        'Credentials stored strictly in Windows Credential Manager; Rust fetches cover art',
+        'Credentials stored strictly in your OS credential store (Windows Credential Manager or Linux Secret Service)',
       ],
       track: 'Midnight Tape (Self-Hosted FLAC)',
       sub: 'Navidrome Server · Original Quality',
@@ -51,7 +51,7 @@
       bullets: [
         'Uses official Web API + PKCE redirect (http://127.0.0.1:43821/callback)',
         'Isolated Spotify queue and controls — never mixed with local audio',
-        'Tokens stored only in Windows Credential Manager (never in code or Git)',
+        'Tokens stored only in your OS credential store (Windows Credential Manager / Linux Secret Service)',
       ],
       track: 'Afterglow Drive',
       sub: 'Spotify · Remote Control Active',
@@ -63,8 +63,8 @@
       title: 'Apple Music',
       desc: 'Listen to Apple Music inside its own dedicated Pulse section using Apple’s official web player — sign in directly on Apple’s own page so Pulse never sees your password.',
       bullets: [
-        'Dedicated section with isolated session and bottom-bar continuity',
-        'Sign in directly with your Apple Account for full catalog playback',
+        'Dedicated section with isolated WebView2 (Windows) / WebKitGTK overlay (Linux) session',
+        'Sign in directly with your Apple Account (note: Apple protected audio playback is Windows-only)',
         'One-click sign-out clears saved webview data cleanly',
       ],
       track: 'Glass Harbour (Spatial Mix)',
