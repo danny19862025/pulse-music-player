@@ -11,6 +11,7 @@
   import ContextMenu from "../lib/components/ContextMenu.svelte";
   import NowPlaying from "../lib/components/NowPlaying.svelte";
   import PlayerBar from "../lib/components/PlayerBar.svelte";
+  import About, { openAbout } from "../lib/components/About.svelte";
   import Prompt from "../lib/components/Prompt.svelte";
   import Sidebar from "../lib/components/Sidebar.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -279,6 +280,7 @@
       {:else if plat}
         <div class="title">{plat.name}</div>
       {/if}
+      <button class="about" onclick={openAbout}>About</button>
     </header>
 
     <div class="side"><Sidebar playing={miniState.playing} /></div>
@@ -328,6 +330,7 @@
   </div>
   <ContextMenu />
   <Prompt />
+  <About />
   <SpotifyDevices />
 {/if}
 
@@ -375,6 +378,19 @@
   .title {
     font-weight: 700;
     font-size: 15px;
+  }
+  .about {
+    margin-left: auto;
+    flex: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .about:hover {
+    border-color: var(--accent);
   }
   .back {
     font-size: 22px;

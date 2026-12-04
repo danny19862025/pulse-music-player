@@ -76,6 +76,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_info::app_info,
+            app_info::open_about_link,
+            app_info::check_for_update,
             commands::library_stats,
             commands::library_albums,
             commands::library_recent,

@@ -1,6 +1,7 @@
 <!-- Start page: pick a platform. Music keeps playing in the
      player bar while you switch. -->
 <script lang="ts">
+  import { openAbout } from "../components/About.svelte";
   import Logo from "../components/Logo.svelte";
   import PlatformIcon from "../components/PlatformIcon.svelte";
   import { PLATFORMS, type PlatformId } from "../platforms";
@@ -49,6 +50,7 @@
 <div class="home">
   <div class="top">
     <button class="chip" onclick={() => nav.go({ kind: "settings" }, true)}>Equalizer &amp; Settings</button>
+    <button class="chip" onclick={openAbout}>About</button>
   </div>
   <div class="center">
     <div class="hero">
