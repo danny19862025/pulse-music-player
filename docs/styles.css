@@ -619,3 +619,119 @@ kbd {
 .shot figcaption { color: var(--sub); font-size: 0.92rem; margin-top: 10px; }
 .shot-hero { margin-bottom: 28px; }
 .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+
+/* ───────── Motion: scroll reveal, hero intro, progress bar (motion.js) ─────────
+   Only active when motion.js adds .motion to <html>; never for reduced motion. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), #8b5cf6);
+  box-shadow: 0 0 12px var(--accent);
+  pointer-events: none;
+}
+.site-header { transition: background 0.3s ease, box-shadow 0.3s ease; }
+.site-header.scrolled {
+  background: rgba(11, 11, 15, 0.92);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+/* reveal states */
+.motion [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.motion [data-reveal="up"] { transform: translateY(36px); }
+.motion [data-reveal="rise"] { transform: translateY(60px) scale(0.97); filter: blur(6px); }
+.motion [data-reveal="zoom"] { transform: scale(0.92) translateY(24px); filter: blur(4px); }
+.motion [data-reveal="fade"] { transform: none; }
+.motion [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
+
+/* hero intro: each line rises in turn */
+.motion .hero-kicker,
+.motion .hero-title,
+.motion .hero-sub,
+.motion .hero-cta,
+.motion .platform-strip .chip {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion .hero-title { transform: translateY(40px) scale(0.96); }
+.motion.hero-in .hero-kicker { opacity: 1; transform: none; transition-delay: 0.05s; }
+.motion.hero-in .hero-title { opacity: 1; transform: none; transition-delay: 0.18s; }
+.motion.hero-in .hero-sub { opacity: 1; transform: none; transition-delay: 0.34s; }
+.motion.hero-in .hero-cta { opacity: 1; transform: none; transition-delay: 0.48s; }
+.motion.hero-in .platform-strip .chip { opacity: 1; transform: none; }
+.motion.hero-in .platform-strip .chip:nth-child(1) { transition-delay: 0.62s; }
+.motion.hero-in .platform-strip .chip:nth-child(2) { transition-delay: 0.7s; }
+.motion.hero-in .platform-strip .chip:nth-child(3) { transition-delay: 0.78s; }
+.motion.hero-in .platform-strip .chip:nth-child(4) { transition-delay: 0.86s; }
+.motion.hero-in .platform-strip .chip:nth-child(5) { transition-delay: 0.94s; }
+.motion.hero-in .platform-strip .chip:nth-child(6) { transition-delay: 1.02s; }
+/* the letters dance once the title has landed */
+.motion .dancing-word span { animation-delay: calc(0.9s + var(--d, 0s)); }
+.motion .dancing-word span:nth-child(2) { --d: 0.08s; }
+.motion .dancing-word span:nth-child(3) { --d: 0.16s; }
+.motion .dancing-word span:nth-child(4) { --d: 0.24s; }
+.motion .dancing-word span:nth-child(5) { --d: 0.32s; }
+
+/* animated gradient on "Music Player" */
+.motion .gradient-text {
+  background-image: linear-gradient(90deg, #ff8a5c, #ff6b4a, #ef476f, #b65cf6, #ff6b4a, #ff8a5c);
+  background-size: 220% 100%;
+  animation: gradientFlow 7s ease-in-out infinite alternate;
+}
+@keyframes gradientFlow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* the background glow drifts, and moves a little as you scroll */
+.motion .orb { animation: orbFloat 16s ease-in-out infinite alternate; }
+.motion .orb-2 { animation-duration: 21s; animation-direction: alternate-reverse; }
+.motion .ambient-glow { transform: translateY(calc(var(--scroll-y, 0) * -0.08px)); }
+@keyframes orbFloat {
+  0% { translate: 0 0; scale: 1; }
+  50% { translate: 60px 40px; scale: 1.08; }
+  100% { translate: -40px 80px; scale: 0.95; }
+}
+
+/* cards lift and glow on hover */
+.motion .card,
+.motion .more-card {
+  transition-property: opacity, transform, filter, border-color, box-shadow;
+}
+.motion .card:hover,
+.motion .more-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35), 0 0 0 1px var(--accent-soft);
+}
+
+/* screenshots: smooth tilt (set by motion.js) */
+.motion .shot img { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease; }
+.motion .shot img:hover { box-shadow: 0 30px 70px rgb(0 0 0 / 0.55), 0 0 40px var(--accent-soft); }
+
+/* a light sweep across the main buttons */
+.motion .btn-primary { position: relative; overflow: hidden; }
+.motion .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: btnShine 4.5s ease-in-out 1.6s infinite;
+  pointer-events: none;
+}
+@keyframes btnShine {
+  0%, 70% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
