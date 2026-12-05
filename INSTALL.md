@@ -29,8 +29,8 @@ file that matches your computer:
 | Your computer | Download the file ending in | Size |
 |---|---|---|
 | **Windows 10 / 11** | `x64-setup.exe` | about 5 MB |
-| **Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin, elementary** | `_amd64.deb` | about 6 MB |
-| **Fedora, openSUSE, Nobara, RHEL-based** | `.x86_64.rpm` | about 6 MB |
+| **Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin, elementary** | `_amd64.deb` | about 8 MB |
+| **Fedora, openSUSE, Nobara, RHEL-based** | `.x86_64.rpm` | about 8 MB |
 | **Any other Linux** (Arch, Manjaro, Void, Solus…) or if you're unsure | `_amd64.AppImage` | about 80 MB |
 
 GitHub shows spaces in file names as dots, for example `Pulse.Music.Player_0.2.0_x64-setup.exe`. That's normal.
@@ -43,7 +43,7 @@ GitHub shows spaces in file names as dots, for example `Pulse.Music.Player_0.2.0
 | **Web engine** | Microsoft **WebView2** (built into Windows 11; the installer adds it on Windows 10 if missing) | **WebKitGTK 4.1** (installed automatically by the `.deb` and `.rpm`; included in the AppImage) |
 | **Sound** | Any speakers, headphones or USB DAC | PipeWire, PulseAudio or ALSA |
 | **Sign-ins** | Windows Credential Manager (built in) | A system keyring: GNOME Keyring or KDE Wallet |
-| **Disk space** | About 20 MB, plus your library's cover cache | About 25 MB (AppImage: about 80 MB) |
+| **Disk space** | About 20 MB, plus your library's cover cache | About 20 MB (AppImage: about 80 MB) |
 | **Admin rights** | Not needed | Needed for `.deb` / `.rpm` only (not for AppImage or a source install) |
 
 An internet connection is needed for the first install on Windows 10 without WebView2, for streaming services, and for **My server** if it isn't
@@ -142,8 +142,7 @@ sudo apt install ./Pulse*Music*Player*_amd64.deb
 Start it from your app menu (**Pulse Music Player**) or by running `pulse-music-player`.
 
 - **Update:** download the newer `.deb` and run the same `sudo apt install ./…deb` command. Your data is kept.
-- **Uninstall:** find the package name with `apt list --installed 2>/dev/null | grep -i pulse`, then run
-  `sudo apt remove <that-name>`.
+- **Uninstall:** `sudo apt remove pulse-music-player`.
 
 ### 4.2 Fedora, openSUSE (.rpm)
 
@@ -161,7 +160,7 @@ sudo zypper install ./Pulse*Music*Player*.x86_64.rpm
 The package isn't signed, so `zypper` may ask you to confirm. Answer **i** (ignore).
 
 - **Update:** install the newer `.rpm` the same way.
-- **Uninstall:** find the name with `rpm -qa | grep -i pulse`, then `sudo dnf remove <name>` (openSUSE: `sudo zypper remove <name>`).
+- **Uninstall:** `sudo dnf remove pulse-music-player` (openSUSE: `sudo zypper remove pulse-music-player`).
 
 ### 4.3 Any distribution (AppImage)
 
