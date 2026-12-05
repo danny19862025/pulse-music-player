@@ -1,0 +1,144 @@
+# Checks the Linux instructions in INSTALL.md on real distributions (in containers):
+#  - build-deps: installs the build libraries with the exact command from INSTALL.md, then compiles Pulse.
+#  - install:    installs a release's .deb / .rpm with the system package manager and checks that the
+#                program finds every library it needs.
+# Run it from the Actions tab ("Run workflow"), or it runs when INSTALL.md or this file changes.
+name: Linux distributions
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release to test-install (e.g. v0.2.0)"
+        required: true
+        default: v0.2.0
+  push:
+    branches: [main]
+    paths: [INSTALL.md, .github/workflows/linux-distros.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build-deps:
+    name: build on ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 12
+            image: debian:12
+            deps: |
+              apt-get update
+              apt-get install -y git curl build-essential pkg-config file \
+                libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+                libasound2-dev libdbus-1-dev libssl-dev libxdo-dev
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04
+            deps: |
+              apt-get update
+              apt-get install -y git curl build-essential pkg-config file \
+                libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+                libasound2-dev libdbus-1-dev libssl-dev libxdo-dev
+          - name: Fedora
+            image: fedora:latest
+            deps: |
+              dnf install -y git curl gcc gcc-c++ make pkgconf-pkg-config file \
+                webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel librsvg2-devel \
+                alsa-lib-devel dbus-devel openssl-devel libxdo-devel
+          - name: openSUSE Tumbleweed
+            image: opensuse/tumbleweed
+            deps: |
+              zypper --non-interactive install -t pattern devel_basis
+              zypper --non-interactive install git curl file webkit2gtk3-devel libopenssl-devel \
+                libappindicator3-devel librsvg-devel alsa-devel dbus-1-devel
+          - name: Arch Linux
+            image: archlinux:latest
+            deps: |
+              pacman -Syu --noconfirm --needed git base-devel webkit2gtk-4.1 gtk3 librsvg \
+                libappindicator-gtk3 alsa-lib dbus openssl xdotool curl
+          - name: Alpine
+            image: alpine:latest
+            deps: |
+              apk add --no-cache git curl bash build-base pkgconf file webkit2gtk-4.1-dev \
+                libayatana-appindicator-dev librsvg-dev alsa-lib-dev dbus-dev openssl-dev
+          - name: Void Linux
+            image: ghcr.io/void-linux/void-glibc-full:latest
+            deps: |
+              xbps-install -Syuy xbps
+              xbps-install -Syuy
+              xbps-install -y git curl base-devel pkg-config file webkit2gtk-devel \
+                libayatana-appindicator-devel librsvg-devel alsa-lib-devel dbus-devel openssl-devel
+    steps:
+      - name: Install the build libraries (same command as INSTALL.md)
+        shell: sh
+        run: ${{ matrix.deps }}
+      - name: Get the code (plain git: the checkout action cannot run on musl systems)
+        shell: sh
+        run: |
+          git init -q pulse && cd pulse
+          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Rust (rustup, as in INSTALL.md)
+        shell: sh
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Compile Pulse (cargo check finds and uses every system library)
+        shell: sh
+        run: |
+          cd pulse
+          mkdir -p build && echo '<!doctype html>' > build/index.html   # stand-in for the built UI
+          cd src-tauri && cargo check --locked
+
+  install:
+    name: install .${{ matrix.kind }} on ${{ matrix.name }}
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Debian 12, image: "debian:12", kind: deb }
+          - { name: Ubuntu 22.04, image: "ubuntu:22.04", kind: deb }
+          - { name: Ubuntu 24.04, image: "ubuntu:24.04", kind: deb }
+          - { name: Linux Mint 22, image: "linuxmintd/mint22-amd64", kind: deb }
+          - { name: Fedora, image: "fedora:latest", kind: rpm }
+          - { name: openSUSE Tumbleweed, image: "opensuse/tumbleweed", kind: rpm }
+    steps:
+      - name: Download the package
+        shell: sh
+        run: |
+          case "${{ matrix.kind }}" in
+            deb) apt-get update && apt-get install -y curl ;;
+            rpm) command -v curl || (dnf install -y curl || zypper --non-interactive install curl) ;;
+          esac
+          url=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ inputs.tag }}" \
+            | grep -o '"browser_download_url": *"[^"]*\.${{ matrix.kind }}"' | head -1 | cut -d'"' -f4)
+          echo "Downloading $url"
+          curl -fsSL -o "pulse.${{ matrix.kind }}" "$url"
+      - name: Install it (same command as INSTALL.md)
+        shell: sh
+        run: |
+          if [ "${{ matrix.kind }}" = deb ]; then
+            apt-get install -y ./pulse.deb
+          elif command -v dnf; then
+            dnf install -y ./pulse.rpm
+          else
+            zypper --non-interactive --no-gpg-checks install --allow-unsigned-rpm ./pulse.rpm
+          fi
+      - name: Every library the program needs is present
+        shell: sh
+        run: |
+          bin=$(command -v pulse-music-player)
+          echo "Installed at $bin"
+          ldd "$bin"
+          if ldd "$bin" | grep "not found"; then echo "Missing libraries"; exit 1; fi
+          ls /usr/share/applications | grep -i pulse
