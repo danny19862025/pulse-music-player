@@ -612,3 +612,10 @@ kbd {
   .download-actions { min-width: 0; }
   .nav-links { display: none; }
 }
+
+/* Screenshots */
+.shot { margin: 0; }
+.shot img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgb(0 0 0 / 0.45); }
+.shot figcaption { color: var(--sub); font-size: 0.92rem; margin-top: 10px; }
+.shot-hero { margin-bottom: 28px; }
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }

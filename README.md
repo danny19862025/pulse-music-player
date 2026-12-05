@@ -10,6 +10,22 @@ Data and saved sign-ins still live under the internal ID `com.resonance.player` 
 **Installing:** see [INSTALL.md](INSTALL.md) (step by step, for anyone). A friendly one-page version is in [docs/install-guide.html](docs/install-guide.html).
 Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKLIST.md](docs/WINDOWS-CHECKLIST.md).
 
+## Preview
+
+**Download:** [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest) for Windows (`.exe`) and Linux (`.deb`,
+`.rpm`, `.AppImage`). See [INSTALL.md](INSTALL.md) for every step.
+
+![The start page: pick Local library, My server, YouTube Music, Spotify, Apple Music or SoundCloud](docs/screenshots/1-start-page.png)
+
+| | |
+|---|---|
+| ![Local library: album grid, now playing and the queue](docs/screenshots/2-local-library.png) | ![Equalizer: presets, live curve and 10-band sliders](docs/screenshots/3-equalizer.png) |
+| **Local library:** albums, now playing and the queue | **Equalizer:** 11 presets, a live curve and 10 bands |
+| ![My server: a Navidrome album streaming with its own queue](docs/screenshots/4-my-server.png) | |
+| **My server:** Jellyfin or Navidrome, in its own purple workspace | |
+
+*Screenshots use the built-in demo data.*
+
 ## What works (Phase 1)
 - **Library:** multiple music folders, fast parallel incremental scan, folder watching, tags and cover art,
   instant full-text search (accent-insensitive, partial words), albums/artists/tracks/recently added.
