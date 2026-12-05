@@ -31,6 +31,8 @@
   .fake-dialog b { display:block; font-size:16px; margin-bottom:4px; }
   .fake-dialog .btns { margin-top:10px; display:flex; gap:8px; }
   .fake-dialog span { border:1px solid rgb(255 255 255 / .7); padding:3px 10px; border-radius:4px; }
+  pre { background: rgb(0 0 0 / .35); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; overflow-x: auto; font: 13px/1.5 Consolas, "Cascadia Code", monospace; color: #e8e8ee; }
+  pre + p, p + pre { margin-top: 8px; }
   code { background: rgb(255 255 255 / .08); padding: 1px 6px; border-radius: 6px; font-size: 13.5px; }
   kbd { background:#24242e; border:1px solid #3a3a48; border-bottom-width:2px; border-radius:6px; padding:1px 7px; font: 600 12.5px "Segoe UI",sans-serif; }
   .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:10px; margin-top:10px; }
@@ -171,22 +173,80 @@
   </details>
 
   <h2 id="linux" style="margin-top:34px">Installing on Linux</h2>
+  <p class="lead" style="margin-bottom:6px">64-bit Linux with GNOME, KDE Plasma, Cinnamon or Xfce (Wayland or X11): Ubuntu 22.04, Debian 12, Fedora 38 or newer.
+    Download <b>one</b> file from <a href="https://github.com/danny19862025/pulse-music-player/releases/latest">the latest release</a>:</p>
+
   <section class="step">
-    <div class="num">L</div>
+    <div class="num">1</div>
     <div>
-      <h2>Packages or one-script install (64-bit Linux)</h2>
-      <p>Pulse runs on 64-bit Linux desktops such as KDE Plasma or GNOME (Wayland or X11). Pick the package from
-        <a href="https://github.com/danny19862025/pulse-music-player/releases">the Releases page</a>:</p>
-      <table>
-        <tr><td>Ubuntu, Debian, Mint, Pop!_OS</td><td><code>..._amd64.deb</code> — double-click, or run <code>sudo apt install ./&lt;file&gt;.deb</code></td></tr>
-        <tr><td>Fedora, openSUSE</td><td><code>...x86_64.rpm</code> — double-click, or run <code>sudo dnf install ./&lt;file&gt;.rpm</code></td></tr>
-        <tr><td>Anything else (incl. Arch)</td><td><code>..._amd64.AppImage</code> — enable <b>Allow executing</b>, then double-click</td></tr>
-      </table>
-      <p style="margin-top:12px"><b>Arch Linux or building from source:</b> install <code>webkit2gtk-4.1</code>, <code>nodejs</code>, <code>npm</code> and Rust, then run
-        <code>./scripts/install-linux.sh</code> from the project folder (no root needed; adds <b>Pulse Music Player</b> to your app menu). Re-run to update, or pass <code>--uninstall</code> to remove.</p>
-      <p><b>What's different on Linux:</b> sign-ins live in KDE Wallet or GNOME Keyring (Secret Service); media keys &amp; desktop widgets work via MPRIS; audio runs via PipeWire, PulseAudio or ALSA (bit-perfect exclusive mode and taskbar thumbnail buttons are Windows-only); Apple Music's protected audio may not play inside Linux's web engine. Library &amp; settings live in <code>~/.local/share/com.resonance.player</code> and <code>~/.config/com.resonance.player</code>.</p>
+      <h2>Ubuntu, Debian, Mint, Pop!_OS: the <code>.deb</code></h2>
+      <p>Double-click the file ending in <code>_amd64.deb</code> and click <b>Install</b>. Or in a terminal:</p>
+      <pre>cd ~/Downloads
+sudo apt update
+sudo apt install ./Pulse*Music*Player*_amd64.deb</pre>
+      <p>Start <b>Pulse Music Player</b> from your app menu. Update by installing a newer <code>.deb</code> the same way.</p>
     </div>
   </section>
+
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Fedora, openSUSE: the <code>.rpm</code></h2>
+      <p>Double-click the file ending in <code>.x86_64.rpm</code>, or:</p>
+      <pre>cd ~/Downloads
+sudo dnf install ./Pulse*Music*Player*.x86_64.rpm      # Fedora
+sudo zypper install ./Pulse*Music*Player*.x86_64.rpm   # openSUSE (answer "i" to the unsigned-package question)</pre>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Any other Linux (Arch, Manjaro…): the <code>AppImage</code></h2>
+      <p>One file, nothing to install, no password. Right-click it → <b>Properties → Permissions → Allow executing file as program</b>, then double-click it. Or:</p>
+      <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
+~/Downloads/Pulse*Music*Player*.AppImage</pre>
+      <div class="warn">Won't start and mentions <code>libfuse.so.2</code>? Install FUSE 2: <code>sudo apt install libfuse2</code> (Ubuntu 24.04+: <code>libfuse2t64</code>),
+        <code>sudo dnf install fuse fuse-libs</code> or <code>sudo pacman -S fuse2</code>. Or run it with <code>--appimage-extract-and-run</code>.</div>
+      <p>Want it in your app menu? <b>Gear Lever</b> (Flathub) or <b>AppImageLauncher</b> add it for you.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2>Or build it yourself (any distro)</h2>
+      <p>Install the build libraries (<a href="https://github.com/danny19862025/pulse-music-player/blob/main/INSTALL.md#45-build-and-install-from-source">list for each distro</a>),
+        Node.js 22+ and Rust, then:</p>
+      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+scripts/install-linux.sh</pre>
+      <p>It adds <b>Pulse Music Player</b> to your app menu without root. Run it again to update, or with <code>--uninstall</code> to remove.</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>What's different on Linux</summary>
+    <ul>
+      <li>Sign-ins are kept in <b>GNOME Keyring</b> or <b>KDE Wallet</b>. Your desktop may ask you to create or unlock it the first time.</li>
+      <li>Media keys and your desktop's media widget work (MPRIS).</li>
+      <li>Sound goes through PipeWire, PulseAudio or ALSA, with the equalizer, volume levelling and crossfade. Bit-perfect mode and taskbar thumbnail buttons are Windows-only.</li>
+      <li>Apple Music's protected audio may not play inside Pulse on Linux. Browsing and signing in still work.</li>
+      <li>Your library and settings live in <code>~/.local/share/com.resonance.player</code> and <code>~/.config/com.resonance.player</code>.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>The window is blank, black or flickers (often NVIDIA)</summary>
+    <p>Start Pulse with <code>WEBKIT_DISABLE_DMABUF_RENDERER=1 pulse-music-player</code>. If that fixes it, add the same variable to the app-menu entry's command.</p>
+  </details>
+  <details>
+    <summary>How do I uninstall on Linux?</summary>
+    <p><b>.deb:</b> <code>sudo apt remove</code> plus the name shown by <code>apt list --installed | grep -i pulse</code>. <b>.rpm:</b> <code>sudo dnf remove</code> plus the name from <code>rpm -qa | grep -i pulse</code>.
+      <b>AppImage:</b> delete the file. <b>Built from source:</b> <code>scripts/install-linux.sh --uninstall</code>.</p>
+  </details>
+
+  <p style="margin-top:18px">Every detail (requirements, updating, silent install, data locations, troubleshooting, building from source):
+    <a href="https://github.com/danny19862025/pulse-music-player/blob/main/INSTALL.md">the full installation guide</a>.</p>
 
   <h2 style="margin-top:30px">Help</h2>
   <details>

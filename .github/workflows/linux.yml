@@ -1,0 +1,88 @@
+# Linux builds on GitHub's Ubuntu machines.
+#  - Every push to main: build Pulse for Linux and run its tests (catches Linux-only breakage).
+#  - Every published release (or by hand, "Run workflow" with a tag): build the .deb, .rpm and
+#    .AppImage packages and attach them to that release.
+# Ubuntu 22.04 is used on purpose: packages built there also run on newer distributions.
+name: Linux
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach packages to (e.g. v0.2.0)"
+        required: true
+
+permissions:
+  contents: write # only used to attach packages to a release
+
+concurrency:
+  group: linux-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tag }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - name: System libraries (WebKitGTK, GTK, ALSA, D-Bus)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config file patchelf rpm \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+            libasound2-dev libdbus-1-dev libssl-dev libxdo-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install JavaScript packages
+        run: npm ci
+
+      - name: Interface checks and tests
+        run: |
+          npx svelte-check --threshold error
+          npx vitest run
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Build Linux packages
+        if: env.TAG != ''
+        run: npm run tauri build
+
+      - name: Attach packages to the release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd src-tauri/target/release/bundle
+          ls -l deb rpm appimage
+          gh release upload "$TAG" deb/*.deb rpm/*.rpm appimage/*.AppImage --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Keep the packages with this run
+        if: env.TAG != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-linux-${{ env.TAG }}
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/appimage/*.AppImage
