@@ -95,9 +95,8 @@ install_deps() {
         alsa-lib-devel dbus-devel openssl-devel libxdo-devel
       ;;
     suse)
-      $SUDO zypper --non-interactive install -t pattern devel_basis
-      $SUDO zypper --non-interactive install git curl file webkitgtk3-devel libopenssl-devel \
-        libayatana-appindicator-devel librsvg-devel alsa-devel dbus-1-devel
+      $SUDO zypper --non-interactive install git curl file gcc gcc-c++ make pkgconf \
+        webkitgtk3-devel libopenssl-devel libayatana-appindicator-devel librsvg-devel alsa-devel dbus-1-devel
       ;;
     arch)
       $SUDO pacman -Syu --noconfirm --needed git base-devel webkit2gtk-4.1 gtk3 librsvg \
@@ -147,6 +146,8 @@ if [[ -z "$rust_ver" ]] || ! version_ge "$rust_ver" "$RUST_MIN"; then
   . "$HOME/.cargo/env"
 fi
 echo "Rust: $(rustc --version)"
+# rustup's Rust links fully static programs on musl systems (Alpine); the system libraries are shared ones.
+if ldd --version 2>&1 | grep -qi musl; then export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static"; fi
 
 node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
 if [[ "$node_major" -lt $NODE_MAJOR ]]; then

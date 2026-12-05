@@ -216,12 +216,13 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
     <div class="num">4</div>
     <div>
       <h2>Or build it yourself (any distro)</h2>
-      <p>Install the build libraries (<a href="https://github.com/danny19862025/pulse-music-player/blob/main/INSTALL.md#45-build-and-install-from-source">list for each distro</a>),
-        Node.js 22+ and Rust, then:</p>
+      <p>Install <code>git</code> (for example <code>sudo apt install git</code>, <code>sudo dnf install git</code> or <code>sudo pacman -S git</code>), then:</p>
       <pre>git clone https://github.com/danny19862025/pulse-music-player.git
 cd pulse-music-player
-scripts/install-linux.sh</pre>
-      <p>It adds <b>Pulse Music Player</b> to your app menu without root. Run it again to update, or with <code>--uninstall</code> to remove.</p>
+./scripts/install-linux.sh</pre>
+      <p>On Debian, Ubuntu, Mint, Fedora, openSUSE, Arch, Alpine, Void and their relatives, the script installs the build libraries (it asks for your password once),
+        plus Rust and Node.js if needed, builds Pulse and adds it to your app menu. The first build takes 5 to 15 minutes. Run it again after <code>git pull</code> to update,
+        or with <code>--uninstall</code> to remove. Step by step: <a href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md">the Linux guide</a>.</p>
     </div>
   </section>
 

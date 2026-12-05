@@ -12,7 +12,7 @@ want it.
 2. [What your computer needs](#2-what-your-computer-needs)
 3. [Windows](#3-windows): [install](#31-install), [first start](#32-first-start), [update](#33-update), [uninstall](#34-uninstall),
    [silent install](#35-silent-install-for-it-admins), [where your data lives](#36-where-your-data-lives)
-4. [Linux](#4-linux): [find your distribution](#41-find-your-distribution), [Debian / Ubuntu / Mint (.deb)](#42-debian-family-deb),
+4. [Linux](#4-linux) (build from source in three commands: [LINUX.md](LINUX.md)): [find your distribution](#41-find-your-distribution), [Debian / Ubuntu / Mint (.deb)](#42-debian-family-deb),
    [Fedora / openSUSE (.rpm)](#43-fedora-and-opensuse-rpm), [Fedora Atomic](#44-fedora-atomic-silverblue-kinoite-bazzite-aurora-bluefin),
    [AppImage](#45-appimage-any-distribution), [Arch](#46-arch-linux-and-arch-based), [SteamOS](#47-steamos-steam-deck), [NixOS](#48-nixos),
    [keyring and desktops](#49-keyring-and-desktop-notes), [build from source](#410-build-and-install-from-source),
@@ -280,18 +280,16 @@ Categories=AudioVideo;Audio;Player;
 For Arch, Manjaro, EndeavourOS, Garuda, CachyOS and ArcoLinux.
 
 - **Quickest:** the AppImage ([4.5](#45-appimage-any-distribution)). Install `fuse2` first if it isn't there.
-- **Native build** (adds Pulse to your menu and runs it without FUSE):
+- **Native build** (adds Pulse to your menu and runs it without FUSE). Install git with `sudo pacman -S --needed git`, then:
 
   ```bash
-  sudo pacman -Syu --needed git base-devel webkit2gtk-4.1 gtk3 librsvg libappindicator-gtk3 \
-    alsa-lib dbus openssl xdotool curl nodejs npm rustup
-  rustup default stable
   git clone https://github.com/danny19862025/pulse-music-player.git
   cd pulse-music-player
-  scripts/install-linux.sh
+  ./scripts/install-linux.sh
   ```
 
-  Update with `git pull && scripts/install-linux.sh`. Remove with `scripts/install-linux.sh --uninstall`.
+  The script installs the build packages with `pacman`, plus Rust and Node.js if needed. Full guide: [LINUX.md](LINUX.md).
+  Update with `git pull && ./scripts/install-linux.sh`. Remove with `./scripts/install-linux.sh --uninstall`.
 
 ### 4.7 SteamOS (Steam Deck)
 
@@ -331,8 +329,20 @@ widget, `playerctl` and similar).
 
 ### 4.10 Build and install from source
 
-This works on any distribution, including Alpine and ARM computers such as the Raspberry Pi. It installs Pulse for your user only (no
-root), with an app-menu entry and icons.
+**The easy way: three commands.** The step-by-step guide is in [LINUX.md](LINUX.md). After installing `git`, run:
+
+```bash
+git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh
+```
+
+On Debian, Ubuntu, Fedora, openSUSE, Arch, Alpine and Void (and their derivatives), the script installs the build libraries with your
+package manager, installs Rust and Node.js 22 into your home folder if needed, builds Pulse, and adds it to your app menu for your user
+only (no root). This whole process is
+[tested automatically on each of those distributions](https://github.com/danny19862025/pulse-music-player/actions/workflows/linux-distros.yml).
+
+**Doing it by hand** (or on another distribution, then run the script with `--skip-deps`):
 
 **1. Install the build libraries.** These exact commands are tested automatically on each listed system
 ([Linux distributions workflow](https://github.com/danny19862025/pulse-music-player/actions/workflows/linux-distros.yml)):
@@ -350,9 +360,8 @@ sudo dnf install -y git curl gcc gcc-c++ make pkgconf-pkg-config file \
   alsa-lib-devel dbus-devel openssl-devel libxdo-devel
 
 # openSUSE Tumbleweed
-sudo zypper install -t pattern devel_basis
-sudo zypper install git curl file webkitgtk3-devel libopenssl-devel \
-  libayatana-appindicator-devel librsvg-devel alsa-devel dbus-1-devel
+sudo zypper install git curl file gcc gcc-c++ make pkgconf \
+  webkitgtk3-devel libopenssl-devel libayatana-appindicator-devel librsvg-devel alsa-devel dbus-1-devel
 
 # Arch, Manjaro, EndeavourOS, CachyOS
 sudo pacman -Syu --needed git base-devel webkit2gtk-4.1 gtk3 librsvg \
@@ -374,6 +383,9 @@ sudo xbps-install -y git curl base-devel pkg-config file libwebkit2gtk41-devel \
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 ```
+
+On **Alpine / postmarketOS** (musl), also run `export RUSTFLAGS="-C target-feature=-crt-static"` before building, so Rust links
+against the system's shared libraries. (The install script does this for you.)
 
 **3. Install Node.js 22 or newer.** Check with `node --version`. Fedora, Arch, Alpine, Void and openSUSE Tumbleweed have a new enough
 version (`nodejs` and `npm` packages). Debian and Ubuntu ship an older one, so use **nvm**:

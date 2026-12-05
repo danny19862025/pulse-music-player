@@ -18,6 +18,14 @@ Music, Apple Music and SoundCloud, all in one player with a 10-band equalizer.
 | 🐧 **Fedora, openSUSE** | [**.rpm package**](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player-0.2.0-1.x86_64.rpm) | 7.8 MB | `sudo dnf install ./Pulse*.rpm` (openSUSE: `sudo zypper install --allow-unsigned-rpm ./Pulse*.rpm`) |
 | 🐧 **Any other Linux** (Arch, Manjaro, SteamOS, NixOS…) | [**AppImage**](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_amd64.AppImage) | 82 MB | `chmod +x Pulse*.AppImage`, then double-click it |
 
+**Build from source on Linux** (any distribution, three commands; the script installs everything it needs): see [LINUX.md](LINUX.md)
+
+```bash
+git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh
+```
+
 **Step-by-step help for every system and Linux distribution:** [INSTALL.md](INSTALL.md) ·
 [friendly one-page guide (download, opens in your browser)](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/install-guide.html) · [all releases](https://github.com/danny19862025/pulse-music-player/releases)
 
