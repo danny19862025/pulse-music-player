@@ -77,7 +77,7 @@ jobs:
       - name: Install the build libraries (same command as INSTALL.md)
         shell: sh
         run: ${{ matrix.deps }}
-      - name: Get the code (plain git: the checkout action cannot run on musl systems)
+      - name: Get the code (plain git, because the checkout action cannot run on musl systems)
         shell: sh
         run: |
           git init -q pulse && cd pulse
