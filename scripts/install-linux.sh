@@ -147,7 +147,8 @@ if [[ -z "$rust_ver" ]] || ! version_ge "$rust_ver" "$RUST_MIN"; then
 fi
 echo "Rust: $(rustc --version)"
 # rustup's Rust links fully static programs on musl systems (Alpine); the system libraries are shared ones.
-if ldd --version 2>&1 | grep -qi musl; then export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static"; fi
+# (Detected by the musl loader file: "ldd --version" exits with an error there.)
+if compgen -G "/lib/ld-musl-*.so.1" >/dev/null; then export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static"; fi
 
 node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
 if [[ "$node_major" -lt $NODE_MAJOR ]]; then
