@@ -78,18 +78,18 @@ jobs:
         shell: sh
         run: ${{ matrix.deps }}
       - name: Get the code (plain git, because the checkout action cannot run on musl systems)
-        shell: sh
+        shell: bash
         run: |
           git init -q pulse && cd pulse
           git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
       - name: Rust (rustup, as in INSTALL.md)
-        shell: sh
+        shell: bash
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Compile Pulse (cargo check finds and uses every system library)
-        shell: sh
+        shell: bash
         run: |
           cd pulse
           mkdir -p build && echo '<!doctype html>' > build/index.html   # stand-in for the built UI

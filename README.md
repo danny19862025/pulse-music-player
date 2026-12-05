@@ -1,8 +1,28 @@
 # Pulse Music Player
 
+A customisable desktop music player for **Windows** and **Linux**: your own files, your Jellyfin or Navidrome server, Spotify, YouTube
+Music, Apple Music and SoundCloud, all in one player with a 10-band equalizer.
+
+[![Latest release](https://img.shields.io/github/v/release/danny19862025/pulse-music-player?label=latest&color=ff6b4a)](https://github.com/danny19862025/pulse-music-player/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/danny19862025/pulse-music-player/total?color=8b5cf6)](https://github.com/danny19862025/pulse-music-player/releases)
+[![Linux build](https://github.com/danny19862025/pulse-music-player/actions/workflows/linux.yml/badge.svg)](https://github.com/danny19862025/pulse-music-player/actions/workflows/linux.yml)
+
+## Download
+
+**Version 0.2.0.** Pick your system and click to download:
+
+| System | Download | Size | Install |
+|---|---|---|---|
+| 🪟 **Windows 10 / 11** (64-bit) | [**Pulse Music Player installer (.exe)**](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe) | 4.9 MB | Double-click it. If "Windows protected your PC" appears: **More info → Run anyway**. No admin password needed. |
+| 🐧 **Ubuntu, Debian, Mint, Pop!_OS, Zorin, elementary** | [**.deb package**](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_amd64.deb) | 7.8 MB | Double-click it, or `sudo apt install ./Pulse*_amd64.deb` |
+| 🐧 **Fedora, openSUSE** | [**.rpm package**](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player-0.2.0-1.x86_64.rpm) | 7.8 MB | `sudo dnf install ./Pulse*.rpm` (openSUSE: `sudo zypper install --allow-unsigned-rpm ./Pulse*.rpm`) |
+| 🐧 **Any other Linux** (Arch, Manjaro, SteamOS, NixOS…) | [**AppImage**](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_amd64.AppImage) | 82 MB | `chmod +x Pulse*.AppImage`, then double-click it |
+
+**Step-by-step help for every system and Linux distribution:** [INSTALL.md](INSTALL.md) ·
+[friendly one-page guide (download, opens in your browser)](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/install-guide.html) · [all releases](https://github.com/danny19862025/pulse-music-player/releases)
+
 **Website & Interactive Preview:** [danny19862025.github.io/pulse-music-player](https://danny19862025.github.io/pulse-music-player/)
 
-A customisable desktop music player for Windows and Linux (macOS later).
 See [docs/PLAN.md](docs/PLAN.md) for the full plan and [docs/mockup.html](docs/mockup.html) for the UI mockup.
 
 **Status:** Phase 1 (local player), Phase 2 (streaming), Phase 3 (customisation) and Phase 4 (Jellyfin / Navidrome) built. Phase 5: Linux done (see below); macOS next.
@@ -11,9 +31,6 @@ Data and saved sign-ins still live under the internal ID `com.resonance.player` 
 Hands-on checks for Windows (your music, DAC and accounts): [docs/WINDOWS-CHECKLIST.md](docs/WINDOWS-CHECKLIST.md).
 
 ## Preview
-
-**Download:** [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest) for Windows (`.exe`) and Linux (`.deb`,
-`.rpm`, `.AppImage`). See [INSTALL.md](INSTALL.md) for every step.
 
 ![The start page: pick Local library, My server, YouTube Music, Spotify, Apple Music or SoundCloud](docs/screenshots/1-start-page.png)
 

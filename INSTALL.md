@@ -12,9 +12,11 @@ want it.
 2. [What your computer needs](#2-what-your-computer-needs)
 3. [Windows](#3-windows): [install](#31-install), [first start](#32-first-start), [update](#33-update), [uninstall](#34-uninstall),
    [silent install](#35-silent-install-for-it-admins), [where your data lives](#36-where-your-data-lives)
-4. [Linux](#4-linux): [Ubuntu / Debian / Mint](#41-ubuntu-debian-linux-mint-pop_os-deb), [Fedora / openSUSE](#42-fedora-opensuse-rpm),
-   [any distro (AppImage)](#43-any-distribution-appimage), [Arch](#44-arch-linux-and-manjaro), [build and install from source](#45-build-and-install-from-source),
-   [what's different on Linux](#46-whats-different-on-linux), [where your data lives](#47-where-your-data-lives)
+4. [Linux](#4-linux): [find your distribution](#41-find-your-distribution), [Debian / Ubuntu / Mint (.deb)](#42-debian-family-deb),
+   [Fedora / openSUSE (.rpm)](#43-fedora-and-opensuse-rpm), [Fedora Atomic](#44-fedora-atomic-silverblue-kinoite-bazzite-aurora-bluefin),
+   [AppImage](#45-appimage-any-distribution), [Arch](#46-arch-linux-and-arch-based), [SteamOS](#47-steamos-steam-deck), [NixOS](#48-nixos),
+   [keyring and desktops](#49-keyring-and-desktop-notes), [build from source](#410-build-and-install-from-source),
+   [differences](#411-whats-different-on-linux), [data and uninstalling](#412-where-your-data-lives-and-removing-everything)
 5. [First steps (both systems)](#5-first-steps-both-systems)
 6. [Troubleshooting](#6-troubleshooting)
 7. [Building from source on Windows](#7-building-from-source-on-windows)
@@ -29,9 +31,11 @@ file that matches your computer:
 | Your computer | Download the file ending in | Size |
 |---|---|---|
 | **Windows 10 / 11** | `x64-setup.exe` | about 5 MB |
-| **Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin, elementary** | `_amd64.deb` | about 8 MB |
-| **Fedora, openSUSE, Nobara, RHEL-based** | `.x86_64.rpm` | about 8 MB |
-| **Any other Linux** (Arch, Manjaro, Void, Solus…) or if you're unsure | `_amd64.AppImage` | about 80 MB |
+| **Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin, elementary, KDE neon, MX, ChromeOS** | `_amd64.deb` | about 8 MB |
+| **Fedora, Nobara, openSUSE Tumbleweed** | `.x86_64.rpm` | about 8 MB |
+| **Any other Linux** (Arch, Manjaro, SteamOS, NixOS, Void, Gentoo, Leap…) or if you're unsure | `_amd64.AppImage` | about 80 MB |
+
+Not sure which Linux you have? See the [distribution table](#41-find-your-distribution).
 
 GitHub shows spaces in file names as dots, for example `Pulse.Music.Player_0.2.0_x64-setup.exe`. That's normal.
 
@@ -39,12 +43,12 @@ GitHub shows spaces in file names as dots, for example `Pulse.Music.Player_0.2.0
 
 | | Windows | Linux |
 |---|---|---|
-| **System** | Windows 10 (version 1809 or newer) or Windows 11, 64-bit | 64-bit (x86_64) with a desktop such as GNOME, KDE Plasma, Cinnamon or Xfce; Wayland or X11. Ubuntu 22.04 / Debian 12 / Fedora 38 or newer |
+| **System** | Windows 10 (version 1809 or newer) or Windows 11, 64-bit | 64-bit (x86_64) with glibc 2.35+ and a desktop such as GNOME, KDE Plasma, Cinnamon, Xfce or a Wayland compositor. Ubuntu 22.04 / Debian 12 / Fedora 39 / Mint 21 or newer ([full list](#41-find-your-distribution)) |
 | **Web engine** | Microsoft **WebView2** (built into Windows 11; the installer adds it on Windows 10 if missing) | **WebKitGTK 4.1** (installed automatically by the `.deb` and `.rpm`; included in the AppImage) |
 | **Sound** | Any speakers, headphones or USB DAC | PipeWire, PulseAudio or ALSA |
 | **Sign-ins** | Windows Credential Manager (built in) | A system keyring: GNOME Keyring or KDE Wallet |
 | **Disk space** | About 20 MB, plus your library's cover cache | About 20 MB (AppImage: about 80 MB) |
-| **Admin rights** | Not needed | Needed for `.deb` / `.rpm` only (not for AppImage or a source install) |
+| **Admin rights** | Not needed | Needed for `.deb` / `.rpm` only (not for the AppImage or a source install) |
 
 An internet connection is needed for the first install on Windows 10 without WebView2, for streaming services, and for **My server** if it isn't
 on your home network.
@@ -121,124 +125,266 @@ The installer accepts NSIS switches:
 
 ## 4. Linux
 
-Pick **one** of the methods below. The `.deb` and `.rpm` add Pulse to your app menu and pull in everything it needs. The AppImage runs
-anywhere without installing.
+Pulse runs on **64-bit (x86_64) Linux** with **glibc 2.35 or newer** and **WebKitGTK 4.1**. That covers every current mainstream
+distribution from 2022 onwards. Find yours in the table, then follow the linked steps.
 
-### 4.1 Ubuntu, Debian, Linux Mint, Pop!_OS (.deb)
+### 4.1 Find your distribution
 
-**With the mouse:**
+| Distribution | Use | Steps |
+|---|---|---|
+| **Ubuntu** 22.04 / 24.04 / newer, and Kubuntu, Xubuntu, Lubuntu, Ubuntu MATE, Ubuntu Budgie | `.deb` | [4.2](#42-debian-family-deb) |
+| **Linux Mint** 21 / 22, **LMDE** 6 | `.deb` | [4.2](#42-debian-family-deb) |
+| **Debian** 12 (bookworm) / 13 (trixie) | `.deb` | [4.2](#42-debian-family-deb) |
+| **Pop!_OS** 22.04 / 24.04, **Zorin OS** 17, **elementary OS** 7 / 8, **KDE neon**, **MX Linux** 23, **Kali**, **Deepin** 23, **Peppermint**, **Bodhi** 7 | `.deb` | [4.2](#42-debian-family-deb) |
+| **ChromeOS** (Linux development environment) | `.deb` | [4.2](#42-debian-family-deb) |
+| **Fedora** Workstation / KDE / spins 39 or newer, **Nobara**, **Ultramarine** | `.rpm` | [4.3](#43-fedora-and-opensuse-rpm) |
+| **openSUSE Tumbleweed**, **Slowroll** | `.rpm` | [4.3](#43-fedora-and-opensuse-rpm) |
+| **openSUSE Leap** 15.6 / 16 | AppImage | [4.5](#45-appimage-any-distribution) |
+| **Fedora Silverblue, Kinoite, Bazzite, Aurora, Bluefin** (atomic) | `.rpm` via `rpm-ostree`, or AppImage | [4.4](#44-fedora-atomic-silverblue-kinoite-bazzite-aurora-bluefin) |
+| **Arch Linux**, **Manjaro**, **EndeavourOS**, **Garuda**, **CachyOS**, **ArcoLinux** | AppImage, or build | [4.6](#46-arch-linux-and-arch-based) |
+| **SteamOS** (Steam Deck, Desktop Mode) | AppImage | [4.7](#47-steamos-steam-deck) |
+| **NixOS** | AppImage with `appimage-run` | [4.8](#48-nixos) |
+| **Void Linux** (glibc) | AppImage, or build | [4.5](#45-appimage-any-distribution) / [4.10](#410-build-and-install-from-source) |
+| **Gentoo**, **Solus**, **Mageia** 9, **PCLinuxOS**, **Clear Linux**, **AlmaLinux / Rocky / RHEL 10** | AppImage | [4.5](#45-appimage-any-distribution) |
+| **Alpine**, **postmarketOS** (musl) | Build from source (the AppImage needs glibc) | [4.10](#410-build-and-install-from-source) |
+| **Raspberry Pi OS** 64-bit and other ARM (aarch64) | Build from source (no ARM packages yet) | [4.10](#410-build-and-install-from-source) |
 
-1. Download the file ending in `_amd64.deb` from the [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest).
-2. Double-click it. It opens in **App Center / Software / Software Manager / Eddy**. Click **Install** and enter your password.
+**Too old for Pulse:** Ubuntu 20.04 and older, Debian 11 and older, Linux Mint 20 and older, RHEL / Alma / Rocky / CentOS 9 and older, and
+Slackware 15. They lack WebKitGTK 4.1 or have an older glibc. Upgrade to a current release.
 
-**With the terminal** (works everywhere, and shows any problems clearly):
+### 4.2 Debian family (.deb)
+
+For Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin, elementary, KDE neon, MX, Kali, Deepin, ChromeOS and the other `.deb` systems in the table.
+
+1. Download [`Pulse.Music.Player_0.2.0_amd64.deb`](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_amd64.deb)
+   (or the newest `_amd64.deb` from the [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest)).
+2. Install it, either with the mouse or with the terminal.
+
+**With the mouse,** depending on your system:
+
+| System | How |
+|---|---|
+| Linux Mint, LMDE, MX | Double-click the file. **Package Installer** opens. Click **Install Package**. |
+| Ubuntu 24.04 and newer | Right-click the file and choose **Open With → App Center**, then **Install**. If App Center won't open it, use the terminal (below). |
+| Ubuntu 22.04, Zorin | Double-click the file. **Software** opens. Click **Install**. |
+| Pop!_OS 22.04, elementary OS | Double-click the file. **Eddy** opens. Click **Install**. Other versions: use the terminal. |
+| KDE neon, Kubuntu | Double-click the file. **Discover** opens. Click **Install**. |
+| ChromeOS | Move the file into **Linux files** in the Files app, right-click it, then choose **Install with Linux**. |
+| Debian (GNOME / KDE) | Use the terminal: Debian doesn't open local `.deb` files in its software centre. |
+
+**With the terminal** (works on all of them, and shows clearly if anything is missing):
 
 ```bash
 cd ~/Downloads
 sudo apt update
-sudo apt install ./Pulse*Music*Player*_amd64.deb
+sudo apt install ./Pulse.Music.Player_0.2.0_amd64.deb
 ```
 
-Start it from your app menu (**Pulse Music Player**) or by running `pulse-music-player`.
+`apt` also installs what Pulse needs (WebKitGTK 4.1, GTK 3, ALSA). On a minimal Debian without `sudo`, run the same commands as root with `su -`.
 
-- **Update:** download the newer `.deb` and run the same `sudo apt install ./…deb` command. Your data is kept.
-- **Uninstall:** `sudo apt remove pulse-music-player`.
+Start **Pulse Music Player** from your app menu, or run `pulse-music-player`.
 
-### 4.2 Fedora, openSUSE (.rpm)
+- **Update:** install the newer `.deb` the same way. Your library, settings and sign-ins are kept.
+- **Uninstall:** `sudo apt remove pulse-music-player`
 
-1. Download the file ending in `.x86_64.rpm` from the [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest).
-2. Double-click it to open **Software / Discover** and click **Install**, or use the terminal:
+### 4.3 Fedora and openSUSE (.rpm)
+
+1. Download [`Pulse.Music.Player-0.2.0-1.x86_64.rpm`](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player-0.2.0-1.x86_64.rpm)
+   (or the newest `.x86_64.rpm` from the [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest)).
+2. Install it.
+
+**Fedora, Nobara, Ultramarine.** Double-click the file and **Software** (KDE: **Discover**) offers **Install**. Or use the terminal:
 
 ```bash
 cd ~/Downloads
-# Fedora / Nobara / RHEL-based
-sudo dnf install ./Pulse*Music*Player*.x86_64.rpm
-# openSUSE
-sudo zypper install ./Pulse*Music*Player*.x86_64.rpm
+sudo dnf install ./Pulse.Music.Player-0.2.0-1.x86_64.rpm
 ```
 
-The package isn't signed, so `zypper` may ask you to confirm. Answer **i** (ignore).
+**openSUSE Tumbleweed / Slowroll.** The package isn't signed, so tell `zypper` that's expected:
+
+```bash
+cd ~/Downloads
+sudo zypper install --allow-unsigned-rpm ./Pulse.Music.Player-0.2.0-1.x86_64.rpm
+```
+
+Start **Pulse Music Player** from your app menu, or run `pulse-music-player`.
 
 - **Update:** install the newer `.rpm` the same way.
-- **Uninstall:** `sudo dnf remove pulse-music-player` (openSUSE: `sudo zypper remove pulse-music-player`).
+- **Uninstall:** `sudo dnf remove pulse-music-player` (openSUSE: `sudo zypper remove pulse-music-player`)
 
-### 4.3 Any distribution (AppImage)
+### 4.4 Fedora Atomic (Silverblue, Kinoite, Bazzite, Aurora, Bluefin)
 
-An AppImage is a single file that contains Pulse and the libraries it needs. Nothing is installed and no password is needed.
+These systems can't install a package directly. Choose one option:
 
-1. Download the file ending in `_amd64.AppImage` from the [latest release](https://github.com/danny19862025/pulse-music-player/releases/latest).
-2. Make it runnable: right-click it, choose **Properties → Permissions**, and tick **Allow executing file as program**. Or use the terminal:
+- **Layer the `.rpm`** (adds Pulse to the system; needs a restart):
+
+  ```bash
+  rpm-ostree install ~/Downloads/Pulse.Music.Player-0.2.0-1.x86_64.rpm
+  systemctl reboot
+  ```
+
+  To update, first remove the old one with `rpm-ostree uninstall pulse-music-player`, then layer the new file. To remove it, run the same
+  `uninstall` command and restart.
+- **Or use the AppImage** with **Gear Lever** (from Flathub). Nothing is layered, and Gear Lever adds the
+  app-menu entry and handles updates. See [4.5](#45-appimage-any-distribution).
+
+### 4.5 AppImage (any distribution)
+
+An AppImage is a single file containing Pulse and the libraries it needs. Nothing is installed, and no password is needed. It needs a
+glibc-based distribution (not Alpine) from 2022 or newer.
+
+1. Download [`Pulse.Music.Player_0.2.0_amd64.AppImage`](https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_amd64.AppImage)
+   (82 MB).
+2. Move it somewhere permanent, for example a new folder `~/Applications`.
+3. Make it runnable. Right-click it, choose **Properties → Permissions**, and tick **Allow executing file as program** (KDE: **Is executable**).
+   Or:
 
    ```bash
-   chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
+   mkdir -p ~/Applications && mv ~/Downloads/Pulse.Music.Player_0.2.0_amd64.AppImage ~/Applications/
+   chmod +x ~/Applications/Pulse.Music.Player_0.2.0_amd64.AppImage
    ```
 
-3. Double-click it (or run `~/Downloads/Pulse*Music*Player*.AppImage`).
+4. Double-click it, or run `~/Applications/Pulse.Music.Player_0.2.0_amd64.AppImage`.
 
-**If it doesn't start** and the terminal mentions `libfuse.so.2`, install FUSE 2:
+**If it doesn't start** and a terminal shows `libfuse.so.2` or "AppImages require FUSE", install FUSE 2 for your system:
 
 | System | Command |
 |---|---|
 | Ubuntu 22.04, Debian 12, Mint 21 | `sudo apt install libfuse2` |
-| Ubuntu 24.04 or newer, Mint 22 | `sudo apt install libfuse2t64` |
-| Fedora | `sudo dnf install fuse fuse-libs` |
-| Arch / Manjaro | `sudo pacman -S fuse2` |
+| Ubuntu 24.04 and newer, Mint 22, Debian 13 | `sudo apt install libfuse2t64` |
+| Fedora | `sudo dnf install fuse-libs` |
+| openSUSE | `sudo zypper install libfuse2` |
+| Arch, Manjaro, EndeavourOS, CachyOS | `sudo pacman -S fuse2` |
+| Void | `sudo xbps-install -S fuse` |
+| Gentoo | `sudo emerge --ask sys-fs/fuse:0` |
 
-Or start it without FUSE: `./Pulse*Music*Player*.AppImage --appimage-extract-and-run`.
+Or run it without FUSE: `./Pulse.Music.Player_0.2.0_amd64.AppImage --appimage-extract-and-run`.
 
-**App-menu entry:** AppImages don't add one by themselves. Tools like **Gear Lever** (Flathub) or **AppImageLauncher** add it for you.
-Otherwise, move the file somewhere permanent, such as `~/Applications`, and start it from there.
+**Add it to your app menu:** install **Gear Lever** (Flathub) or **AppImageLauncher**, then open the AppImage with it once. Or create
+`~/.local/share/applications/pulse-music-player.desktop` yourself:
 
-- **Update:** download the newer AppImage and delete the old one.
-- **Uninstall:** delete the file.
-
-### 4.4 Arch Linux and Manjaro
-
-Use the **AppImage** ([4.3](#43-any-distribution-appimage)), or build Pulse from source with the included script, which adds it to your app menu:
-
-```bash
-sudo pacman -S --needed git base-devel webkit2gtk-4.1 gtk3 librsvg libappindicator-gtk3 alsa-lib nodejs npm rustup
-rustup default stable
-git clone https://github.com/danny19862025/pulse-music-player.git
-cd pulse-music-player
-scripts/install-linux.sh
+```ini
+[Desktop Entry]
+Type=Application
+Name=Pulse Music Player
+Exec=/home/YOUR-NAME/Applications/Pulse.Music.Player_0.2.0_amd64.AppImage
+Icon=multimedia-player
+Categories=AudioVideo;Audio;Player;
 ```
 
-### 4.5 Build and install from source
+- **Update:** download the newer AppImage, make it runnable, and delete the old one. (Gear Lever can do this for you.)
+- **Uninstall:** delete the file, and the `.desktop` file if you made one.
 
-This works on any distribution. It installs Pulse for your user only (no root), with an app-menu entry and icons.
+### 4.6 Arch Linux and Arch-based
 
-**1. Install the build tools and libraries for your system:**
+For Arch, Manjaro, EndeavourOS, Garuda, CachyOS and ArcoLinux.
+
+- **Quickest:** the AppImage ([4.5](#45-appimage-any-distribution)). Install `fuse2` first if it isn't there.
+- **Native build** (adds Pulse to your menu and runs it without FUSE):
+
+  ```bash
+  sudo pacman -Syu --needed git base-devel webkit2gtk-4.1 gtk3 librsvg libappindicator-gtk3 \
+    alsa-lib dbus openssl xdotool curl nodejs npm rustup
+  rustup default stable
+  git clone https://github.com/danny19862025/pulse-music-player.git
+  cd pulse-music-player
+  scripts/install-linux.sh
+  ```
+
+  Update with `git pull && scripts/install-linux.sh`. Remove with `scripts/install-linux.sh --uninstall`.
+
+### 4.7 SteamOS (Steam Deck)
+
+1. Switch to **Desktop Mode** (Steam button → **Power → Switch to Desktop**).
+2. Open **Discover**, install **Gear Lever**, and download the AppImage with the browser.
+3. Open the AppImage with Gear Lever and follow its prompt to add it to your app menu.
+4. Optional: in Steam, choose **Add a Non-Steam Game** and pick **Pulse Music Player** so it shows up in Gaming Mode. Pulse works best in
+   Desktop Mode, with a keyboard and mouse.
+
+SteamOS updates don't affect it, because nothing is installed into the system.
+
+### 4.8 NixOS
+
+NixOS can't run normal AppImages directly. Use `appimage-run`:
 
 ```bash
-# Ubuntu / Debian / Mint / Pop!_OS
+nix-shell -p appimage-run --run "appimage-run ~/Downloads/Pulse.Music.Player_0.2.0_amd64.AppImage"
+```
+
+To keep it permanently, add `appimage-run` to `environment.systemPackages`, or enable `programs.appimage.enable = true;` with
+`programs.appimage.binfmt = true;` in your configuration so AppImages start with a double-click. Your desktop needs a Secret Service
+keyring for sign-ins: enable `services.gnome.gnome-keyring.enable = true;` if you don't use GNOME or KDE.
+
+### 4.9 Keyring and desktop notes
+
+Pulse keeps sign-ins (Spotify, YouTube, My server) in your desktop's keyring through the standard **Secret Service**:
+
+| Desktop | What to know |
+|---|---|
+| **GNOME**, Ubuntu, Pop!_OS, Zorin, Fedora Workstation | GNOME Keyring is built in. Nothing to do. |
+| **KDE Plasma** (Kubuntu, KDE neon, Fedora KDE, Manjaro KDE, Bazzite, SteamOS) | KDE Wallet. The first time, it asks you to create or unlock a wallet. Choose a password, or a blank one if you don't want to be asked again. |
+| **Cinnamon, MATE, Xfce, Budgie** | They usually ship GNOME Keyring. If sign-ins don't stick, install `gnome-keyring`. |
+| **Tiling window managers** (Sway, Hyprland, i3, river) | Install `gnome-keyring` and start it in your session, for example `exec gnome-keyring-daemon --start --components=secrets`. **KeePassXC** with Secret Service integration also works. |
+
+Pulse works on both **Wayland** and **X11**. Media keys and your desktop's media controls work through **MPRIS** (the GNOME / KDE media
+widget, `playerctl` and similar).
+
+### 4.10 Build and install from source
+
+This works on any distribution, including Alpine and ARM computers such as the Raspberry Pi. It installs Pulse for your user only (no
+root), with an app-menu entry and icons.
+
+**1. Install the build libraries.** These exact commands are tested automatically on each listed system
+([Linux distributions workflow](https://github.com/danny19862025/pulse-music-player/actions/workflows/linux-distros.yml)):
+
+```bash
+# Debian 12+, Ubuntu 22.04+, Linux Mint, Pop!_OS, Zorin, elementary, Raspberry Pi OS (64-bit)
 sudo apt update
 sudo apt install -y git curl build-essential pkg-config file \
   libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
   libasound2-dev libdbus-1-dev libssl-dev libxdo-dev
 
-# Fedora
+# Fedora, Nobara
 sudo dnf install -y git curl gcc gcc-c++ make pkgconf-pkg-config file \
   webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel librsvg2-devel \
   alsa-lib-devel dbus-devel openssl-devel libxdo-devel
 
-# openSUSE
-sudo zypper install -y -t pattern devel_basis
-sudo zypper install -y git curl wget file webkit2gtk3-devel libopenssl-devel \
-  libappindicator3-1 librsvg-devel alsa-devel dbus-1-devel
+# openSUSE Tumbleweed
+sudo zypper install -t pattern devel_basis
+sudo zypper install git curl file webkitgtk3-devel libopenssl-devel \
+  libayatana-appindicator-devel librsvg-devel alsa-devel dbus-1-devel
 
-# Arch / Manjaro: see 4.4
+# Arch, Manjaro, EndeavourOS, CachyOS
+sudo pacman -Syu --needed git base-devel webkit2gtk-4.1 gtk3 librsvg \
+  libappindicator-gtk3 alsa-lib dbus openssl xdotool curl
+
+# Alpine, postmarketOS
+sudo apk add git curl bash build-base pkgconf file webkit2gtk-4.1-dev \
+  libayatana-appindicator-dev librsvg-dev alsa-lib-dev dbus-dev openssl-dev
+
+# Void Linux
+sudo xbps-install -Syu
+sudo xbps-install -y git curl base-devel pkg-config file libwebkit2gtk41-devel \
+  libayatana-appindicator-devel librsvg-devel alsa-lib-devel dbus-devel openssl-devel
 ```
 
-**2. Install Node.js (version 22 or newer) and Rust.** If your system's Node.js is older, use [nvm](https://github.com/nvm-sh/nvm) or your
-distribution's newer package. For Rust:
+**2. Install Rust** (any distribution):
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 ```
 
-**3. Get the code and install:**
+**3. Install Node.js 22 or newer.** Check with `node --version`. Fedora, Arch, Alpine, Void and openSUSE Tumbleweed have a new enough
+version (`nodejs` and `npm` packages). Debian and Ubuntu ship an older one, so use **nvm**:
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+source ~/.nvm/nvm.sh
+nvm install 22
+```
+
+**4. Get the code and install:**
 
 ```bash
 git clone https://github.com/danny19862025/pulse-music-player.git
@@ -246,35 +392,39 @@ cd pulse-music-player
 scripts/install-linux.sh
 ```
 
-The first build takes 5 to 15 minutes. Afterwards, Pulse is in your app menu as **Pulse Music Player**, and the `pulse-music-player`
-command works (it's in `~/.local/bin`).
+The first build takes 5 to 15 minutes (longer on a Raspberry Pi). Afterwards, **Pulse Music Player** is in your app menu and the
+`pulse-music-player` command works (it's in `~/.local/bin`).
 
-- **Update:** run `git pull` and then `scripts/install-linux.sh` again.
-- **Uninstall:** run `scripts/install-linux.sh --uninstall`. Your library and settings are kept.
+- **Update:** `git pull`, then `scripts/install-linux.sh` again.
+- **Uninstall:** `scripts/install-linux.sh --uninstall`. Your library and settings are kept.
+- **Packages instead:** `npm ci` and then `npm run tauri build` create `.deb`, `.rpm` and AppImage files in `src-tauri/target/release/bundle/`.
 
-To build the `.deb`, `.rpm` and AppImage packages yourself instead, run `npm ci` and then `npm run tauri build`. The packages appear in
-`src-tauri/target/release/bundle/`.
+### 4.11 What's different on Linux
 
-### 4.6 What's different on Linux
-
-- **Sign-ins** are kept in your system keyring (GNOME Keyring or KDE Wallet). The first time, your desktop may ask you to create or unlock it.
-  Pulse waits until you answer.
-- **Media keys** and your desktop's media controls (MPRIS: the GNOME or KDE media widget) work.
-- **Bit-perfect (exclusive) output** is Windows-only for now. Normal output works with PipeWire, PulseAudio and ALSA, with the equalizer,
-  volume levelling and crossfade.
+- **Bit-perfect (exclusive) output** is Windows-only for now. Normal output works with **PipeWire**, **PulseAudio** and **ALSA**, with the
+  equalizer, volume levelling and crossfade.
 - **Apple Music** may not play inside Pulse, because Linux's web engine can't play Apple's protected audio. Browsing and signing in still work.
 - **Taskbar thumbnail buttons** are a Windows feature. Use the player bar, the mini player (**Ctrl + M**), media keys or your desktop's media
-  widget instead.
+  widget.
 
-### 4.7 Where your data lives
+### 4.12 Where your data lives, and removing everything
 
 | What | Where |
 |---|---|
 | Library database, cover cache and website sign-ins | `~/.local/share/com.resonance.player/` |
 | Settings and your last queue | `~/.config/com.resonance.player/` (**About → Open settings folder** opens it) |
-| Passwords and tokens (Spotify, YouTube, My server) | Your system keyring (search **Passwords and Keys** / **KWalletManager** for `com.resonance.player`) |
+| Passwords and tokens (Spotify, YouTube, My server) | Your keyring: search for `com.resonance.player` in **Passwords and Keys** (Seahorse) or **KWalletManager** |
 
-To remove everything after uninstalling, delete both folders and the keyring entries. Your music files are never touched.
+| Installed with | Uninstall |
+|---|---|
+| `.deb` | `sudo apt remove pulse-music-player` |
+| `.rpm` | `sudo dnf remove pulse-music-player` / `sudo zypper remove pulse-music-player` |
+| `rpm-ostree` | `rpm-ostree uninstall pulse-music-player`, then restart |
+| AppImage | Delete the file (and your `.desktop` file, if you made one) |
+| From source | `scripts/install-linux.sh --uninstall` |
+
+Uninstalling keeps your library, settings and sign-ins. To remove those too, delete both folders above and the keyring entries. Your music
+files are never touched.
 
 ---
 
@@ -366,10 +516,10 @@ Your keyboard's media keys work too, even when Pulse isn't in front.
 
 | Problem | Try this |
 |---|---|
-| `.deb` / `.rpm` says dependencies are missing | Install with the terminal command in [4.1](#41-ubuntu-debian-linux-mint-pop_os-deb) or [4.2](#42-fedora-opensuse-rpm); `apt` and `dnf` fetch them. Your system must have WebKitGTK **4.1** (Ubuntu 22.04 / Fedora 38 or newer). |
-| AppImage doesn't open | Make it executable ([4.3](#43-any-distribution-appimage)) and install FUSE 2, or run it with `--appimage-extract-and-run`. |
+| `.deb` / `.rpm` says dependencies are missing | Install with the terminal command in [4.2](#42-debian-family-deb) or [4.3](#43-fedora-and-opensuse-rpm); `apt`, `dnf` and `zypper` fetch them. Your system needs WebKitGTK **4.1** (see the [distribution table](#41-find-your-distribution)). |
+| AppImage doesn't open | Make it executable and install FUSE 2 ([4.5](#45-appimage-any-distribution)), or run it with `--appimage-extract-and-run`. On NixOS use `appimage-run` ([4.8](#48-nixos)). |
 | Window is blank, black or flickers (often NVIDIA) | Start it with `WEBKIT_DISABLE_DMABUF_RENDERER=1 pulse-music-player` (AppImage: put the same variable before the AppImage path). If that helps, add it to the app-menu entry's command. |
-| Sign-in doesn't stick, or Pulse asks again every time | Make sure a keyring is running and unlocked: GNOME Keyring (`gnome-keyring`) or KDE Wallet. On minimal desktops, install `gnome-keyring`. |
+| Sign-in doesn't stick, or Pulse asks again every time | A keyring must be running and unlocked; see [4.9](#49-keyring-and-desktop-notes) for your desktop. |
 | No sound | Choose the right device in **Settings & EQ → Library & audio → Output**, and check your system's sound settings (PipeWire / PulseAudio). |
 | Apple Music won't play | Expected on Linux (protected audio isn't supported by WebKitGTK). Use Apple Music on another device, or the other sources. |
 | Media keys don't work | Your desktop must support MPRIS (GNOME, KDE, Cinnamon and most others do). |
