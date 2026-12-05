@@ -78,6 +78,7 @@ pub fn run() {
             app_info::app_info,
             app_info::open_about_link,
             app_info::check_for_update,
+            app_info::open_settings_folder,
             commands::library_stats,
             commands::library_albums,
             commands::library_recent,

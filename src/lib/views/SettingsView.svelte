@@ -1,23 +1,27 @@
 <script lang="ts">
   import { hasExclusiveMode } from "../os";
   import { open } from "@tauri-apps/plugin-dialog";
+  import { untrack } from "svelte";
+  import AboutPanel from "../components/AboutPanel.svelte";
   import AppearanceSettings from "../components/AppearanceSettings.svelte";
+  import EqualizerPanel from "../components/EqualizerPanel.svelte";
   import LayoutSettings from "../components/LayoutSettings.svelte";
   import ShortcutSettings from "../components/ShortcutSettings.svelte";
   import { api, type AppSettings, type AudioSettings, type DeviceInfo } from "../api";
   import { formatLong, plural } from "../format";
-  import { attempt, library, player, toasts } from "../state.svelte";
+  import { attempt, library, player, toasts, type SettingsTab } from "../state.svelte";
 
-  const BANDS = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
-  const PRESETS: Record<string, number[]> = {
-    Flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "Bass boost": [6, 5, 4, 2, 0, 0, 0, 0, 0, 0],
-    Vocal: [-2, -1, 0, 2, 4, 4, 3, 1, 0, -1],
-    Treble: [0, 0, 0, 0, 0, 1, 3, 4, 5, 6],
-    Loudness: [5, 4, 1, 0, -1, 0, 0, 1, 3, 4],
+  // The sidebar's "About" and "Settings & EQ" can open a given tab.
+  let { tab: startTab }: { tab?: SettingsTab } = $props();
+  let tab = $state<SettingsTab>(untrack(() => startTab ?? "equalizer"));
+  const HEAD: Record<SettingsTab, [string, string]> = {
+    equalizer: ["Equalizer & Audio Settings", "Shape your local and server music with a 10-band equalizer and presets."],
+    library: ["Library & Audio", "Music folders, playlists, output, volume levelling and crossfade."],
+    appearance: ["Appearance", "Themes, colours, fonts and interface size."],
+    layout: ["Layout", "Show, hide and resize panels, and save layout presets."],
+    shortcuts: ["Keyboard Shortcuts", "Change any shortcut. Media keys always work."],
+    about: ["About Pulse", "App version, project links and open-source credits."],
   };
-
-  let tab = $state<"library" | "appearance" | "layout" | "shortcuts">("appearance");
   let settings = $state<AppSettings | null>(null);
   let devices = $state<DeviceInfo[]>([]);
 
@@ -61,22 +65,28 @@
     }
   }
 
-  function preset(name: string) {
-    settings!.audio.eq.gainsDb = [...PRESETS[name]];
-    settings!.audio.eq.enabled = true;
-    saveAudio();
-  }
 </script>
 
 <div class="view">
-  <header><h1>Settings</h1></header>
+  <header>
+    <h1>{HEAD[tab][0]}</h1>
+    <p class="sub">{HEAD[tab][1]}</p>
+  </header>
   <div class="tabs">
+    <button class:on={tab === "equalizer"} onclick={() => (tab = "equalizer")}>Equalizer</button>
     <button class:on={tab === "library"} onclick={() => (tab = "library")}>Library &amp; audio</button>
     <button class:on={tab === "appearance"} onclick={() => (tab = "appearance")}>Appearance</button>
     <button class:on={tab === "layout"} onclick={() => (tab = "layout")}>Layout</button>
     <button class:on={tab === "shortcuts"} onclick={() => (tab = "shortcuts")}>Shortcuts</button>
+    <button class:on={tab === "about"} onclick={() => (tab = "about")}>About</button>
   </div>
-  {#if tab === "appearance"}
+  {#if tab === "about"}
+    <div class="scroll"><AboutPanel /></div>
+  {:else if tab === "equalizer"}
+    <div class="scroll">
+      {#if settings}<EqualizerPanel audio={settings.audio} onchange={saveAudio} />{/if}
+    </div>
+  {:else if tab === "appearance"}
     <div class="scroll"><AppearanceSettings /></div>
   {:else if tab === "layout"}
     <div class="scroll"><LayoutSettings /></div>
@@ -194,41 +204,6 @@
           <p class="hint">Consecutive tracks from the same album are always played gaplessly, never crossfaded.</p>
         </section>
 
-        <section>
-          <h2>
-            Equaliser
-            <label class="check inline">
-              <input type="checkbox" bind:checked={settings.audio.eq.enabled} onchange={saveAudio} /> On
-            </label>
-          </h2>
-          <div class="presets">
-            {#each Object.keys(PRESETS) as p (p)}<button class="chip" onclick={() => preset(p)}>{p}</button>{/each}
-          </div>
-          <div class="eq" class:off={!settings.audio.eq.enabled}>
-            {#each BANDS as b, i (b)}
-              <div class="band">
-                <span class="db">{settings.audio.eq.gainsDb[i] > 0 ? "+" : ""}{settings.audio.eq.gainsDb[i]}</span>
-                <input
-                  type="range"
-                  min="-12"
-                  max="12"
-                  step="0.5"
-                  aria-label="{b} Hz"
-                  bind:value={settings.audio.eq.gainsDb[i]}
-                  oninput={saveAudio}
-                />
-                <span>{b}</span>
-              </div>
-            {/each}
-          </div>
-          <div class="grid2">
-            <label for="eqpre">Headroom</label>
-            <div class="slider">
-              <input id="eqpre" type="range" min="-12" max="0" step="0.5" bind:value={settings.audio.eq.preampDb} oninput={saveAudio} />
-              <span>{settings.audio.eq.preampDb} dB</span>
-            </div>
-          </div>
-        </section>
       </fieldset>
       {#if settings.audio.exclusive}<p class="hint">Turn off exclusive mode to use ReplayGain, crossfade and the equaliser.</p>{/if}
     </div>
@@ -293,10 +268,6 @@
     gap: 8px;
     align-items: center;
   }
-  .inline {
-    font-size: 13px;
-    font-weight: 400;
-  }
   .grid2 {
     display: grid;
     grid-template-columns: 150px 1fr;
@@ -321,46 +292,6 @@
   .slider span {
     min-width: 90px;
     font-variant-numeric: tabular-nums;
-  }
-  .presets {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  .chip {
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-  }
-  .eq {
-    display: flex;
-    gap: 6px;
-    height: 180px;
-    margin-bottom: 12px;
-  }
-  .eq.off {
-    opacity: 0.5;
-  }
-  .band {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    flex: 1;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .band input {
-    writing-mode: vertical-lr;
-    direction: rtl;
-    flex: 1;
-    width: 22px;
-  }
-  .db {
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
   }
   .errors {
     font-size: 12px;

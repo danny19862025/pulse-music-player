@@ -326,7 +326,9 @@ pub fn settings_get(s: State<AppState>) -> AppSettings {
 
 #[tauri::command]
 pub fn settings_set_audio(s: State<AppState>, audio: AudioSettings) -> Res<()> {
+    // Both of Pulse's own players (local library and your server) share the audio settings.
     s.player.apply_audio_settings(&audio);
+    s.server_player.apply_audio_settings(&audio);
     s.settings.lock().unwrap().audio = audio;
     s.save_settings()
 }

@@ -18,6 +18,7 @@ import {
 import { platformOf, startView, type PlatformId } from "./platforms";
 
 // ───────────── navigation ─────────────
+export type SettingsTab = "equalizer" | "library" | "appearance" | "layout" | "shortcuts" | "about";
 export type View =
   | { kind: "home" }
   | { kind: "albums" }
@@ -28,7 +29,7 @@ export type View =
   | { kind: "recent" }
   | { kind: "playlist"; id: number }
   | { kind: "search"; query: string }
-  | { kind: "settings" }
+  | { kind: "settings"; tab?: SettingsTab }
   | { kind: "source"; id: SourceId; tab?: string; q?: string }
   | { kind: "spotify-list"; list: "playlist" | "album"; id: string; title: string };
 

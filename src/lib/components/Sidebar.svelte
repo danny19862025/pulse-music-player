@@ -83,8 +83,11 @@
       <div class="bar"><div style:width="{library.scan.total ? (library.scan.done / library.scan.total) * 100 : 0}%"></div></div>
     </div>
   {/if}
-  <button class="item" class:on={v.kind === "settings"} onclick={() => nav.go({ kind: "settings" }, true)}>
+  <button class="item" class:on={v.kind === "settings" && v.tab !== "about"} onclick={() => nav.go({ kind: "settings", tab: "equalizer" }, true)}>
     <Icon name="settings" />Settings &amp; EQ
+  </button>
+  <button class="item" class:on={v.kind === "settings" && v.tab === "about"} onclick={() => nav.go({ kind: "settings", tab: "about" }, true)}>
+    <Icon name="info" />About
   </button>
 </nav>
 

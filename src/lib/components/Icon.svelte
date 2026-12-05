@@ -2,7 +2,7 @@
 <script lang="ts" module>
   export type IconName =
     | "album" | "artist" | "tracks" | "clock" | "list" | "heart" | "search" | "globe" | "home"
-    | "settings" | "swap" | "server" | "play" | "plus";
+    | "settings" | "swap" | "server" | "play" | "plus" | "info";
   const PATHS: Record<IconName, string> = {
     album: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
     artist: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
@@ -18,6 +18,7 @@
     server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
     play: '<path d="M7 4v16l13-8z"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
   };
 </script>
 

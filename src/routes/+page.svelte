@@ -11,7 +11,6 @@
   import ContextMenu from "../lib/components/ContextMenu.svelte";
   import NowPlaying from "../lib/components/NowPlaying.svelte";
   import PlayerBar from "../lib/components/PlayerBar.svelte";
-  import About, { openAbout } from "../lib/components/About.svelte";
   import Prompt from "../lib/components/Prompt.svelte";
   import Sidebar from "../lib/components/Sidebar.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -280,7 +279,7 @@
       {:else if plat}
         <div class="title">{plat.name}</div>
       {/if}
-      <button class="about" onclick={openAbout}>About</button>
+      <button class="about" onclick={() => nav.go({ kind: "settings", tab: "about" }, true)}>About</button>
     </header>
 
     <div class="side"><Sidebar playing={miniState.playing} /></div>
@@ -296,7 +295,7 @@
         {:else if nav.view.kind === "tracks"}<TracksView />
         {:else if nav.view.kind === "playlist"}<PlaylistView id={nav.view.id} />
         {:else if nav.view.kind === "search"}<SearchView query={nav.view.query} />
-        {:else if nav.view.kind === "settings"}<SettingsView />
+        {:else if nav.view.kind === "settings"}<SettingsView tab={nav.view.tab} />
         {:else if nav.view.kind === "source" && nav.view.id === "spotify"}<SpotifyView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source" && nav.view.id === "youtube"}<YouTubeView tab={nav.view.tab} q={nav.view.q} />
         {:else if nav.view.kind === "source" && nav.view.id === "apple"}<WebAppView id="apple" />
@@ -330,7 +329,6 @@
   </div>
   <ContextMenu />
   <Prompt />
-  <About />
   <SpotifyDevices />
 {/if}
 

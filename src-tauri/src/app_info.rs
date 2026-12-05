@@ -46,6 +46,15 @@ pub fn open_about_link(app: tauri::AppHandle, url: String) -> Result<(), String>
     app.opener().open_url(url, None::<&str>).map_err(|e| format!("couldn't open your browser: {e}"))
 }
 
+/// Opens the folder that holds settings.json (and the last session) in the file manager.
+#[tauri::command]
+pub fn open_settings_folder(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri::Manager;
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    app.opener().open_path(dir.to_string_lossy(), None::<&str>).map_err(|e| format!("couldn't open the folder: {e}"))
+}
+
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateCheck {
