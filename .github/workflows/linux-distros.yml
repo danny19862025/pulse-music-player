@@ -54,8 +54,8 @@ jobs:
             image: opensuse/tumbleweed
             deps: |
               zypper --non-interactive install -t pattern devel_basis
-              zypper --non-interactive install git curl file webkit2gtk3-devel libopenssl-devel \
-                libappindicator3-devel librsvg-devel alsa-devel dbus-1-devel
+              zypper --non-interactive install git curl file webkitgtk3-devel libopenssl-devel \
+                libayatana-appindicator-devel librsvg-devel alsa-devel dbus-1-devel
           - name: Arch Linux
             image: archlinux:latest
             deps: |
@@ -71,7 +71,7 @@ jobs:
             deps: |
               xbps-install -Syuy xbps
               xbps-install -Syuy
-              xbps-install -y git curl base-devel pkg-config file webkit2gtk-devel \
+              xbps-install -y git curl base-devel pkg-config file libwebkit2gtk41-devel \
                 libayatana-appindicator-devel librsvg-devel alsa-lib-devel dbus-devel openssl-devel
     steps:
       - name: Install the build libraries (same command as INSTALL.md)
@@ -120,7 +120,7 @@ jobs:
             deb) apt-get update && apt-get install -y curl ;;
             rpm) command -v curl || (dnf install -y curl || zypper --non-interactive install curl) ;;
           esac
-          url=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ inputs.tag }}" \
+          url=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ inputs.tag }}" \
             | grep -o '"browser_download_url": *"[^"]*\.${{ matrix.kind }}"' | head -1 | cut -d'"' -f4)
           echo "Downloading $url"
           curl -fsSL -o "pulse.${{ matrix.kind }}" "$url"
@@ -132,7 +132,7 @@ jobs:
           elif command -v dnf; then
             dnf install -y ./pulse.rpm
           else
-            zypper --non-interactive --no-gpg-checks install --allow-unsigned-rpm ./pulse.rpm
+            zypper --non-interactive install --allow-unsigned-rpm ./pulse.rpm
           fi
       - name: Every library the program needs is present
         shell: sh

@@ -15,6 +15,10 @@ on:
       tag:
         description: "Release tag to build and attach packages to (e.g. v0.2.0)"
         required: true
+      ref:
+        description: "Build from this branch or commit instead of the tag (optional, e.g. main for a packaging fix)"
+        required: false
+        default: ""
 
 permissions:
   contents: write # only used to attach packages to a release
@@ -31,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+          ref: ${{ github.event.release.tag_name || inputs.ref || inputs.tag || github.sha }}
 
       - name: System libraries (WebKitGTK, GTK, ALSA, D-Bus)
         run: |
