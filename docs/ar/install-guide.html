@@ -210,11 +210,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
   <section class="step">
     <div class="num">3</div>
     <div>
-      <h2>أي لينكس آخر (Arch وManjaro…): ملف <code>AppImage</code></h2>
+      <h2>أي لينكس آخر (Arch وManjaro وGentoo…): ملف <code>AppImage</code></h2>
       <p>ملف واحد دون تثبيت أو كلمة مرور. انقر بالزر الأيمن ← <b>Properties → Permissions → Allow executing file as program</b> ثم انقر مرتين. أو:</p>
       <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
 ~/Downloads/Pulse*Music*Player*.AppImage</pre>
-      <div class="warn">لا يعمل ويذكر <code>libfuse.so.2</code>؟ ثبّت FUSE 2: ‏<code>sudo apt install libfuse2</code> ‏(Ubuntu 24.04 أو أحدث: <code>libfuse2t64</code>)، أو <code>sudo dnf install fuse fuse-libs</code>، أو <code>sudo pacman -S fuse2</code>. أو شغّله بـ <code>--appimage-extract-and-run</code>.</div>
+      <div class="warn">لا يعمل ويذكر <code>libfuse.so.2</code>؟ ثبّت FUSE 2: ‏<code>sudo apt install libfuse2</code> ‏(Ubuntu 24.04 أو أحدث: <code>libfuse2t64</code>)، أو <code>sudo dnf install fuse fuse-libs</code>، أو <code>sudo pacman -S fuse2</code>، أو <code>sudo emerge --ask sys-fs/fuse:0</code> (Gentoo). أو شغّله بـ <code>--appimage-extract-and-run</code>.</div>
       <p>تريده في قائمة التطبيقات؟ يضيفه لك <b>Gear Lever</b> ‏(Flathub) أو <b>AppImageLauncher</b>.</p>
     </div>
   </section>
@@ -224,7 +224,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
     <div>
       <h2>أو ابنِه بنفسك (أي توزيعة)</h2>
       <p>ثبّت <code>git</code> (مثلًا <code>sudo apt install git</code> أو <code>sudo dnf install git</code> أو <code>sudo pacman -S git</code>)، ثم:</p>
-      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+      <pre># Gentoo only, install the build libraries first:
+sudo emerge --ask --noreplace net-libs/webkit-gtk:4.1 x11-libs/gtk+:3 dev-libs/libayatana-appindicator gnome-base/librsvg \
+    media-libs/alsa-lib sys-apps/dbus dev-libs/openssl x11-misc/xdotool virtual/pkgconfig net-misc/curl dev-vcs/git
+
+git clone https://github.com/danny19862025/pulse-music-player.git
 cd pulse-music-player
 ./scripts/install-linux.sh</pre>
       <p>على Debian وUbuntu وMint وFedora وopenSUSE وArch وAlpine وVoid ومشتقاتها، يثبّت السكربت مكتبات البناء (يطلب كلمة المرور مرة واحدة)، وRust وNode.js عند الحاجة، ثم يبني Pulse ويضيفه إلى القائمة. يستغرق البناء الأول 5 إلى 15 دقيقة. أعد تشغيله بعد <code>git pull</code> للتحديث، أو مع <code>--uninstall</code> للإزالة. خطوة بخطوة: <a href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md">دليل لينكس</a>.</p>

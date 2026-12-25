@@ -210,11 +210,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
   <section class="step">
     <div class="num">3</div>
     <div>
-      <h2>Cualquier otro Linux (Arch, Manjaro…): el <code>AppImage</code></h2>
+      <h2>Cualquier otro Linux (Arch, Manjaro, Gentoo…): el <code>AppImage</code></h2>
       <p>Un archivo, sin instalar nada, sin contraseña. Clic derecho → <b>Properties → Permissions → Allow executing file as program</b>, y doble clic. O bien:</p>
       <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
 ~/Downloads/Pulse*Music*Player*.AppImage</pre>
-      <div class="warn">¿No arranca y menciona <code>libfuse.so.2</code>? Instala FUSE 2: <code>sudo apt install libfuse2</code> (Ubuntu 24.04+: <code>libfuse2t64</code>), <code>sudo dnf install fuse fuse-libs</code> o <code>sudo pacman -S fuse2</code>. O ejecútalo con <code>--appimage-extract-and-run</code>.</div>
+      <div class="warn">¿No arranca y menciona <code>libfuse.so.2</code>? Instala FUSE 2: <code>sudo apt install libfuse2</code> (Ubuntu 24.04+: <code>libfuse2t64</code>), <code>sudo dnf install fuse fuse-libs</code>, <code>sudo pacman -S fuse2</code> o <code>sudo emerge --ask sys-fs/fuse:0</code> (Gentoo). O ejecútalo con <code>--appimage-extract-and-run</code>.</div>
       <p>¿Lo quieres en el menú de apps? <b>Gear Lever</b> (Flathub) o <b>AppImageLauncher</b> lo añaden por ti.</p>
     </div>
   </section>
@@ -224,7 +224,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
     <div>
       <h2>O compílalo tú (cualquier distribución)</h2>
       <p>Instala <code>git</code> (por ejemplo <code>sudo apt install git</code>, <code>sudo dnf install git</code> o <code>sudo pacman -S git</code>) y después:</p>
-      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+      <pre># Gentoo only, install the build libraries first:
+sudo emerge --ask --noreplace net-libs/webkit-gtk:4.1 x11-libs/gtk+:3 dev-libs/libayatana-appindicator gnome-base/librsvg \
+    media-libs/alsa-lib sys-apps/dbus dev-libs/openssl x11-misc/xdotool virtual/pkgconfig net-misc/curl dev-vcs/git
+
+git clone https://github.com/danny19862025/pulse-music-player.git
 cd pulse-music-player
 ./scripts/install-linux.sh</pre>
       <p>En Debian, Ubuntu, Mint, Fedora, openSUSE, Arch, Alpine, Void y derivadas, el script instala las bibliotecas necesarias (pide la contraseña una vez), además de Rust y Node.js si hacen falta, compila Pulse y lo añade al menú. La primera compilación tarda de 5 a 15 minutos. Vuelve a ejecutarlo tras <code>git pull</code> para actualizar, o con <code>--uninstall</code> para quitarlo. Paso a paso: <a href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md">la guía de Linux</a>.</p>

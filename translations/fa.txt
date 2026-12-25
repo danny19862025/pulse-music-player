@@ -198,9 +198,9 @@
 235 | <1>Pulse Music Player</1> را از منوی برنامه‌ها اجرا کنید. برای به‌روزرسانی، <2>.deb</2> تازه‌تر را همین‌طور نصب کنید.
 236 | Fedora، openSUSE: فایل <1>.rpm</1>
 237 | روی فایلی که به <1>.x86_64.rpm</1> ختم می‌شود دوبار کلیک کنید، یا:
-238 | هر لینوکس دیگر (Arch، Manjaro…): فایل <1>AppImage</1>
+238 | هر لینوکس دیگر (Arch، Manjaro، Gentoo…): فایل <1>AppImage</1>
 239 | یک فایل، بدون نصب، بدون رمز. راست‌کلیک کنید → <1>Properties → Permissions → Allow executing file as program</1>، سپس دوبار کلیک کنید. یا:
-240 | اجرا نمی‌شود و از <1>libfuse.so.2</1> می‌گوید؟ FUSE 2 را نصب کنید: <2>sudo apt install libfuse2</2> (از Ubuntu 24.04 به بعد: <3>libfuse2t64</3>)، <4>sudo dnf install fuse fuse-libs</4> یا <5>sudo pacman -S fuse2</5>. یا با <6>--appimage-extract-and-run</6> اجرایش کنید.
+240 | اجرا نمی‌شود و از <1>libfuse.so.2</1> می‌گوید؟ FUSE 2 را نصب کنید: <2>sudo apt install libfuse2</2> (از Ubuntu 24.04 به بعد: <3>libfuse2t64</3>)، <4>sudo dnf install fuse fuse-libs</4>، <5>sudo pacman -S fuse2</5> یا <6>sudo emerge --ask sys-fs/fuse:0</6> (Gentoo). یا با <7>--appimage-extract-and-run</7> اجرایش کنید.
 241 | می‌خواهید در منوی برنامه‌ها باشد؟ <1>Gear Lever</1> ‏(Flathub) یا <2>AppImageLauncher</2> اضافه‌اش می‌کنند.
 242 | یا خودتان بسازید (هر توزیع)
 243 | <1>git</1> را نصب کنید (مثلاً <2>sudo apt install git</2>، <3>sudo dnf install git</3> یا <4>sudo pacman -S git</4>)، سپس:

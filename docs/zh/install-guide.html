@@ -210,11 +210,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
   <section class="step">
     <div class="num">3</div>
     <div>
-      <h2>其他 Linux（Arch、Manjaro…）：<code>AppImage</code></h2>
+      <h2>其他 Linux（Arch、Manjaro、Gentoo…）：<code>AppImage</code></h2>
       <p>只有一个文件，无需安装，无需密码。右键点击 → <b>Properties → Permissions → Allow executing file as program</b>，然后双击。或运行：</p>
       <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
 ~/Downloads/Pulse*Music*Player*.AppImage</pre>
-      <div class="warn">无法启动并提到 <code>libfuse.so.2</code>？请安装 FUSE 2：<code>sudo apt install libfuse2</code>（Ubuntu 24.04+：<code>libfuse2t64</code>）、<code>sudo dnf install fuse fuse-libs</code> 或 <code>sudo pacman -S fuse2</code>。也可以加上 <code>--appimage-extract-and-run</code> 运行。</div>
+      <div class="warn">无法启动并提到 <code>libfuse.so.2</code>？请安装 FUSE 2：<code>sudo apt install libfuse2</code>（Ubuntu 24.04+：<code>libfuse2t64</code>）、<code>sudo dnf install fuse fuse-libs</code>、<code>sudo pacman -S fuse2</code> 或 <code>sudo emerge --ask sys-fs/fuse:0</code> （Gentoo）。也可以加上 <code>--appimage-extract-and-run</code> 运行。</div>
       <p>想让它出现在应用菜单中？<b>Gear Lever</b>（Flathub）或 <b>AppImageLauncher</b> 可以帮你添加。</p>
     </div>
   </section>
@@ -224,7 +224,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
     <div>
       <h2>或自行构建（任意发行版）</h2>
       <p>安装 <code>git</code>（例如 <code>sudo apt install git</code>、<code>sudo dnf install git</code> 或 <code>sudo pacman -S git</code>），然后运行：</p>
-      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+      <pre># Gentoo only, install the build libraries first:
+sudo emerge --ask --noreplace net-libs/webkit-gtk:4.1 x11-libs/gtk+:3 dev-libs/libayatana-appindicator gnome-base/librsvg \
+    media-libs/alsa-lib sys-apps/dbus dev-libs/openssl x11-misc/xdotool virtual/pkgconfig net-misc/curl dev-vcs/git
+
+git clone https://github.com/danny19862025/pulse-music-player.git
 cd pulse-music-player
 ./scripts/install-linux.sh</pre>
       <p>在 Debian、Ubuntu、Mint、Fedora、openSUSE、Arch、Alpine、Void 及其衍生版上，脚本会安装构建所需的库（只询问一次密码），必要时还会安装 Rust 和 Node.js，然后构建 Pulse 并加入应用菜单。首次构建需要 5 到 15 分钟。<code>git pull</code> 之后再次运行即可更新，加上 <code>--uninstall</code> 可卸载。分步说明见 <a href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md">Linux 指南</a>。</p>

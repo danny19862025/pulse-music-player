@@ -198,9 +198,9 @@
 235 | Abra o <1>Pulse Music Player</1> pelo menu de apps. Para atualizar, instale do mesmo jeito um <2>.deb</2> mais novo.
 236 | Fedora, openSUSE: o <1>.rpm</1>
 237 | Clique duas vezes no arquivo que termina em <1>.x86_64.rpm</1>, ou:
-238 | Qualquer outro Linux (Arch, Manjaro…): o <1>AppImage</1>
+238 | Qualquer outro Linux (Arch, Manjaro, Gentoo…): o <1>AppImage</1>
 239 | Um arquivo, nada para instalar, sem senha. Clique com o botão direito → <1>Properties → Permissions → Allow executing file as program</1> e depois clique duas vezes. Ou:
-240 | Não abre e cita <1>libfuse.so.2</1>? Instale o FUSE 2: <2>sudo apt install libfuse2</2> (Ubuntu 24.04+: <3>libfuse2t64</3>), <4>sudo dnf install fuse fuse-libs</4> ou <5>sudo pacman -S fuse2</5>. Ou rode com <6>--appimage-extract-and-run</6>.
+240 | Não abre e cita <1>libfuse.so.2</1>? Instale o FUSE 2: <2>sudo apt install libfuse2</2> (Ubuntu 24.04+: <3>libfuse2t64</3>), <4>sudo dnf install fuse fuse-libs</4>, <5>sudo pacman -S fuse2</5> ou <6>sudo emerge --ask sys-fs/fuse:0</6> (Gentoo). Ou rode com <7>--appimage-extract-and-run</7>.
 241 | Quer no menu de apps? O <1>Gear Lever</1> (Flathub) ou o <2>AppImageLauncher</2> adicionam para você.
 242 | Ou compile você mesmo (qualquer distribuição)
 243 | Instale o <1>git</1> (por exemplo <2>sudo apt install git</2>, <3>sudo dnf install git</3> ou <4>sudo pacman -S git</4>) e depois:

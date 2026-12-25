@@ -198,9 +198,9 @@
 235 | 从应用菜单启动 <1>Pulse Music Player</1>。更新时用同样方式安装较新的 <2>.deb</2>。
 236 | Fedora、openSUSE：<1>.rpm</1>
 237 | 双击以 <1>.x86_64.rpm</1> 结尾的文件，或运行：
-238 | 其他 Linux（Arch、Manjaro…）：<1>AppImage</1>
+238 | 其他 Linux（Arch、Manjaro、Gentoo…）：<1>AppImage</1>
 239 | 只有一个文件，无需安装，无需密码。右键点击 → <1>Properties → Permissions → Allow executing file as program</1>，然后双击。或运行：
-240 | 无法启动并提到 <1>libfuse.so.2</1>？请安装 FUSE 2：<2>sudo apt install libfuse2</2>（Ubuntu 24.04+：<3>libfuse2t64</3>）、<4>sudo dnf install fuse fuse-libs</4> 或 <5>sudo pacman -S fuse2</5>。也可以加上 <6>--appimage-extract-and-run</6> 运行。
+240 | 无法启动并提到 <1>libfuse.so.2</1>？请安装 FUSE 2：<2>sudo apt install libfuse2</2>（Ubuntu 24.04+：<3>libfuse2t64</3>）、<4>sudo dnf install fuse fuse-libs</4>、<5>sudo pacman -S fuse2</5> 或 <6>sudo emerge --ask sys-fs/fuse:0</6> （Gentoo）。也可以加上 <7>--appimage-extract-and-run</7> 运行。
 241 | 想让它出现在应用菜单中？<1>Gear Lever</1>（Flathub）或 <2>AppImageLauncher</2> 可以帮你添加。
 242 | 或自行构建（任意发行版）
 243 | 安装 <1>git</1>（例如 <2>sudo apt install git</2>、<3>sudo dnf install git</3> 或 <4>sudo pacman -S git</4>），然后运行：

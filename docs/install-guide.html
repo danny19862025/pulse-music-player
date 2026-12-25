@@ -216,12 +216,12 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
   <section class="step">
     <div class="num">3</div>
     <div>
-      <h2>Any other Linux (Arch, Manjaro…): the <code>AppImage</code></h2>
+      <h2>Any other Linux (Arch, Manjaro, Gentoo…): the <code>AppImage</code></h2>
       <p>One file, nothing to install, no password. Right-click it → <b>Properties → Permissions → Allow executing file as program</b>, then double-click it. Or:</p>
       <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
 ~/Downloads/Pulse*Music*Player*.AppImage</pre>
       <div class="warn">Won't start and mentions <code>libfuse.so.2</code>? Install FUSE 2: <code>sudo apt install libfuse2</code> (Ubuntu 24.04+: <code>libfuse2t64</code>),
-        <code>sudo dnf install fuse fuse-libs</code> or <code>sudo pacman -S fuse2</code>. Or run it with <code>--appimage-extract-and-run</code>.</div>
+        <code>sudo dnf install fuse fuse-libs</code>, <code>sudo pacman -S fuse2</code> or <code>sudo emerge --ask sys-fs/fuse:0</code> (Gentoo). Or run it with <code>--appimage-extract-and-run</code>.</div>
       <p>Want it in your app menu? <b>Gear Lever</b> (Flathub) or <b>AppImageLauncher</b> add it for you.</p>
     </div>
   </section>
@@ -231,7 +231,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
     <div>
       <h2>Or build it yourself (any distro)</h2>
       <p>Install <code>git</code> (for example <code>sudo apt install git</code>, <code>sudo dnf install git</code> or <code>sudo pacman -S git</code>), then:</p>
-      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+      <pre># Gentoo only, install the build libraries first:
+sudo emerge --ask --noreplace net-libs/webkit-gtk:4.1 x11-libs/gtk+:3 dev-libs/libayatana-appindicator gnome-base/librsvg \
+    media-libs/alsa-lib sys-apps/dbus dev-libs/openssl x11-misc/xdotool virtual/pkgconfig net-misc/curl dev-vcs/git
+
+git clone https://github.com/danny19862025/pulse-music-player.git
 cd pulse-music-player
 ./scripts/install-linux.sh</pre>
       <p>On Debian, Ubuntu, Mint, Fedora, openSUSE, Arch, Alpine, Void and their relatives, the script installs the build libraries (it asks for your password once),

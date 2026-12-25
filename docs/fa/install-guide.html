@@ -210,11 +210,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
   <section class="step">
     <div class="num">3</div>
     <div>
-      <h2>هر لینوکس دیگر (Arch، Manjaro…): فایل <code>AppImage</code></h2>
+      <h2>هر لینوکس دیگر (Arch، Manjaro، Gentoo…): فایل <code>AppImage</code></h2>
       <p>یک فایل، بدون نصب، بدون رمز. راست‌کلیک کنید → <b>Properties → Permissions → Allow executing file as program</b>، سپس دوبار کلیک کنید. یا:</p>
       <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
 ~/Downloads/Pulse*Music*Player*.AppImage</pre>
-      <div class="warn">اجرا نمی‌شود و از <code>libfuse.so.2</code> می‌گوید؟ FUSE 2 را نصب کنید: <code>sudo apt install libfuse2</code> (از Ubuntu 24.04 به بعد: <code>libfuse2t64</code>)، <code>sudo dnf install fuse fuse-libs</code> یا <code>sudo pacman -S fuse2</code>. یا با <code>--appimage-extract-and-run</code> اجرایش کنید.</div>
+      <div class="warn">اجرا نمی‌شود و از <code>libfuse.so.2</code> می‌گوید؟ FUSE 2 را نصب کنید: <code>sudo apt install libfuse2</code> (از Ubuntu 24.04 به بعد: <code>libfuse2t64</code>)، <code>sudo dnf install fuse fuse-libs</code>، <code>sudo pacman -S fuse2</code> یا <code>sudo emerge --ask sys-fs/fuse:0</code> (Gentoo). یا با <code>--appimage-extract-and-run</code> اجرایش کنید.</div>
       <p>می‌خواهید در منوی برنامه‌ها باشد؟ <b>Gear Lever</b> ‏(Flathub) یا <b>AppImageLauncher</b> اضافه‌اش می‌کنند.</p>
     </div>
   </section>
@@ -224,7 +224,11 @@ sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # op
     <div>
       <h2>یا خودتان بسازید (هر توزیع)</h2>
       <p><code>git</code> را نصب کنید (مثلاً <code>sudo apt install git</code>، <code>sudo dnf install git</code> یا <code>sudo pacman -S git</code>)، سپس:</p>
-      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+      <pre># Gentoo only, install the build libraries first:
+sudo emerge --ask --noreplace net-libs/webkit-gtk:4.1 x11-libs/gtk+:3 dev-libs/libayatana-appindicator gnome-base/librsvg \
+    media-libs/alsa-lib sys-apps/dbus dev-libs/openssl x11-misc/xdotool virtual/pkgconfig net-misc/curl dev-vcs/git
+
+git clone https://github.com/danny19862025/pulse-music-player.git
 cd pulse-music-player
 ./scripts/install-linux.sh</pre>
       <p>در Debian، Ubuntu، Mint، Fedora، openSUSE، Arch، Alpine، Void و خویشاوندانشان، اسکریپت کتابخانه‌های ساخت را نصب می‌کند (یک بار رمز می‌پرسد)، در صورت نیاز Rust و Node.js را هم، بعد Pulse را می‌سازد و به منوی برنامه‌ها اضافه می‌کند. اولین ساخت 5 تا 15 دقیقه طول می‌کشد. برای به‌روزرسانی پس از <code>git pull</code> دوباره اجرایش کنید و برای حذف از <code>--uninstall</code> استفاده کنید. گام‌به‌گام: <a href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md">راهنمای لینوکس</a>.</p>
