@@ -1,0 +1,258 @@
+1 | Pulse Music Player — 适用于 Windows 和 Linux 的可定制 Rust + Tauri 桌面音乐播放器
+2 | Pulse Music Player — 快速、私密的 Windows 和 Linux 桌面播放器，基于 Tauri 2、Rust 和 Svelte。支持本地无损音乐库、Jellyfin 和 Navidrome、YouTube Music、Spotify、Apple Music 和 SoundCloud。
+3 | Pulse Music Player 图标
+5 | 互动工作室
+6 | 截图
+7 | 功能
+8 | 下载
+9 | 安装指南
+10 | 更多应用
+11 | 主导航
+13 | <1/> Windows 10/11 和 Linux（Wayland / X11）· Tauri 2 + Rust + Svelte 5 · 第 5 阶段：已支持 Linux
+16 | 本地无损音乐库、你的 <1>Jellyfin</1> 和 <2>Navidrome</2> 服务器，加上 <3>YouTube Music</3>、<4>Spotify</4>、<5>Apple Music</5> 和 <6>SoundCloud</6>，汇集在一个私密、可深度定制的 Rust 播放器中，支持 <7>Windows 和 Linux</7>，无缝播放、10 段均衡器，Windows 上还有位完美 WASAPI。
+17 | 下载 Windows 版（.exe · 5 MB）
+18 | 在 Linux 上安装（.deb / .rpm / Arch）
+19 | 分步安装指南
+20 | Windows + Linux（WebKitGTK）
+21 | 无缝 + ReplayGain + 10 段均衡器
+22 | 位完美 WASAPI（Win）· PipeWire / ALSA
+23 | Jellyfin 和 Navidrome
+24 | MPRIS 与媒体键
+25 | 零广告 · 凭据存于系统密钥环
+26 | 互动预览
+27 | 六种来源，六款主题，纯 Rust 音频。
+28 | 从起始页选择来源，在 6 款内置主题间切换，或开关下方的音频引擎功能，看看 Pulse Music Player 如何适应你的习惯。
+29 | 主题
+30 | 深色
+35 | 浅色
+36 | 预览主题
+41 | 音频引擎开关
+42 | 本地音乐库
+43 | FLAC、ALAC、MP3、Opus、WAV
+44 | 我的服务器
+46 | 官方网页 + Data API
+48 | 通过 Web API 遥控
+50 | 官方网页播放器
+52 | 官方网站专区
+53 | 音乐来源
+54 | 第 1 阶段 · 原生 Rust 引擎
+56 | 本地音乐库
+57 | 多文件夹并行增量扫描并实时监视，SQLite FTS5 即时搜索（忽略重音符号），并通过 Rust（symphonia + rubato + cpal）实现采样级精确的无缝播放。
+58 | 只读扫描，绝不修改你的音乐文件
+59 | 面向 USB DAC 的位完美 WASAPI 独占输出
+60 | 播放列表支持 M3U / M3U8 导入导出，淡入淡出（专辑内部绝不使用）
+64 | 想看完整的面板布局？打开<1>互动界面原型 ↗</1>。
+65 | 截图 · v0.2.0
+66 | 看看实际效果。
+67 | 真实应用，使用内置演示数据。
+68 | Pulse 起始页，有六张平台卡片
+69 | <1>起始页。</1>选择在哪里听；切换时播放不会中断。
+70 | 本地音乐库的专辑网格，带当前播放和队列
+71 | <1>本地音乐库。</1>无缝播放、ReplayGain、位完美输出和即时搜索。
+72 | 带预设、频率曲线和滑块的均衡器
+73 | <1>均衡器。</1>11 个预设、实时曲线和留有余量的 10 段调节。
+74 | “我的服务器”正在播放 Navidrome 专辑
+75 | <1>我的服务器。</1>Jellyfin 和 Navidrome，原始音质播放。
+76 | 分 5 个阶段打造 · Windows 和 Linux
+77 | 发烧级引擎，日常聆听毫不费力。
+78 | 第 1 阶段 · 本地音乐库
+79 | FTS5 即时搜索与位完美音频
+80 | 快速并行扫描并监视多个音乐文件夹，配合 SQLite FTS5 搜索。Rust 音频线程（<1>symphonia</1>、<2>rubato</2>、<3>cpal</3>）支持采样级无缝播放、ReplayGain、10 段均衡器、淡入淡出和 <4>WASAPI 独占</4>输出。
+81 | 第 4 阶段 · 我的服务器
+82 | 原始音质的 Jellyfin 和 Navidrome
+83 | 连接 Jellyfin 或兼容 Subsonic 的服务器（Navidrome、Gonic、Airsonic），直接送入 Pulse 自己的 Rust 引擎，无需转码；无缝播放、均衡器、ReplayGain 和位完美输出全部可用。
+84 | 第 2 阶段 · 流媒体
+85 | 各服务独立的工作区
+86 | 在 <1>YouTube Music</1>、<2>Spotify</2>（Web API 遥控）、<3>Apple Music</3> 和 <4>SoundCloud</4> 之间切换。每项服务都有自己的队列和播放器，同一时间只播放一个来源，声音绝不混在一起。
+87 | 第 3 阶段 · 个性化
+88 | 主题、布局与迷你播放器
+89 | 6 款主题（<1>Dark, OLED, Midnight, Slate, Warm, Light</1>）、取自专辑封面的动态强调色、自定义字体、4 种布局预设（<2>Ctrl+1..4</2>）、可调整的面板、可改键的快捷键，以及始终置顶的<3>迷你播放器</3>（<4>Ctrl+M</4>）。
+90 | 第 5 阶段 · Windows 和 Linux
+91 | 处处原生的桌面集成
+92 | Windows 媒体浮窗、任务栏缩略图按钮和 WASAPI 独占模式；同时完整支持 Wayland 和 X11 上的 <1>Linux</1>：<2>WebKitGTK</2> 网页播放器嵌在各自面板中，支持 <3>MPRIS</3> 媒体控制和 PipeWire / PulseAudio / ALSA 输出。
+93 | 隐私优先
+94 | 无账号，无广告，无跟踪。
+95 | 只用官方 API，不抓取网页，也不绕过 DRM。令牌和服务器凭据只保存在<1>系统凭据库</1>中（Windows Credential Manager，或 Linux 上的 KDE Wallet / GNOME Keyring），封面由 Rust 获取，你的文件只读。
+96 | 下载与安装
+97 | 两分钟即可开始播放。
+98 | 已支持 Windows 10/11 和 64 位 Linux（KDE Plasma、GNOME、Wayland 和 X11），接下来是 macOS。
+99 | Windows 官方版 · v0.2.0
+100 | Pulse Music Player Windows 版（64 位）
+101 | 约 5 MB 的小巧 NSIS 安装程序，按用户安装，使用系统 WebView2。无需管理员密码。
+103 | Windows 10 / 11 64 位
+104 | 下载安装程序 ↓
+105 | 简明单页安装指南
+106 | GitHub 发行说明 ↗
+107 | 1. 双击安装程序
+108 | 如果 Windows SmartScreen 显示蓝色提示，点击<1>更多信息 → 仍要运行</1>（独立开发，未签名）。
+109 | 2. 为你的用户安装
+110 | 点击<1>下一步 → 安装 → 完成</1>。无需管理员权限；若缺少 WebView2 会自动安装。
+111 | 3. 添加音乐或服务器
+112 | 打开 <1>Settings & EQ</1> 添加本地文件夹，或试用 Navidrome 演示服务器 <2>demo.navidrome.org</2>。
+113 | 新增 · 第 5 阶段：支持 Linux
+114 | Pulse Music Player Linux 版（64 位）
+115 | 同样的应用和界面，基于 <1>WebKitGTK</1>，带 <2>gtk::Overlay</2> 网页面板、<3>MPRIS</3> 媒体键、PipeWire / PulseAudio / ALSA 输出，以及 KDE Wallet / GNOME Keyring 登录。提供 <4>.deb</4>、<5>.rpm</5>、<6>AppImage</6>，或适用于 Arch 等发行版的一键脚本。
+116 | <1>.deb</1>（Ubuntu / Debian / Mint）
+117 | <1>.rpm</1>（Fedora / openSUSE）
+118 | GitHub 发布页 ↗
+119 | 查看 install-linux.sh ↗
+120 | Linux 安装指南 ↗
+121 | Linux：在任意发行版上从源代码构建（自动安装所需组件，并把 Pulse 加入应用菜单）
+122 | 复制
+123 | 密钥环与 MPRIS
+124 | 登录信息保存在 KDE Wallet 或 GNOME Keyring；桌面媒体小组件和硬件键通过 MPRIS 工作。
+125 | 面板内网页播放器
+126 | YouTube Music、SoundCloud 和 Apple Music 通过 WebKitGTK 在各自面板中运行（Apple 受保护音频仅限 Windows）。
+127 | 音频与调试
+128 | 使用 PipeWire、PulseAudio 或 ALSA（WASAPI 独占仅限 Windows）。运行 <1>PULSE_WEB_CONSOLE=1 pulse-music-player</1> 可查看网页日志。
+129 | <1>Space</1> 播放 / 暂停
+130 | <1>Ctrl</1>+<2>←</2>/<3>→</3> 上一首 / 下一首
+131 | <1>←</1>/<2>→</2> 快退快进 5 秒
+132 | <1>Ctrl</1>+<2>F</2> 搜索
+133 | <1>Ctrl</1>+<2>M</2> 迷你播放器
+134 | <1>Ctrl</1>+<2>,</2> 设置
+135 | 开发者：构建安装包（Windows NSIS 或 Linux .deb / .rpm / AppImage）
+136 | Danny 的更多作品
+137 | 看看我做的其他应用。
+138 | 适用于 Windows 和 Linux 的免费开源桌面应用与工具。
+139 | 音乐 · 流媒体
+140 | Pulse（流媒体版）
+141 | 支持 YouTube Music（API 和网页）、Spotify、Apple Music 和 SoundCloud 的桌面播放器，适用于 Windows 和 Linux。
+142 | 访问网站 ↗
+143 | 刘海
+145 | 灵动岛风格的桌面刘海，带时钟、天气、媒体控制、专注计时、便签、剪贴板和音量混合器。
+146 | 文件
+148 | 基于 .NET 10 的快速文件管理器，支持 Windows 和 Linux，提供实时主题、快速预览、压缩包、保险库和 SMB/SFTP 挂载。
+150 | 基于 Rust + Tauri v2 的 Linux 文件管理器，提供 5 种视图、分栏窗格、PTY 终端、SMB/SFTP/WebDAV 和云同步。
+151 | 时钟
+153 | 安静、可定制的桌面时钟小组件，含 16 个预设和 8 种布局（包括 Flip 翻页钟），支持 Windows 和 Linux。
+154 | 系统监测
+156 | 始终置顶的小组件，显示游戏 FPS、CPU 和 GPU 温度、风扇转速和蓝牙电量。
+157 | 侧边栏
+159 | 常用应用和最小化窗口的预览卡片，整齐收在屏幕边缘的侧边栏里。
+160 | 转换器
+162 | 用拖放转盘转换图片、音频、视频、文档和压缩包。
+165 | 基于 Rust + GTK 4 的软件浏览器和系统管理器，支持 Pacman、AUR、Flatpak、GitHub 构建和备份。
+166 | 终端
+168 | 一键配置 Fastfetch：实时 PTY 预览、5 个热门社区合集、自定义 PNG/SVG 标志上传与缩放，以及备份。
+169 | 启动器
+171 | 基于 Rust + GTK 4 的快速 Linux 启动器，可打开应用和文件，支持剪贴板历史、WASM 工作流和本地 AI。
+172 | Pulse Music Player v0.2.0 · Tauri 2 + Rust + Svelte · Danny 的开源作品
+173 | 界面原型
+174 | GitHub 仓库
+175 | 所有项目
+176 | 如何安装 Pulse Music Player
+178 | 你的音乐、你的服务器、YouTube Music、Spotify、Apple Music 和 SoundCloud，尽在一个播放器。
+179 | 你需要：Windows 10/11 或 64 位 Linux（KDE / GNOME，Wayland 或 X11）· 约 2 分钟 · <1>用 Linux？跳到 Linux 步骤 ↓</1>
+180 | 获取安装程序
+181 | 在本指南旁边找到 <1>Pulse Music Player 安装程序</1>（以 <2>x64-setup.exe</2> 结尾的文件，约 5 MB），或从<3>发布页面</3>下载。
+182 | 双击它
+183 | 如果看到这个蓝色窗口，不用担心。没有付费签名证书的小型开发者的应用都会出现这个提示：
+184 | <1>Windows 已保护你的电脑</1>Microsoft Defender SmartScreen 阻止了无法识别的应用启动… <2><3>更多信息</3><4>不运行</4></2>
+185 | 点击<1>更多信息</1>。
+186 | 点击<1>仍要运行</1>。
+187 | 只有当文件来自你信任的人时才这样做。
+188 | 安装
+189 | 点击<1>下一步</1>，再点击<2>安装</2>。<3>无需管理员密码</3>，因为 Pulse 只安装到你的 Windows 账户。如果缺少 Microsoft 的 WebView2（很少见），安装程序会自动获取。
+190 | 保持勾选 <1>Run Pulse Music Player</1>，点击<2>完成</2>。
+191 | 选择在哪里听
+192 | Pulse 会打开起始页（看看标志跳舞）。点击一张卡片：
+193 | <1/>本地音乐库
+194 | 你电脑上的音乐文件，不需要其他任何东西。
+195 | <1/>我的服务器
+196 | 你的 Jellyfin 或 Navidrome 服务器。
+198 | 用 Google 登录，Premium 可选。
+200 | 需要 Premium 和一次性设置（见下文）。
+202 | 用你的 Apple 账户登录。
+204 | 免费。登录后可查看你赞过的内容。
+205 | 切换时底部播放栏会继续播放。点击 <1>Switch platform</1> 或标志可回到这里。
+206 | 添加你的音乐
+207 | 点击 <1>Settings & EQ</1>（左下角）。
+208 | 在 <1>Music folders</1> 下点击 <2>＋ Add folder</2>，选择你的音乐文件夹。
+209 | 等待扫描完成，专辑会连同封面一起出现。
+210 | 之后复制到该文件夹的新歌会自动出现。
+211 | 尽情享受
+212 | 播放 / 暂停
+213 | 下一首 / 上一首
+214 | 跳过 5 秒
+215 | 搜索
+216 | 始终置顶的迷你播放器
+217 | 键盘上的媒体键同样可用。在 <1>Settings</1> 中可以更改主题、颜色、字体、均衡器和所有快捷键。
+218 | 连接服务
+219 | 打开 <1>YouTube Music</1>，再点侧边栏的 <2>YouTube Music website</2>，然后在网站上点击 <3>Sign in</3>。（Playlists、Liked 和 Search 页面需要一次性的 Google Cloud 设置，应用内有说明。网站页面可直接使用。）
+220 | Apple Music 和 SoundCloud
+221 | 打开卡片，在网站上点击 <1>Sign in</1>。密码是在 Apple 或 SoundCloud 自己的页面上输入的，Pulse 绝不会看到。
+222 | 我的服务器（Jellyfin / Navidrome）
+223 | 选择服务器类型，输入地址（例如 <1>http://192.168.1.10:4533</1>）、用户名和密码，然后点击 <2>Connect</2>。没有服务器？试试演示站：<3>https://demo.navidrome.org</3>，用户名 <4>demo</4>，密码 <5>demo</5>。
+224 | Spotify（仅限 Premium）
+225 | 前往 <1>Spotify Developer Dashboard</1> 并登录。
+226 | 点击 <1>Create app</1>（名称随意，例如 "Pulse (personal)"）。
+227 | 准确添加 Redirect URI：<1>http://127.0.0.1:43821/callback</1>。
+228 | 勾选 <1>Web API</1>，接受条款，保存，并复制 <2>Client ID</2>。
+229 | 在 Pulse 中打开 <1>Spotify → Advanced: Client ID</1>，粘贴后点击 <2>Use this ID</2>，再点击 <3>Sign in with Spotify</3>。
+230 | 请在电脑或手机上保持 Spotify 应用打开，Pulse 会控制它。
+231 | 在 Linux 上安装
+232 | 64 位 Linux，桌面为 GNOME、KDE Plasma、Cinnamon 或 Xfce（Wayland 或 X11）：Ubuntu 22.04、Debian 12、Fedora 39 或更新版本。从<2>最新版本</2>下载<1>一个</1>文件：
+233 | Ubuntu、Debian、Mint、Pop!_OS：<1>.deb</1>
+234 | 双击以 <1>_amd64.deb</1> 结尾的文件，点击 <2>Install</2>。或在终端中运行：
+235 | 从应用菜单启动 <1>Pulse Music Player</1>。更新时用同样方式安装较新的 <2>.deb</2>。
+236 | Fedora、openSUSE：<1>.rpm</1>
+237 | 双击以 <1>.x86_64.rpm</1> 结尾的文件，或运行：
+238 | 其他 Linux（Arch、Manjaro…）：<1>AppImage</1>
+239 | 只有一个文件，无需安装，无需密码。右键点击 → <1>Properties → Permissions → Allow executing file as program</1>，然后双击。或运行：
+240 | 无法启动并提到 <1>libfuse.so.2</1>？请安装 FUSE 2：<2>sudo apt install libfuse2</2>（Ubuntu 24.04+：<3>libfuse2t64</3>）、<4>sudo dnf install fuse fuse-libs</4> 或 <5>sudo pacman -S fuse2</5>。也可以加上 <6>--appimage-extract-and-run</6> 运行。
+241 | 想让它出现在应用菜单中？<1>Gear Lever</1>（Flathub）或 <2>AppImageLauncher</2> 可以帮你添加。
+242 | 或自行构建（任意发行版）
+243 | 安装 <1>git</1>（例如 <2>sudo apt install git</2>、<3>sudo dnf install git</3> 或 <4>sudo pacman -S git</4>），然后运行：
+244 | 在 Debian、Ubuntu、Mint、Fedora、openSUSE、Arch、Alpine、Void 及其衍生版上，脚本会安装构建所需的库（只询问一次密码），必要时还会安装 Rust 和 Node.js，然后构建 Pulse 并加入应用菜单。首次构建需要 5 到 15 分钟。<1>git pull</1> 之后再次运行即可更新，加上 <2>--uninstall</2> 可卸载。分步说明见 <3>Linux 指南</3>。
+245 | Linux 上的不同之处
+246 | 登录信息保存在 <1>GNOME Keyring</1> 或 <2>KDE Wallet</2> 中。首次使用时，桌面可能会要求你创建或解锁它。
+247 | 媒体键和桌面媒体小组件均可使用（MPRIS）。
+248 | 声音通过 PipeWire、PulseAudio 或 ALSA 输出，支持均衡器、音量均衡和淡入淡出。位完美模式和任务栏缩略图按钮仅限 Windows。
+249 | 在 Linux 上，Apple Music 的受保护音频可能无法在 Pulse 中播放。浏览和登录仍可使用。
+250 | 音乐库和设置位于 <1>~/.local/share/com.resonance.player</1> 和 <2>~/.config/com.resonance.player</2>。
+251 | 窗口空白、黑屏或闪烁（常见于 NVIDIA）
+252 | 用 <1>WEBKIT_DISABLE_DMABUF_RENDERER=1 pulse-music-player</1> 启动 Pulse。如果有效，把同样的变量加到应用菜单项的命令中。
+253 | 在 Linux 上如何卸载？
+254 | <1>.deb：</1><2>sudo apt remove pulse-music-player</2>。<3>.rpm：</3><4>sudo dnf remove pulse-music-player</4>（openSUSE：<5>sudo zypper remove pulse-music-player</5>）。<6>AppImage：</6>删除文件。<7>源代码构建：</7><8>scripts/install-linux.sh --uninstall</8>。
+255 | 全部细节（系统要求、更新、静默安装、数据位置、疑难解答、源代码构建）：<1>完整安装指南</1>。
+256 | 帮助
+257 | 安装后找不到 Pulse
+258 | 按 <1>Windows</1> 键，输入 <2>Pulse</2>，再按 <3>Enter</3>。右键点击可<4>固定到任务栏</4>。
+259 | 没有声音
+260 | 检查音量滑块（右下角）和 <1>Settings → Output</1>。如果其他应用需要使用扬声器，请关闭 <2>Bit-perfect output</2>。
+261 | 某个网站专区是空白的
+262 | 检查网络连接，然后在该专区点击 <1>Sign out</1>（会清除其保存的数据），再重新登录。
+263 | 如何卸载？
+264 | <1>Settings → Apps → Installed apps → Pulse Music Player → ⋯ → Uninstall</1>。音乐库列表和设置会保留在 <2>%LOCALAPPDATA%\com.resonance.player</2> 和 <3>%APPDATA%\com.resonance.player</3>。要全部清除，请一并删除。
+265 | 无账号、无广告、无跟踪。登录信息只留在你的电脑上。<1/> <2>github.com/danny19862025/pulse-music-player</2>
+266 | Windows 上为位完美 WASAPI 独占输出；Linux 上为 PipeWire / PulseAudio / ALSA
+267 | 原始音质串流
+268 | 浏览自建 Jellyfin、Navidrome、Gonic 或 Airsonic 服务器上的专辑、艺人和播放列表，直接送入 Pulse 的 Rust 音频引擎，无需转码。
+269 | 无缝播放、ReplayGain、10 段均衡器和位完美 WASAPI（Windows）同样适用
+270 | 服务器有独立的队列和播放器，会自动暂停本地音频
+271 | 凭据只存于系统凭据库（Windows Credential Manager 或 Linux Secret Service）
+272 | 官方网页 + Data API
+273 | 用你的 Google 账户在 Pulse 中直接打开完整的 YouTube Music 网站，或用 YouTube 官方播放器浏览播放列表、赞过的视频和搜索。
+274 | 在 YouTube Music 网站专区可立即登录（Premium 可选）
+275 | 可选的 Google Cloud OAuth，用于 API 播放列表、赞过的视频和搜索
+276 | 浏览其他专区时，底部播放栏继续播放
+277 | 第 2 阶段 · Web API
+278 | Spotify Connect 控制
+279 | 浏览你的音乐库，并通过 Spotify 官方 Web API 遥控电脑或手机上的 Spotify 应用，只需一次性设置免费的 Client ID。
+280 | 使用官方 Web API + PKCE 重定向（http://127.0.0.1:43821/callback）
+281 | 独立的 Spotify 队列和控制，绝不与本地音频混合
+282 | 令牌只存于系统凭据库（Windows Credential Manager / Linux Secret Service）
+283 | 第 2 阶段 · 网页播放器
+284 | Apple 官方网页播放器
+285 | 在 Pulse 的独立专区中用 Apple 官方网页播放器收听 Apple Music；你在 Apple 自己的页面登录，Pulse 绝不会看到密码。
+286 | 独立专区，使用隔离的 WebView2（Windows）/ WebKitGTK（Linux）会话
+287 | 直接用 Apple 账户登录（Apple 受保护音频仅限 Windows）
+288 | 一键退出登录并清除保存的网页数据
+289 | 第 2 阶段 · 官方网站
+290 | 网页专区
+291 | 在 Pulse 的 SoundCloud 专区探索独立作品、混音和 DJ 合集：可立即免费收听，或登录查看赞过的内容。
+292 | 浏览和播放无需账号
+293 | SoundCloud 官方网站拥有自己的独立专区
+294 | 随时快速切回本地音乐库或我的服务器
+295 | 已复制！

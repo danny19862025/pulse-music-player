@@ -1,0 +1,11 @@
+{
+  "url": "https://danny19862025.github.io/pulse-music-player/",
+  "root": "docs",
+  "pages": [
+    "index.html",
+    "install-guide.html"
+  ],
+  "scripts": [
+    "app.js"
+  ]
+}

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Music Player — مشغّل موسيقى قابل للتخصيص بـ Rust + Tauri لويندوز ولينكس</title>
+  <meta
+    name="description"
+    content="Pulse Music Player — مشغّل سريع وخاص لويندوز ولينكس بـ Tauri 2 وRust وSvelte. مكتبة محلية بلا فقد، وJellyfin وNavidrome، وYouTube Music وSpotify وApple Music وSoundCloud."
+  />
+  <meta name="theme-color" content="#0b0b0f" />
+  <link rel="icon" type="image/svg+xml" href="../assets/pulse-icon.svg" />
+  <link rel="canonical" href="https://danny19862025.github.io/pulse-music-player/ar/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/pulse-music-player/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/pulse-music-player/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/pulse-music-player/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/pulse-music-player/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/pulse-music-player/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/pulse-music-player/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/pulse-music-player/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/pulse-music-player/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/pulse-music-player/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../lang.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <img src="../assets/pulse-icon.svg" alt="أيقونة Pulse Music Player" width="32" height="32" />
+        <span>Pulse Music Player</span>
+        <span class="version-pill">v0.2.0</span>
+      </a>
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#preview">الاستوديو التفاعلي</a>
+        <a href="#screenshots">لقطات الشاشة</a>
+        <a href="#features">الميزات</a>
+        <a href="#install">تنزيل</a>
+        <a href="install-guide.html">دليل التثبيت</a>
+        <a href="#more-apps">تطبيقات أخرى</a>
+      </nav>
+      <div class="nav-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: العربية"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">العربية</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar" aria-current="true">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="btn btn-glass btn-sm" href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+        >
+          تنزيل
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-kicker">
+          <span class="pulse-dot"></span> Windows 10/11 ولينكس (Wayland / X11) · Tauri 2 + Rust + Svelte 5 · المرحلة 5: جاهز للينكس
+        </div>
+
+        <h1 class="hero-title">
+          <span class="dancing-word" aria-label="Pulse">
+            <span>P</span><span>u</span><span>l</span><span>s</span><span>e</span>
+          </span>
+          <span class="gradient-text">Music Player</span>
+        </h1>
+
+        <p class="hero-sub">
+          مكتبتك المحلية بلا فقد، وخوادم <strong>Jellyfin</strong> و<strong>Navidrome</strong>، مع <strong>YouTube Music</strong> و<strong>Spotify</strong> و<strong>Apple Music</strong> و<strong>SoundCloud</strong>، في مشغّل واحد خاص وقابل للتخصيص بعمق مبني بـ Rust لـ<strong>ويندوز ولينكس</strong>، بتشغيل بلا فواصل ومعادل من 10 نطاقات وWASAPI مطابق للأصل على ويندوز.
+        </p>
+
+        <div class="hero-cta">
+          <a
+            class="btn btn-primary btn-lg"
+            href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+          >
+            تنزيل لويندوز (.exe · 5 ميغابايت)
+          </a>
+          <a class="btn btn-glass btn-lg" href="#linux-install">التثبيت على لينكس (.deb / .rpm / Arch)</a>
+          <a class="btn btn-glass btn-lg" href="install-guide.html">دليل تثبيت خطوة بخطوة</a>
+        </div>
+
+        <div class="platform-strip">
+          <span class="chip accent">ويندوز + لينكس (WebKitGTK)</span>
+          <span class="chip accent">بلا فواصل + ReplayGain + معادل من 10 نطاقات</span>
+          <span class="chip">WASAPI مطابق للأصل (ويندوز) · PipeWire / ALSA</span>
+          <span class="chip">Jellyfin وNavidrome</span>
+          <span class="chip">MPRIS ومفاتيح الوسائط</span>
+          <span class="chip">بلا إعلانات · كلمات المرور في خزنة النظام</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Theme & Source Studio -->
+    <section class="section" id="preview">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">معاينة تفاعلية</span>
+          <h2>ستة مصادر. ست سمات. وصوت Rust خالص.</h2>
+          <p>
+            اختر مصدرًا من صفحة البداية، وبدّل بين السمات الست، أو فعّل ميزات محرك الصوت بالأسفل لترى كيف يتكيف Pulse Music Player معك.
+          </p>
+        </div>
+
+        <div class="studio-shell" id="studio-shell" data-theme="dark">
+          <div class="studio-topbar">
+            <div class="theme-switcher" role="group" aria-label="معاينة السمات">
+              <span class="bar-label">السمة</span>
+              <button class="theme-btn active" type="button" data-theme="dark">داكن</button>
+              <button class="theme-btn" type="button" data-theme="oled">OLED</button>
+              <button class="theme-btn" type="button" data-theme="midnight">Midnight</button>
+              <button class="theme-btn" type="button" data-theme="slate">Slate</button>
+              <button class="theme-btn" type="button" data-theme="warm">Warm</button>
+              <button class="theme-btn" type="button" data-theme="light">فاتح</button>
+            </div>
+            <div class="dsp-toggles" role="group" aria-label="مفاتيح محرك الصوت">
+              <button class="dsp-pill active" type="button" data-dsp="wasapi">WASAPI Exclusive</button>
+              <button class="dsp-pill active" type="button" data-dsp="gapless">Gapless</button>
+              <button class="dsp-pill active" type="button" data-dsp="replaygain">ReplayGain</button>
+              <button class="dsp-pill active" type="button" data-dsp="eq">10-Band EQ</button>
+            </div>
+          </div>
+
+          <div class="studio-body">
+            <div class="source-grid" role="tablist" aria-label="مصادر الموسيقى">
+              <button class="source-card active" type="button" data-source="local" style="--src-accent:#ff6b4a">
+                <span class="source-dot"></span>
+                <strong>المكتبة المحلية</strong>
+                <small>FLAC وALAC وMP3 وOpus وWAV</small>
+              </button>
+              <button class="source-card" type="button" data-source="server" style="--src-accent:#8b5cf6">
+                <span class="source-dot"></span>
+                <strong>خادمي</strong>
+                <small>Jellyfin وNavidrome</small>
+              </button>
+              <button class="source-card" type="button" data-source="youtube" style="--src-accent:#ff2d55">
+                <span class="source-dot"></span>
+                <strong>YouTube Music</strong>
+                <small>الويب الرسمي + Data API</small>
+              </button>
+              <button class="source-card" type="button" data-source="spotify" style="--src-accent:#1db954">
+                <span class="source-dot"></span>
+                <strong>Spotify</strong>
+                <small>تحكم عن بُعد عبر Web API</small>
+              </button>
+              <button class="source-card" type="button" data-source="apple" style="--src-accent:#fa233b">
+                <span class="source-dot"></span>
+                <strong>Apple Music</strong>
+                <small>مشغّل الويب الرسمي</small>
+              </button>
+              <button class="source-card" type="button" data-source="soundcloud" style="--src-accent:#ff5500">
+                <span class="source-dot"></span>
+                <strong>SoundCloud</strong>
+                <small>قسم الموقع الرسمي</small>
+              </button>
+            </div>
+
+            <div class="detail-pane" id="detail-pane">
+              <div class="detail-head">
+                <span class="detail-badge" id="src-badge">المرحلة 1 · محرك Rust أصلي</span>
+                <span class="detail-format" id="src-format">FLAC 24-bit / 96 kHz</span>
+              </div>
+              <h3 id="src-title">المكتبة المحلية</h3>
+              <p id="src-desc">
+                فحص متوازٍ وتدريجي لعدة مجلدات مع مراقبة حية، وبحث فوري بـ SQLite FTS5 يتجاهل التشكيل، وتشغيل بلا فواصل بدقة العينة عبر Rust ‏(symphonia + rubato + cpal).
+              </p>
+              <ul class="detail-list" id="src-bullets">
+                <li>فحص للقراءة فقط؛ لا تُعدَّل ملفاتك أبدًا</li>
+                <li>خرج WASAPI حصري مطابق للأصل لأجهزة DAC عبر USB</li>
+                <li>قوائم تشغيل مع استيراد وتصدير M3U / M3U8، وتداخل صوتي (ليس داخل الألبوم أبدًا)</li>
+              </ul>
+
+              <div class="player-bar">
+                <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div class="player-meta">
+                  <strong id="src-track">Dawn Over Kyoto (Remastered)</strong>
+                  <div class="muted" id="src-sub">Local Library · Gapless · WASAPI Exclusive</div>
+                </div>
+                <span class="engine-status" id="engine-status">4 DSP active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="preview-footnote">
+          تريد استكشاف التخطيط الكامل باللوحات؟ افتح <a href="../mockup.html">النموذج التفاعلي للواجهة ↗</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section section-border" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">لقطات · v0.2.0</span>
+          <h2>شاهده عمليًا.</h2>
+          <p>التطبيق الحقيقي ببيانات العرض المدمجة.</p>
+        </div>
+        <figure class="shot shot-hero">
+          <img src="../screenshots/1-start-page.png" alt="صفحة بداية Pulse بست بطاقات للمنصات" loading="lazy" width="1440" height="900" />
+          <figcaption><b>صفحة البداية.</b> اختر أين تستمع؛ ويستمر التشغيل أثناء التبديل.</figcaption>
+        </figure>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="../screenshots/2-local-library.png" alt="شبكة ألبومات المكتبة المحلية مع المقطع الحالي وقائمة الانتظار" loading="lazy" width="1440" height="900" />
+            <figcaption><b>المكتبة المحلية.</b> بلا فواصل، وReplayGain، وخرج مطابق للأصل، وبحث فوري.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../screenshots/3-equalizer.png" alt="معادل بإعدادات جاهزة ومنحنى ومنزلقات" loading="lazy" width="1440" height="900" />
+            <figcaption><b>المعادل.</b> 11 إعدادًا ومنحنى حي و10 نطاقات بهامش كافٍ.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../screenshots/4-my-server.png" alt="مساحة خادمي تشغّل ألبومًا من Navidrome" loading="lazy" width="1440" height="900" />
+            <figcaption><b>خادمي.</b> Jellyfin وNavidrome بالجودة الأصلية.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Grid -->
+    <section class="section section-border" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">بُني على 5 مراحل · ويندوز ولينكس</span>
+          <h2>محرك صوت لعشاق النقاء، واستماع يومي بلا عناء.</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <span class="card-tag">المرحلة 1 · المكتبة المحلية</span>
+            <h3>بحث FTS5 فوري وصوت مطابق للأصل</h3>
+            <p>
+              راقب عدة مجلدات بفحص متوازٍ سريع وبحث SQLite FTS5. يوفّر خيط صوت بـ Rust ‏(<code>symphonia</code> و<code>rubato</code> و<code>cpal</code>) تشغيلًا دقيقًا بلا فواصل وReplayGain ومعادلًا من 10 نطاقات وتداخلًا صوتيًا وخرج <strong>WASAPI الحصري</strong>.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">المرحلة 4 · خادمي</span>
+            <h3>Jellyfin وNavidrome بالجودة الأصلية</h3>
+            <p>
+              اربط خوادم Jellyfin أو المتوافقة مع Subsonic ‏(Navidrome وGonic وAirsonic) وشغّل مباشرة في محرك Rust الخاص بـ Pulse دون تحويل؛ وتعمل كلها: بلا فواصل والمعادل وReplayGain والخرج المطابق.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">المرحلة 2 · البث</span>
+            <h3>مساحة معزولة لكل خدمة</h3>
+            <p>
+              بدّل بين <strong>YouTube Music</strong> و<strong>Spotify</strong> (تحكم عبر Web API) و<strong>Apple Music</strong> و<strong>SoundCloud</strong>. لكل خدمة قائمتها ومشغّلها؛ يعمل مصدر واحد في كل مرة ولا يختلط الصوت أبدًا.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">المرحلة 3 · التخصيص</span>
+            <h3>سمات وتخطيطات ومشغّل مصغّر</h3>
+            <p>
+              اختر من 6 سمات (<em>Dark, OLED, Midnight, Slate, Warm, Light</em>)، وألوانًا من غلاف الألبوم، وخطوطًا مخصصة، و4 تخطيطات (<code>Ctrl+1..4</code>)، ولوحات قابلة للتحجيم، واختصارات قابلة للتغيير، و<strong>مشغّلًا مصغّرًا</strong> ظاهرًا دائمًا (<code>Ctrl+M</code>).
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">المرحلة 5 · ويندوز ولينكس</span>
+            <h3>تكامل أصلي على النظامين</h3>
+            <p>
+              لوحة الوسائط في ويندوز وأزرار شريط المهام ووضع WASAPI الحصري، مع دعم كامل لـ<strong>لينكس</strong> على Wayland وX11 بمشغّلات ويب <strong>WebKitGTK</strong> داخل لوحاتها، وتحكم <strong>MPRIS</strong>، وخرج PipeWire / PulseAudio / ALSA.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">الخصوصية أولًا</span>
+            <h3>بلا حساب. بلا إعلانات. بلا تتبّع.</h3>
+            <p>
+              واجهات API رسمية فقط؛ بلا استخراج غير مشروع ولا تجاوز DRM. تبقى الرموز وبيانات الدخول داخل <strong>خزنة بيانات اعتماد النظام</strong> ‏(Windows Credential Manager، أو KDE Wallet / GNOME Keyring على لينكس)، وتُجلب الأغلفة في Rust، وملفاتك للقراءة فقط.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Install Section -->
+    <section class="section section-border" id="install">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">التنزيل والتثبيت</span>
+          <h2>موسيقى في دقيقتين.</h2>
+          <p>جاهز على Windows 10/11 ولينكس 64 بت (KDE Plasma وGNOME وWayland وX11)، وmacOS لاحقًا.</p>
+        </div>
+
+        <div class="install-wrap">
+          <div class="download-banner">
+            <div>
+              <span class="card-tag">إصدار ويندوز الرسمي · v0.2.0</span>
+              <h3>Pulse Music Player لويندوز (64 بت)</h3>
+              <p>
+                مثبّت NSIS صغير لكل مستخدم بنحو 5 ميغابايت يعتمد على WebView2 في النظام. لا حاجة إلى كلمة مرور مسؤول.
+              </p>
+              <div class="download-meta">
+                <span><code>Pulse.Music.Player_0.2.0_x64-setup.exe</code></span>
+                <span>~5 MB</span>
+                <span>Windows 10 / 11 ‏64 بت</span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+              >
+                تنزيل المثبّت ↓
+              </a>
+              <a class="btn btn-glass btn-sm" href="install-guide.html">دليل تثبيت سهل من صفحة واحدة</a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/releases/tag/v0.2.0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                ملاحظات الإصدار على GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>1. انقر المثبّت مرتين</strong>
+              <span>إذا أظهر Windows SmartScreen رسالة زرقاء فانقر <em>مزيد من المعلومات ← التشغيل على أية حال</em> (إصدار مستقل غير موقّع).</span>
+            </div>
+            <div class="step-item">
+              <strong>2. ثبّته لمستخدمك</strong>
+              <span>انقر <em>التالي ← تثبيت ← إنهاء</em>. لا حاجة إلى صلاحيات مسؤول؛ ويُثبَّت WebView2 تلقائيًا إن كان ناقصًا.</span>
+            </div>
+            <div class="step-item">
+              <strong>3. أضِف موسيقى أو خادمًا</strong>
+              <span>افتح <em>Settings &amp; EQ</em> لإضافة مجلد، أو جرّب عرض Navidrome على <code>demo.navidrome.org</code>.</span>
+            </div>
+          </div>
+
+          <!-- Linux Support (Phase 5) -->
+          <div class="download-banner linux-banner" id="linux-install">
+            <div>
+              <span class="card-tag linux-tag">جديد · المرحلة 5: دعم لينكس</span>
+              <h3>Pulse Music Player للينكس (64 بت)</h3>
+              <p>
+                التطبيق نفسه على <strong>WebKitGTK</strong> مع لوحات ويب <code>gtk::Overlay</code>، ومفاتيح وسائط <strong>MPRIS</strong>، وخرج PipeWire / PulseAudio / ALSA، وتسجيل دخول عبر KDE Wallet / GNOME Keyring. الحزم: <code>.deb</code> و<code>.rpm</code> و<code>AppImage</code>، أو سكربت تثبيت واحد لـ Arch وغيرها.
+              </p>
+              <div class="download-meta">
+                <span><code>.deb</code> ‏(Ubuntu / Debian / Mint)</span>
+                <span><code>.rpm</code> ‏(Fedora / openSUSE)</span>
+                <span><code>AppImage</code> &middot; <code>scripts/install-linux.sh</code></span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                إصدارات GitHub ↗
+              </a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/blob/main/scripts/install-linux.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                عرض install-linux.sh ↗
+              </a>
+              <a class="btn btn-glass btn-sm" href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md" target="_blank" rel="noopener noreferrer">
+                دليل لينكس ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>لينكس: البناء من المصدر على أي توزيعة (يثبّت ما يلزم ثم يضيف Pulse إلى القائمة)</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;./scripts/install-linux.sh">نسخ</button>
+            </div>
+            <pre><code># Prerequisites: webkit2gtk-4.1, gtk3, alsa-lib, nodejs, npm, rust
+git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh          # re-run to update, or --uninstall to remove</code></pre>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>الخزنة وMPRIS</strong>
+              <span>تبقى تسجيلات الدخول في KDE Wallet أو GNOME Keyring؛ وتعمل أدوات الوسائط ومفاتيحها عبر MPRIS.</span>
+            </div>
+            <div class="step-item">
+              <strong>مشغّلات الويب داخل اللوحة</strong>
+              <span>تعمل YouTube Music وSoundCloud وApple Music عبر WebKitGTK داخل لوحاتها (صوت Apple المحمي على ويندوز فقط).</span>
+            </div>
+            <div class="step-item">
+              <strong>الصوت والتشخيص</strong>
+              <span>يستخدم PipeWire أو PulseAudio أو ALSA ‏(WASAPI الحصري على ويندوز فقط). شغّل <code>PULSE_WEB_CONSOLE=1 pulse-music-player</code> لفحص سجلات الويب.</span>
+            </div>
+          </div>
+
+          <div class="shortcut-strip">
+            <span><kbd>Space</kbd> تشغيل / إيقاف</span>
+            <span><kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd> السابق / التالي</span>
+            <span><kbd>←</kbd>/<kbd>→</kbd> تخطٍّ 5 ثوانٍ</span>
+            <span><kbd>Ctrl</kbd>+<kbd>F</kbd> بحث</span>
+            <span><kbd>Ctrl</kbd>+<kbd>M</kbd> مشغّل مصغّر</span>
+            <span><kbd>Ctrl</kbd>+<kbd>,</kbd> الإعدادات</span>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>للمطورين: بناء الحزم (NSIS لويندوز أو ‎.deb / .rpm / AppImage للينكس)</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;npm install&#10;npm run tauri build">نسخ</button>
+            </div>
+            <pre><code>git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+npm install
+npm run tauri build</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More Apps by Danny -->
+    <section class="section section-border" id="more-apps" aria-labelledby="more-apps-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">المزيد من Danny</span>
+          <h2 id="more-apps-title">تطبيقات أخرى من صنعي.</h2>
+          <p>تطبيقات وأدوات مكتبية مجانية ومفتوحة المصدر لويندوز ولينكس.</p>
+        </div>
+
+        <div class="more-grid">
+          <a class="more-card" href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">موسيقى · بث</span>
+            <h3>Pulse (إصدار البث)</h3>
+            <p>مشغّل مكتبي لـ YouTube Music ‏(API والويب) وSpotify وApple Music وSoundCloud على ويندوز ولينكس.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">نوتش</span>
+            <h3>Easy Notch</h3>
+            <p>نوتش لسطح المكتب على طراز Dynamic Island مع ساعة وطقس وتحكم بالوسائط ومؤقّت تركيز وملاحظات وحافظة ومازج صوت.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">الملفات</span>
+            <h3>Orbit File Manager</h3>
+            <p>مدير ملفات سريع بـ ‎.NET 10 لويندوز ولينكس، بسمات حيّة ومعاينة سريعة وأرشيفات وخزائن واتصالات SMB/SFTP.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">الملفات</span>
+            <h3>Easy File</h3>
+            <p>مدير ملفات للينكس بـ Rust + Tauri v2 مع 5 أنماط عرض وألواح مقسّمة وطرفية PTY وSMB/SFTP/WebDAV ومزامنة سحابية.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">ساعة</span>
+            <h3>Still</h3>
+            <p>ساعة مكتبية هادئة قابلة للتخصيص مع 16 إعدادًا و8 تخطيطات، منها تخطيط Flip القلّاب، لويندوز ولينكس.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">مراقبة النظام</span>
+            <h3>Prism Monitor</h3>
+            <p>أداة ظاهرة دائمًا تعرض FPS الألعاب وحرارة CPU وGPU وسرعة المراوح وبطاريات البلوتوث.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">شريط جانبي</span>
+            <h3>Sidestage</h3>
+            <p>تطبيقاتك المفضلة ومعاينات النوافذ المصغّرة مرتبة في شريط واحد على حافة الشاشة.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">محوّل</span>
+            <h3>FileWheel</h3>
+            <p>محوّل ملفات بعجلة سحب وإفلات للصور والصوت والفيديو والمستندات والأرشيفات.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Arch Linux</span>
+            <h3>ArchEasy</h3>
+            <p>متصفح برامج ومدير نظام بـ Rust + GTK 4 لـ Pacman وAUR وFlatpak وإصدارات GitHub والنسخ الاحتياطي.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">الطرفية</span>
+            <h3>Fastfetch Studio</h3>
+            <p>اضبط Fastfetch بنقرة واحدة: معاينة PTY حيّة، و5 مجموعات شائعة من المجتمع، وشعار PNG/SVG مخصّص مع تغيير حجمه، ونسخ احتياطية.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">مُشغّل</span>
+            <h3>Spotlight</h3>
+            <p>مُشغّل سريع للينكس بـ Rust + GTK 4 للتطبيقات والملفات وسجل الحافظة ومهام WASM والذكاء الاصطناعي المحلي.</p>
+            <span class="more-link">زيارة الموقع ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Pulse Music Player v0.2.0 · Tauri 2 + Rust + Svelte · مفتوح المصدر من Danny</span>
+      <div class="footer-links">
+        <a href="install-guide.html">دليل التثبيت</a>
+        <a href="../mockup.html">نموذج الواجهة</a>
+        <a href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">مستودع GitHub</a>
+        <a href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">كل المشاريع</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase 1 · Native Rust Engine": "المرحلة 1 · محرك Rust أصلي",
+ "FLAC 24-bit / 96 kHz": "FLAC 24-bit / 96 kHz",
+ "Multi-folder parallel incremental scanning with live folder watching, instant SQLite FTS5 accent-insensitive search, and sample-exact gapless playback through Rust (symphonia + rubato + cpal).": "فحص متوازٍ وتدريجي لعدة مجلدات مع مراقبة حية، وبحث فوري بـ SQLite FTS5 يتجاهل التشكيل، وتشغيل بلا فواصل بدقة العينة عبر Rust ‏(symphonia + rubato + cpal).",
+ "Read-only library scanning — your music files are never modified": "فحص للقراءة فقط؛ لا تُعدَّل ملفاتك أبدًا",
+ "Bit-perfect WASAPI exclusive output on Windows; PipeWire / PulseAudio / ALSA on Linux": "خرج WASAPI حصري مطابق للأصل على ويندوز؛ وPipeWire / PulseAudio / ALSA على لينكس",
+ "Playlists with M3U / M3U8 import & export, crossfade (never inside an album)": "قوائم تشغيل مع استيراد وتصدير M3U / M3U8، وتداخل صوتي (ليس داخل الألبوم أبدًا)",
+ "Phase 4 · My Server": "المرحلة 4 · خادمي",
+ "Original Quality Stream": "بث بالجودة الأصلية",
+ "Browse albums, artists, and playlists from your self-hosted Jellyfin, Navidrome, Gonic, or Airsonic server — streamed directly into Pulse’s Rust audio engine without transcoding.": "تصفّح الألبومات والفنانين والقوائم من خادم Jellyfin أو Navidrome أو Gonic أو Airsonic، تُبث مباشرة إلى محرك Rust في Pulse دون تحويل.",
+ "Gapless playback, ReplayGain, 10-band EQ & bit-perfect WASAPI (Windows) all apply": "تعمل هنا أيضًا: بلا فواصل وReplayGain والمعادل وWASAPI المطابق (ويندوز)",
+ "Separate server queue & player — automatically pauses local audio": "قائمة ومشغّل منفصلان للخادم؛ ويتوقف الصوت المحلي تلقائيًا",
+ "Credentials stored strictly in your OS credential store (Windows Credential Manager or Linux Secret Service)": "بيانات الدخول في خزنة النظام فقط (Windows Credential Manager أو Linux Secret Service)",
+ "Phase 2 · Streaming": "المرحلة 2 · البث",
+ "Official Web + Data API": "الويب الرسمي + Data API",
+ "Open the full YouTube Music website directly inside Pulse with your Google account, or browse your playlists, liked videos, and search driven by YouTube’s official player.": "افتح موقع YouTube Music كاملًا داخل Pulse بحساب Google، أو تصفّح قوائمك والفيديوهات المفضلة والبحث بمشغّل YouTube الرسمي.",
+ "Sign in straight away on the YouTube Music website section (Premium optional)": "سجّل الدخول فورًا في قسم موقع YouTube Music ‏(Premium اختياري)",
+ "Optional Google Cloud Desktop OAuth for API playlists, liked videos & search": "OAuth اختياري عبر Google Cloud للقوائم والمفضلات والبحث بـ API",
+ "Keeps playing in the bottom bar while you explore other sections": "يستمر التشغيل في الشريط السفلي وأنت تتصفح الأقسام الأخرى",
+ "Phase 2 · Web API": "المرحلة 2 · Web API",
+ "Spotify Connect Control": "تحكم عبر Spotify Connect",
+ "Browse your library and remote-control the Spotify app on your PC or phone using Spotify’s official Web API with a free one-time developer Client ID setup.": "تصفّح مكتبتك وتحكم عن بُعد بتطبيق Spotify على جهازك أو هاتفك عبر Web API الرسمية مع إعداد Client ID مجاني لمرة واحدة.",
+ "Uses official Web API + PKCE redirect (http://127.0.0.1:43821/callback)": "Web API رسمية + إعادة توجيه PKCE ‏(http://127.0.0.1:43821/callback)",
+ "Isolated Spotify queue and controls — never mixed with local audio": "قائمة Spotify وأدواته معزولة ولا تختلط بالصوت المحلي",
+ "Tokens stored only in your OS credential store (Windows Credential Manager / Linux Secret Service)": "الرموز في خزنة النظام فقط (Windows Credential Manager / Linux Secret Service)",
+ "Phase 2 · Web Player": "المرحلة 2 · مشغّل الويب",
+ "Official Apple Web Player": "مشغّل ويب Apple الرسمي",
+ "Listen to Apple Music inside its own dedicated Pulse section using Apple’s official web player — sign in directly on Apple’s own page so Pulse never sees your password.": "استمع إلى Apple Music في قسمها الخاص بمشغّل الويب الرسمي من Apple. تسجّل الدخول في صفحة Apple نفسها فلا يرى Pulse كلمة مرورك أبدًا.",
+ "Dedicated section with isolated WebView2 (Windows) / WebKitGTK overlay (Linux) session": "قسم مخصص بجلسة معزولة من WebView2 (ويندوز) / WebKitGTK (لينكس)",
+ "Sign in directly with your Apple Account (note: Apple protected audio playback is Windows-only)": "سجّل الدخول مباشرة بحساب Apple (الصوت المحمي على ويندوز فقط)",
+ "One-click sign-out clears saved webview data cleanly": "تسجيل الخروج بنقرة يمسح بيانات الويب المحفوظة",
+ "Phase 2 · Official Site": "المرحلة 2 · الموقع الرسمي",
+ "Web Section": "قسم ويب",
+ "Explore independent releases, remixes, and DJ sets inside SoundCloud’s dedicated Pulse section — free to listen immediately or sign in to access your likes.": "استكشف إصدارات مستقلة وريمكسات ومجموعات DJ في قسم SoundCloud داخل Pulse: استماع مجاني فورًا، أو سجّل الدخول لمفضلاتك.",
+ "No account required for browsing and playback": "لا حاجة إلى حساب للتصفح والتشغيل",
+ "Official SoundCloud website in its own conflict-free section": "موقع SoundCloud الرسمي في قسم خاص به",
+ "Fast switching back to Local Library or My Server anytime": "عودة سريعة إلى المكتبة المحلية أو خادمي في أي وقت",
+ "Copied!": "تم النسخ!"
+}</script>
+  <script src="../i18n.js"></script>
+  <script src="../app.js"></script>
+  <script src="../motion.js"></script>
+</body>
+</html>

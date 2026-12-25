@@ -1,0 +1,258 @@
+1 | Pulse Music Player — Reproductor de música personalizable en Rust + Tauri para Windows y Linux
+2 | Pulse Music Player — Reproductor de escritorio rápido y privado para Windows y Linux con Tauri 2, Rust y Svelte. Biblioteca local sin pérdidas, Jellyfin y Navidrome, YouTube Music, Spotify, Apple Music y SoundCloud.
+3 | Icono de Pulse Music Player
+5 | Estudio interactivo
+6 | Capturas
+7 | Funciones
+8 | Descargar
+9 | Guía de instalación
+10 | Más apps
+11 | Navegación principal
+13 | <1/> Windows 10/11 y Linux (Wayland / X11) · Tauri 2 + Rust + Svelte 5 · Fase 5: listo para Linux
+16 | Tu biblioteca local sin pérdidas, tus servidores <1>Jellyfin</1> y <2>Navidrome</2>, además de <3>YouTube Music</3>, <4>Spotify</4>, <5>Apple Music</5> y <6>SoundCloud</6>, en un único reproductor privado y muy personalizable en Rust para <7>Windows y Linux</7>, con audio sin pausas, ecualizador de 10 bandas y WASAPI bit-perfect en Windows.
+17 | Descargar para Windows (.exe · 5 MB)
+18 | Instalar en Linux (.deb / .rpm / Arch)
+19 | Guía de instalación paso a paso
+20 | Windows + Linux (WebKitGTK)
+21 | Sin pausas + ReplayGain + ecualizador de 10 bandas
+22 | WASAPI bit-perfect (Win) · PipeWire / ALSA
+23 | Jellyfin y Navidrome
+24 | MPRIS y teclas multimedia
+25 | Sin anuncios · Claves en el llavero del sistema
+26 | Vista previa interactiva
+27 | Seis fuentes. Seis temas. Audio puro en Rust.
+28 | Elige una fuente en la página de inicio, cambia entre los 6 temas o activa funciones del motor de audio para ver cómo se adapta Pulse Music Player.
+29 | Tema
+30 | Oscuro
+35 | Claro
+36 | Previsualizar temas
+41 | Opciones del motor de audio
+42 | Biblioteca local
+43 | FLAC, ALAC, MP3, Opus, WAV
+44 | Mi servidor
+46 | Web oficial + Data API
+48 | Control remoto por Web API
+50 | Reproductor web oficial
+52 | Sección con el sitio oficial
+53 | Fuentes de música
+54 | Fase 1 · Motor nativo en Rust
+56 | Biblioteca local
+57 | Análisis paralelo e incremental de varias carpetas con vigilancia en vivo, búsqueda instantánea SQLite FTS5 que ignora acentos y reproducción sin pausas exacta a la muestra mediante Rust (symphonia + rubato + cpal).
+58 | Análisis de solo lectura: tus archivos nunca se modifican
+59 | Salida exclusiva WASAPI bit-perfect para DAC USB
+60 | Listas con importación y exportación M3U / M3U8, fundido (nunca dentro de un álbum)
+64 | ¿Quieres explorar el diseño completo con paneles? Abre la <1>maqueta interactiva ↗</1>.
+65 | Capturas · v0.2.0
+66 | Míralo en acción.
+67 | La app real, con sus datos de demostración.
+68 | Página de inicio de Pulse con seis tarjetas de plataforma
+69 | <1>Página de inicio.</1> Elige dónde escuchar; la barra sigue sonando mientras cambias.
+70 | Cuadrícula de álbumes con la pista actual y la cola
+71 | <1>Biblioteca local.</1> Sin pausas, ReplayGain, salida bit-perfect y búsqueda instantánea.
+72 | Ecualizador con ajustes, curva de frecuencia y controles
+73 | <1>Ecualizador.</1> 11 ajustes, curva en vivo y 10 bandas con margen.
+74 | Espacio Mi servidor reproduciendo un álbum de Navidrome
+75 | <1>Mi servidor.</1> Jellyfin y Navidrome con calidad original.
+76 | Creado en 5 fases · Windows y Linux
+77 | Motor audiófilo para escuchar cada día sin esfuerzo.
+78 | Fase 1 · Biblioteca local
+79 | Búsqueda FTS5 instantánea y audio bit-perfect
+80 | Vigila varias carpetas con análisis paralelo rápido y búsqueda SQLite FTS5. Un hilo de audio en Rust (<1>symphonia</1>, <2>rubato</2>, <3>cpal</3>) ofrece reproducción sin pausas exacta, ReplayGain, ecualizador de 10 bandas, fundido y salida <4>WASAPI exclusiva</4>.
+81 | Fase 4 · Mi servidor
+82 | Jellyfin y Navidrome con calidad original
+83 | Conecta servidores Jellyfin o compatibles con Subsonic (Navidrome, Gonic, Airsonic) y reproduce directamente en el motor Rust de Pulse sin transcodificar: sin pausas, ecualizador, ReplayGain y bit-perfect funcionan.
+84 | Fase 2 · Streaming
+85 | Un espacio propio para cada servicio
+86 | Cambia entre <1>YouTube Music</1>, <2>Spotify</2> (control remoto por Web API), <3>Apple Music</3> y <4>SoundCloud</4>. Cada servicio tiene su cola y su reproductor: suena una sola fuente a la vez y el audio nunca se mezcla.
+87 | Fase 3 · Personalización
+88 | Temas, diseños y minirreproductor
+89 | Elige entre 6 temas (<1>Dark, OLED, Midnight, Slate, Warm, Light</1>), acentos según la carátula, fuentes propias, 4 diseños (<2>Ctrl+1..4</2>), paneles ajustables, atajos reasignables y un <3>minirreproductor</3> siempre visible (<4>Ctrl+M</4>).
+90 | Fase 5 · Windows y Linux
+91 | Integración nativa en ambos escritorios
+92 | Panel multimedia de Windows, botones en la barra de tareas y WASAPI exclusivo, además de soporte completo para <1>Linux</1> en Wayland y X11 con reproductores web <2>WebKitGTK</2> dentro de su panel, controles <3>MPRIS</3> y salida PipeWire / PulseAudio / ALSA.
+93 | Primero, la privacidad
+94 | Sin cuenta. Sin anuncios. Sin rastreo.
+95 | Solo API oficiales: nada de scraping ni saltarse el DRM. Los tokens y claves se quedan en el <1>almacén de credenciales del sistema</1> (Windows Credential Manager, o KDE Wallet / GNOME Keyring en Linux), las carátulas se obtienen en Rust y tus archivos son de solo lectura.
+96 | Descargar e instalar
+97 | Sonando en 2 minutos.
+98 | Listo en Windows 10/11 y Linux de 64 bits (KDE Plasma, GNOME, Wayland y X11); macOS será el siguiente.
+99 | Versión oficial para Windows · v0.2.0
+100 | Pulse Music Player para Windows (64 bits)
+101 | Instalador NSIS por usuario de unos 5 MB que usa el WebView2 del sistema. No pide contraseña de administrador.
+103 | Windows 10 / 11 de 64 bits
+104 | Descargar instalador ↓
+105 | Guía sencilla de una página
+106 | Notas de la versión en GitHub ↗
+107 | 1. Doble clic en el instalador
+108 | Si Windows SmartScreen muestra un aviso azul, haz clic en <1>Más información → Ejecutar de todas formas</1> (versión independiente sin firma).
+109 | 2. Instala para tu usuario
+110 | Haz clic en <1>Siguiente → Instalar → Finalizar</1>. No hace falta ser administrador; WebView2 se instala solo si falta.
+111 | 3. Añade música o servidor
+112 | Abre <1>Settings & EQ</1> para añadir una carpeta, o prueba la demo de Navidrome en <2>demo.navidrome.org</2>.
+113 | Nuevo · Fase 5: compatibilidad con Linux
+114 | Pulse Music Player para Linux (64 bits)
+115 | La misma app sobre <1>WebKitGTK</1> con paneles web <2>gtk::Overlay</2>, teclas <3>MPRIS</3>, salida PipeWire / PulseAudio / ALSA y sesiones en KDE Wallet / GNOME Keyring. Paquetes: <4>.deb</4>, <5>.rpm</5>, <6>AppImage</6>, o un script de instalación para Arch y otras.
+116 | <1>.deb</1> (Ubuntu / Debian / Mint)
+117 | <1>.rpm</1> (Fedora / openSUSE)
+118 | Versiones en GitHub ↗
+119 | Ver install-linux.sh ↗
+120 | Guía para Linux ↗
+121 | Linux: compilar desde el código en cualquier distribución (instala lo necesario y añade Pulse al menú)
+122 | Copiar
+123 | Llavero y MPRIS
+124 | Las sesiones se guardan en KDE Wallet o GNOME Keyring; los widgets y teclas multimedia funcionan con MPRIS.
+125 | Reproductores web en el panel
+126 | YouTube Music, SoundCloud y Apple Music funcionan con WebKitGTK en su panel (el audio protegido de Apple es solo para Windows).
+127 | Audio y diagnóstico
+128 | Usa PipeWire, PulseAudio o ALSA (WASAPI exclusivo solo en Windows). Ejecuta <1>PULSE_WEB_CONSOLE=1 pulse-music-player</1> para ver los registros web.
+129 | <1>Space</1> Reproducir / pausar
+130 | <1>Ctrl</1>+<2>←</2>/<3>→</3> Anterior / siguiente
+131 | <1>←</1>/<2>→</2> Saltar 5 s
+132 | <1>Ctrl</1>+<2>F</2> Buscar
+133 | <1>Ctrl</1>+<2>M</2> Minirreproductor
+134 | <1>Ctrl</1>+<2>,</2> Ajustes
+135 | Para desarrolladores: crear paquetes (NSIS de Windows o .deb / .rpm / AppImage de Linux)
+136 | Más de Danny
+137 | Otras apps que he creado.
+138 | Apps y utilidades de escritorio gratuitas y de código abierto para Windows y Linux.
+139 | Música · Streaming
+140 | Pulse (edición streaming)
+141 | Reproductor de escritorio para YouTube Music (API y web), Spotify, Apple Music y SoundCloud en Windows y Linux.
+142 | Visitar el sitio ↗
+143 | Notch
+145 | Notch de escritorio al estilo Dynamic Island con reloj, tiempo, controles multimedia, temporizador, notas, portapapeles y mezclador.
+146 | Archivos
+148 | Gestor de archivos rápido en .NET 10 para Windows y Linux, con temas en vivo, vista previa rápida, archivos comprimidos, cajas fuertes y montajes SMB/SFTP.
+150 | Gestor de archivos para Linux en Rust + Tauri v2 con 5 vistas, paneles divididos, terminal PTY, SMB/SFTP/WebDAV y sincronización en la nube.
+151 | Reloj
+153 | Widget de reloj discreto y personalizable con 16 ajustes y 8 diseños, incluido el de láminas Flip, para Windows y Linux.
+154 | Monitorización
+156 | Widget siempre visible con FPS del juego, temperatura de CPU y GPU, velocidad de ventiladores y batería Bluetooth.
+157 | Barra lateral
+159 | Tus apps favoritas y vistas previas de ventanas minimizadas, ordenadas en una barra lateral.
+160 | Conversor
+162 | Conversor de archivos con rueda de arrastrar y soltar para imágenes, audio, vídeo, documentos y archivos comprimidos.
+165 | Explorador de software y gestor del sistema en Rust + GTK 4 para Pacman, AUR, Flatpak, compilaciones de GitHub y copias de seguridad.
+166 | Terminal
+168 | Configura Fastfetch con un clic: vista previa PTY en vivo, 5 colecciones populares de la comunidad, logotipos PNG/SVG propios con cambio de tamaño y copias de seguridad.
+169 | Lanzador
+171 | Lanzador rápido para Linux en Rust + GTK 4: apps, archivos, historial del portapapeles, flujos WASM e IA local.
+172 | Pulse Music Player v0.2.0 · Tauri 2 + Rust + Svelte · Código abierto, por Danny
+173 | Maqueta de la interfaz
+174 | Repositorio en GitHub
+175 | Todos los proyectos
+176 | Cómo instalar Pulse Music Player
+178 | Tu música, tu servidor, YouTube Music, Spotify, Apple Music y SoundCloud: un solo reproductor.
+179 | Necesitas: Windows 10/11 o Linux de 64 bits (KDE / GNOME, Wayland o X11) · unos 2 minutos · <1>¿Usas Linux? Ve a los pasos para Linux ↓</1>
+180 | Consigue el instalador
+181 | Busca el <1>instalador de Pulse Music Player</1> (el archivo que termina en <2>x64-setup.exe</2>, unos 5 MB) junto a esta guía o descárgalo en <3>la página de versiones</3>.
+182 | Haz doble clic
+183 | Si ves esta ventana azul, no te preocupes. Aparece con apps de desarrolladores pequeños sin certificado de firma de pago:
+184 | <1>Windows protegió su PC</1>Microsoft Defender SmartScreen impidió el inicio de una aplicación desconocida… <2><3>Más información</3><4>No ejecutar</4></2>
+185 | Haz clic en <1>Más información</1>.
+186 | Haz clic en <1>Ejecutar de todas formas</1>.
+187 | Hazlo solo con un archivo de alguien en quien confíes.
+188 | Instalar
+189 | Haz clic en <1>Siguiente</1> y luego en <2>Instalar</2>. <3>No hace falta contraseña de administrador</3>, porque Pulse se instala solo para tu cuenta de Windows. Si falta WebView2 de Microsoft (raro), el instalador lo descarga.
+190 | Deja marcado <1>Run Pulse Music Player</1> y haz clic en <2>Finalizar</2>.
+191 | Elige dónde escuchar
+192 | Pulse se abre en su página de inicio (mira bailar el logotipo). Haz clic en una tarjeta:
+193 | <1/>Biblioteca local
+194 | Los archivos de música de tu PC. No hace falta nada más.
+195 | <1/>Mi servidor
+196 | Tu servidor Jellyfin o Navidrome.
+198 | Inicia sesión con Google. Premium es opcional.
+200 | Requiere Premium y una configuración única (más abajo).
+202 | Inicia sesión con tu cuenta de Apple.
+204 | Gratis. Inicia sesión para ver tus favoritos.
+205 | La barra inferior sigue sonando mientras cambias. Haz clic en <1>Switch platform</1> o en el logotipo para volver aquí.
+206 | Añade tu música
+207 | Haz clic en <1>Settings & EQ</1> (abajo a la izquierda).
+208 | En <1>Music folders</1>, haz clic en <2>＋ Add folder</2> y elige tu carpeta.
+209 | Espera al análisis. Tus álbumes aparecen con sus carátulas.
+210 | Las canciones nuevas que copies en esa carpeta aparecen solas.
+211 | Disfruta
+212 | Reproducir / pausar
+213 | Pista siguiente / anterior
+214 | Saltar 5 segundos
+215 | Buscar
+216 | Minirreproductor siempre visible
+217 | Las teclas multimedia del teclado también funcionan. En <1>Settings</1> puedes cambiar temas, colores, fuentes, el ecualizador y todos los atajos.
+218 | Conectar servicios
+219 | Abre <1>YouTube Music</1>, luego <2>YouTube Music website</2> en la barra lateral, y haz clic en <3>Sign in</3> en el sitio. (Las páginas Playlists, Liked y Search necesitan una configuración única de Google Cloud que la app explica. La página web funciona al instante.)
+220 | Apple Music y SoundCloud
+221 | Abre la tarjeta y haz clic en <1>Sign in</1> en el sitio. Escribes la contraseña en la página de Apple o SoundCloud. Pulse nunca la ve.
+222 | Mi servidor (Jellyfin / Navidrome)
+223 | Elige el tipo de servidor, escribe su dirección (p. ej. <1>http://192.168.1.10:4533</1>), usuario y contraseña, y haz clic en <2>Connect</2>. ¿No tienes servidor? Prueba la demo: <3>https://demo.navidrome.org</3>, usuario <4>demo</4>, contraseña <5>demo</5>.
+224 | Spotify (solo Premium)
+225 | Entra en el <1>Spotify Developer Dashboard</1> e inicia sesión.
+226 | Haz clic en <1>Create app</1> (cualquier nombre, p. ej. "Pulse (personal)").
+227 | Añade exactamente la Redirect URI <1>http://127.0.0.1:43821/callback</1>.
+228 | Marca <1>Web API</1>, acepta las condiciones, guarda y copia el <2>Client ID</2>.
+229 | En Pulse, abre <1>Spotify → Advanced: Client ID</1>, pégalo, haz clic en <2>Use this ID</2> y luego en <3>Sign in with Spotify</3>.
+230 | Mantén abierta la app de Spotify en tu PC o móvil. Pulse la controla.
+231 | Instalar en Linux
+232 | Linux de 64 bits con GNOME, KDE Plasma, Cinnamon o Xfce (Wayland o X11): Ubuntu 22.04, Debian 12, Fedora 39 o posterior. Descarga <1>un</1> archivo de <2>la última versión</2>:
+233 | Ubuntu, Debian, Mint, Pop!_OS: el <1>.deb</1>
+234 | Haz doble clic en el archivo que termina en <1>_amd64.deb</1> y pulsa <2>Install</2>. O en una terminal:
+235 | Abre <1>Pulse Music Player</1> desde el menú. Para actualizar, instala igual un <2>.deb</2> más nuevo.
+236 | Fedora, openSUSE: el <1>.rpm</1>
+237 | Haz doble clic en el archivo que termina en <1>.x86_64.rpm</1>, o bien:
+238 | Cualquier otro Linux (Arch, Manjaro…): el <1>AppImage</1>
+239 | Un archivo, sin instalar nada, sin contraseña. Clic derecho → <1>Properties → Permissions → Allow executing file as program</1>, y doble clic. O bien:
+240 | ¿No arranca y menciona <1>libfuse.so.2</1>? Instala FUSE 2: <2>sudo apt install libfuse2</2> (Ubuntu 24.04+: <3>libfuse2t64</3>), <4>sudo dnf install fuse fuse-libs</4> o <5>sudo pacman -S fuse2</5>. O ejecútalo con <6>--appimage-extract-and-run</6>.
+241 | ¿Lo quieres en el menú de apps? <1>Gear Lever</1> (Flathub) o <2>AppImageLauncher</2> lo añaden por ti.
+242 | O compílalo tú (cualquier distribución)
+243 | Instala <1>git</1> (por ejemplo <2>sudo apt install git</2>, <3>sudo dnf install git</3> o <4>sudo pacman -S git</4>) y después:
+244 | En Debian, Ubuntu, Mint, Fedora, openSUSE, Arch, Alpine, Void y derivadas, el script instala las bibliotecas necesarias (pide la contraseña una vez), además de Rust y Node.js si hacen falta, compila Pulse y lo añade al menú. La primera compilación tarda de 5 a 15 minutos. Vuelve a ejecutarlo tras <1>git pull</1> para actualizar, o con <2>--uninstall</2> para quitarlo. Paso a paso: <3>la guía de Linux</3>.
+245 | Qué cambia en Linux
+246 | Las sesiones se guardan en <1>GNOME Keyring</1> o <2>KDE Wallet</2>. La primera vez, el escritorio puede pedirte crearlo o desbloquearlo.
+247 | Las teclas multimedia y el widget del escritorio funcionan (MPRIS).
+248 | El sonido pasa por PipeWire, PulseAudio o ALSA, con ecualizador, nivelado y fundido. El modo bit-perfect y los botones de la barra de tareas son solo de Windows.
+249 | El audio protegido de Apple Music quizá no suene dentro de Pulse en Linux. Explorar e iniciar sesión sí funcionan.
+250 | Tu biblioteca y ajustes están en <1>~/.local/share/com.resonance.player</1> y <2>~/.config/com.resonance.player</2>.
+251 | La ventana está en blanco, en negro o parpadea (a menudo con NVIDIA)
+252 | Inicia Pulse con <1>WEBKIT_DISABLE_DMABUF_RENDERER=1 pulse-music-player</1>. Si se arregla, añade la misma variable al comando del menú.
+253 | ¿Cómo lo desinstalo en Linux?
+254 | <1>.deb:</1> <2>sudo apt remove pulse-music-player</2>. <3>.rpm:</3> <4>sudo dnf remove pulse-music-player</4> (openSUSE: <5>sudo zypper remove pulse-music-player</5>). <6>AppImage:</6> borra el archivo. <7>Compilado desde el código:</7> <8>scripts/install-linux.sh --uninstall</8>.
+255 | Todos los detalles (requisitos, actualización, instalación silenciosa, ubicación de datos, problemas, compilación): <1>la guía de instalación completa</1>.
+256 | Ayuda
+257 | No encuentro Pulse después de instalarlo
+258 | Pulsa la tecla <1>Windows</1>, escribe <2>Pulse</2> y pulsa <3>Enter</3>. Clic derecho para <4>Anclar a la barra de tareas</4>.
+259 | No hay sonido
+260 | Revisa el control de volumen (abajo a la derecha) y <1>Settings → Output</1>. Desactiva <2>Bit-perfect output</2> si otra app necesita los altavoces.
+261 | Una sección web está en blanco
+262 | Comprueba la conexión, haz clic en <1>Sign out</1> en esa sección (borra sus datos guardados) y vuelve a iniciar sesión.
+263 | ¿Cómo lo desinstalo?
+264 | <1>Settings → Apps → Installed apps → Pulse Music Player → ⋯ → Uninstall</1>. La lista de la biblioteca y los ajustes se conservan en <2>%LOCALAPPDATA%\com.resonance.player</2> y <3>%APPDATA%\com.resonance.player</3>. Bórralos también para eliminarlo todo.
+265 | Sin cuenta, sin anuncios, sin rastreo. Tus sesiones se quedan en tu PC.<1/> <2>github.com/danny19862025/pulse-music-player</2>
+266 | Salida WASAPI exclusiva bit-perfect en Windows; PipeWire / PulseAudio / ALSA en Linux
+267 | Calidad original
+268 | Explora álbumes, artistas y listas de tu servidor Jellyfin, Navidrome, Gonic o Airsonic, reproducidos directamente en el motor Rust de Pulse sin transcodificar.
+269 | Sin pausas, ReplayGain, ecualizador de 10 bandas y WASAPI bit-perfect (Windows) disponibles
+270 | Cola y reproductor propios: pausa el audio local automáticamente
+271 | Credenciales solo en el almacén del sistema (Windows Credential Manager o Linux Secret Service)
+272 | Web oficial + Data API
+273 | Abre el sitio completo de YouTube Music dentro de Pulse con tu cuenta de Google, o explora tus listas, vídeos que te gustan y búsquedas con el reproductor oficial de YouTube.
+274 | Inicia sesión al instante en la sección web de YouTube Music (Premium opcional)
+275 | OAuth opcional de Google Cloud para listas, favoritos y búsqueda por API
+276 | Sigue sonando en la barra inferior mientras exploras
+277 | Fase 2 · Web API
+278 | Control con Spotify Connect
+279 | Explora tu biblioteca y controla a distancia la app de Spotify de tu PC o móvil con la Web API oficial y un Client ID gratuito que se crea una vez.
+280 | Web API oficial + redirección PKCE (http://127.0.0.1:43821/callback)
+281 | Cola y controles de Spotify aislados, nunca mezclados con el audio local
+282 | Tokens solo en el almacén del sistema (Windows Credential Manager / Linux Secret Service)
+283 | Fase 2 · Reproductor web
+284 | Reproductor web oficial de Apple
+285 | Escucha Apple Music en su propia sección con el reproductor web oficial de Apple. Inicias sesión en la página de Apple y Pulse nunca ve tu contraseña.
+286 | Sección propia con sesión aislada de WebView2 (Windows) / WebKitGTK (Linux)
+287 | Inicia sesión con tu cuenta de Apple (el audio protegido es solo para Windows)
+288 | Cerrar sesión con un clic borra los datos web guardados
+289 | Fase 2 · Sitio oficial
+290 | Sección web
+291 | Descubre lanzamientos independientes, remezclas y sets de DJ en la sección de SoundCloud: gratis al instante, o inicia sesión para ver tus favoritos.
+292 | No hace falta cuenta para explorar y escuchar
+293 | Sitio oficial de SoundCloud en su propia sección
+294 | Vuelve rápido a la biblioteca local o a Mi servidor cuando quieras
+295 | ¡Copiado!

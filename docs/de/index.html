@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Music Player — Anpassbarer Musikplayer mit Rust + Tauri für Windows und Linux</title>
+  <meta
+    name="description"
+    content="Pulse Music Player — Schneller, privater Musikplayer für Windows und Linux mit Tauri 2, Rust und Svelte. Verlustfreie lokale Bibliothek, Jellyfin und Navidrome, YouTube Music, Spotify, Apple Music und SoundCloud."
+  />
+  <meta name="theme-color" content="#0b0b0f" />
+  <link rel="icon" type="image/svg+xml" href="../assets/pulse-icon.svg" />
+  <link rel="canonical" href="https://danny19862025.github.io/pulse-music-player/de/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/pulse-music-player/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/pulse-music-player/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/pulse-music-player/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/pulse-music-player/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/pulse-music-player/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/pulse-music-player/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/pulse-music-player/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/pulse-music-player/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/pulse-music-player/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../lang.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <img src="../assets/pulse-icon.svg" alt="Symbol von Pulse Music Player" width="32" height="32" />
+        <span>Pulse Music Player</span>
+        <span class="version-pill">v0.2.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Hauptnavigation">
+        <a href="#preview">Interaktives Studio</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#features">Funktionen</a>
+        <a href="#install">Herunterladen</a>
+        <a href="install-guide.html">Installationsanleitung</a>
+        <a href="#more-apps">Weitere Apps</a>
+      </nav>
+      <div class="nav-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Deutsch</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de" aria-current="true">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="btn btn-glass btn-sm" href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+        >
+          Herunterladen
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-kicker">
+          <span class="pulse-dot"></span> Windows 10/11 und Linux (Wayland / X11) · Tauri 2 + Rust + Svelte 5 · Phase 5: bereit für Linux
+        </div>
+
+        <h1 class="hero-title">
+          <span class="dancing-word" aria-label="Pulse">
+            <span>P</span><span>u</span><span>l</span><span>s</span><span>e</span>
+          </span>
+          <span class="gradient-text">Music Player</span>
+        </h1>
+
+        <p class="hero-sub">
+          Deine verlustfreie lokale Bibliothek, deine <strong>Jellyfin</strong>- und <strong>Navidrome</strong>-Server sowie <strong>YouTube Music</strong>, <strong>Spotify</strong>, <strong>Apple Music</strong> und <strong>SoundCloud</strong> in einem privaten, weitgehend anpassbaren Rust-Player für <strong>Windows und Linux</strong>, mit lückenloser Wiedergabe, 10-Band-EQ und bitgenauem WASAPI unter Windows.
+        </p>
+
+        <div class="hero-cta">
+          <a
+            class="btn btn-primary btn-lg"
+            href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+          >
+            Für Windows herunterladen (.exe · 5 MB)
+          </a>
+          <a class="btn btn-glass btn-lg" href="#linux-install">Unter Linux installieren (.deb / .rpm / Arch)</a>
+          <a class="btn btn-glass btn-lg" href="install-guide.html">Schritt-für-Schritt-Anleitung</a>
+        </div>
+
+        <div class="platform-strip">
+          <span class="chip accent">Windows + Linux (WebKitGTK)</span>
+          <span class="chip accent">Lückenlos + ReplayGain + 10-Band-EQ</span>
+          <span class="chip">Bitgenaues WASAPI (Win) · PipeWire / ALSA</span>
+          <span class="chip">Jellyfin und Navidrome</span>
+          <span class="chip">MPRIS und Medientasten</span>
+          <span class="chip">Keine Werbung · Zugangsdaten im System-Schlüsselbund</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Theme & Source Studio -->
+    <section class="section" id="preview">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Interaktive Vorschau</span>
+          <h2>Sechs Quellen. Sechs Themes. Reiner Rust-Klang.</h2>
+          <p>
+            Wähle auf der Startseite eine Quelle, wechsle zwischen allen 6 Themes oder schalte Funktionen der Audio-Engine um und sieh, wie sich Pulse Music Player anpasst.
+          </p>
+        </div>
+
+        <div class="studio-shell" id="studio-shell" data-theme="dark">
+          <div class="studio-topbar">
+            <div class="theme-switcher" role="group" aria-label="Themes ansehen">
+              <span class="bar-label">Theme</span>
+              <button class="theme-btn active" type="button" data-theme="dark">Dunkel</button>
+              <button class="theme-btn" type="button" data-theme="oled">OLED</button>
+              <button class="theme-btn" type="button" data-theme="midnight">Midnight</button>
+              <button class="theme-btn" type="button" data-theme="slate">Slate</button>
+              <button class="theme-btn" type="button" data-theme="warm">Warm</button>
+              <button class="theme-btn" type="button" data-theme="light">Hell</button>
+            </div>
+            <div class="dsp-toggles" role="group" aria-label="Schalter der Audio-Engine">
+              <button class="dsp-pill active" type="button" data-dsp="wasapi">WASAPI Exclusive</button>
+              <button class="dsp-pill active" type="button" data-dsp="gapless">Gapless</button>
+              <button class="dsp-pill active" type="button" data-dsp="replaygain">ReplayGain</button>
+              <button class="dsp-pill active" type="button" data-dsp="eq">10-Band EQ</button>
+            </div>
+          </div>
+
+          <div class="studio-body">
+            <div class="source-grid" role="tablist" aria-label="Musikquellen">
+              <button class="source-card active" type="button" data-source="local" style="--src-accent:#ff6b4a">
+                <span class="source-dot"></span>
+                <strong>Lokale Bibliothek</strong>
+                <small>FLAC, ALAC, MP3, Opus, WAV</small>
+              </button>
+              <button class="source-card" type="button" data-source="server" style="--src-accent:#8b5cf6">
+                <span class="source-dot"></span>
+                <strong>Mein Server</strong>
+                <small>Jellyfin und Navidrome</small>
+              </button>
+              <button class="source-card" type="button" data-source="youtube" style="--src-accent:#ff2d55">
+                <span class="source-dot"></span>
+                <strong>YouTube Music</strong>
+                <small>Offizielles Web + Data API</small>
+              </button>
+              <button class="source-card" type="button" data-source="spotify" style="--src-accent:#1db954">
+                <span class="source-dot"></span>
+                <strong>Spotify</strong>
+                <small>Fernsteuerung per Web API</small>
+              </button>
+              <button class="source-card" type="button" data-source="apple" style="--src-accent:#fa233b">
+                <span class="source-dot"></span>
+                <strong>Apple Music</strong>
+                <small>Offizieller Webplayer</small>
+              </button>
+              <button class="source-card" type="button" data-source="soundcloud" style="--src-accent:#ff5500">
+                <span class="source-dot"></span>
+                <strong>SoundCloud</strong>
+                <small>Bereich mit offizieller Website</small>
+              </button>
+            </div>
+
+            <div class="detail-pane" id="detail-pane">
+              <div class="detail-head">
+                <span class="detail-badge" id="src-badge">Phase 1 · Native Rust-Engine</span>
+                <span class="detail-format" id="src-format">FLAC 24-bit / 96 kHz</span>
+              </div>
+              <h3 id="src-title">Lokale Bibliothek</h3>
+              <p id="src-desc">
+                Paralleles, schrittweises Einlesen mehrerer Ordner mit Live-Überwachung, sofortige SQLite-FTS5-Suche ohne Rücksicht auf Akzente und samplegenaue lückenlose Wiedergabe über Rust (symphonia + rubato + cpal).
+              </p>
+              <ul class="detail-list" id="src-bullets">
+                <li>Nur lesendes Einlesen: Deine Musikdateien werden nie verändert</li>
+                <li>Bitgenaue exklusive WASAPI-Ausgabe für USB-DACs</li>
+                <li>Playlists mit M3U / M3U8-Import und -Export, Überblendung (nie innerhalb eines Albums)</li>
+              </ul>
+
+              <div class="player-bar">
+                <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div class="player-meta">
+                  <strong id="src-track">Dawn Over Kyoto (Remastered)</strong>
+                  <div class="muted" id="src-sub">Local Library · Gapless · WASAPI Exclusive</div>
+                </div>
+                <span class="engine-status" id="engine-status">4 DSP active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="preview-footnote">
+          Du willst das ganze Layout erkunden? Öffne das <a href="../mockup.html">interaktive UI-Modell ↗</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section section-border" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Screenshots · v0.2.0</span>
+          <h2>Sieh es in Aktion.</h2>
+          <p>Die echte App mit ihren eingebauten Demodaten.</p>
+        </div>
+        <figure class="shot shot-hero">
+          <img src="../screenshots/1-start-page.png" alt="Startseite von Pulse mit sechs Plattformkarten" loading="lazy" width="1440" height="900" />
+          <figcaption><b>Startseite.</b> Wähle, wo du hörst; die Wiedergabe läuft beim Wechseln weiter.</figcaption>
+        </figure>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="../screenshots/2-local-library.png" alt="Albumraster der lokalen Bibliothek mit aktuellem Titel und Warteschlange" loading="lazy" width="1440" height="900" />
+            <figcaption><b>Lokale Bibliothek.</b> Lückenlos, ReplayGain, bitgenaue Ausgabe und Sofortsuche.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../screenshots/3-equalizer.png" alt="Equalizer mit Voreinstellungen, Kurve und Reglern" loading="lazy" width="1440" height="900" />
+            <figcaption><b>Equalizer.</b> 11 Voreinstellungen, eine Live-Kurve und 10 Bänder mit Reserve.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../screenshots/4-my-server.png" alt="Bereich Mein Server spielt ein Album von Navidrome" loading="lazy" width="1440" height="900" />
+            <figcaption><b>Mein Server.</b> Jellyfin und Navidrome in Originalqualität.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Grid -->
+    <section class="section section-border" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">In 5 Phasen gebaut · Windows und Linux</span>
+          <h2>Audiophile Engine für müheloses Hören im Alltag.</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <span class="card-tag">Phase 1 · Lokale Bibliothek</span>
+            <h3>Sofortige FTS5-Suche und bitgenauer Klang</h3>
+            <p>
+              Überwache mehrere Ordner mit schnellem parallelem Einlesen und SQLite-FTS5-Suche. Ein Rust-Audiothread (<code>symphonia</code>, <code>rubato</code>, <code>cpal</code>) liefert samplegenaue Übergänge, ReplayGain, 10-Band-EQ, Überblendung und <strong>exklusives WASAPI</strong>.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Phase 4 · Mein Server</span>
+            <h3>Jellyfin und Navidrome in Originalqualität</h3>
+            <p>
+              Verbinde Jellyfin oder Subsonic-kompatible Server (Navidrome, Gonic, Airsonic) und höre ohne Umwandlung direkt über die Rust-Engine von Pulse. Lückenlos, EQ, ReplayGain und bitgenaue Ausgabe funktionieren alle.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Phase 2 · Streaming</span>
+            <h3>Eigener Bereich für jeden Dienst</h3>
+            <p>
+              Wechsle zwischen <strong>YouTube Music</strong>, <strong>Spotify</strong> (Fernsteuerung per Web API), <strong>Apple Music</strong> und <strong>SoundCloud</strong>. Jeder Dienst hat eigene Warteschlange und eigenen Player: Es spielt immer nur eine Quelle, nichts wird vermischt.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Phase 3 · Anpassung</span>
+            <h3>Themes, Layouts und Mini-Player</h3>
+            <p>
+              6 Themes (<em>Dark, OLED, Midnight, Slate, Warm, Light</em>), Akzentfarben aus dem Albumcover, eigene Schriften, 4 Layouts (<code>Ctrl+1..4</code>), anpassbare Bereiche, frei belegbare Kürzel und ein <strong>Mini-Player</strong> im Vordergrund (<code>Ctrl+M</code>).
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Phase 5 · Windows und Linux</span>
+            <h3>Überall nativ eingebunden</h3>
+            <p>
+              Medienanzeige und Taskleistentasten von Windows, exklusives WASAPI, dazu volle <strong>Linux</strong>-Unterstützung unter Wayland und X11 mit <strong>WebKitGTK</strong>-Webplayern im eigenen Bereich, <strong>MPRIS</strong>-Steuerung und Ausgabe über PipeWire / PulseAudio / ALSA.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Privatsphäre zuerst</span>
+            <h3>Kein Konto. Keine Werbung. Kein Tracking.</h3>
+            <p>
+              Nur offizielle APIs, kein Scraping, keine DRM-Umgehung. Tokens und Zugangsdaten bleiben im <strong>Anmeldespeicher des Systems</strong> (Windows Credential Manager oder KDE Wallet / GNOME Keyring unter Linux), Cover holt Rust, und deine Dateien werden nur gelesen.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Install Section -->
+    <section class="section section-border" id="install">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Download und Installation</span>
+          <h2>In 2 Minuten läuft Musik.</h2>
+          <p>Bereit für Windows 10/11 und 64-Bit-Linux (KDE Plasma, GNOME, Wayland und X11); macOS folgt.</p>
+        </div>
+
+        <div class="install-wrap">
+          <div class="download-banner">
+            <div>
+              <span class="card-tag">Offizielle Windows-Version · v0.2.0</span>
+              <h3>Pulse Music Player für Windows (64 Bit)</h3>
+              <p>
+                Kleiner NSIS-Installer pro Benutzer mit etwa 5 MB, nutzt WebView2 des Systems. Kein Administratorkennwort nötig.
+              </p>
+              <div class="download-meta">
+                <span><code>Pulse.Music.Player_0.2.0_x64-setup.exe</code></span>
+                <span>~5 MB</span>
+                <span>Windows 10 / 11 64 Bit</span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+              >
+                Installer herunterladen ↓
+              </a>
+              <a class="btn btn-glass btn-sm" href="install-guide.html">Einfache Anleitung auf einer Seite</a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/releases/tag/v0.2.0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Versionshinweise auf GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>1. Installer doppelklicken</strong>
+              <span>Zeigt Windows SmartScreen eine blaue Meldung, klick auf <em>Weitere Informationen → Trotzdem ausführen</em> (unsignierte unabhängige Version).</span>
+            </div>
+            <div class="step-item">
+              <strong>2. Für dein Konto installieren</strong>
+              <span>Klick auf <em>Weiter → Installieren → Fertig stellen</em>. Keine Administratorrechte nötig; fehlt WebView2, wird es automatisch installiert.</span>
+            </div>
+            <div class="step-item">
+              <strong>3. Musik oder Server hinzufügen</strong>
+              <span>Öffne <em>Settings &amp; EQ</em>, um einen Ordner hinzuzufügen, oder teste die Navidrome-Demo unter <code>demo.navidrome.org</code>.</span>
+            </div>
+          </div>
+
+          <!-- Linux Support (Phase 5) -->
+          <div class="download-banner linux-banner" id="linux-install">
+            <div>
+              <span class="card-tag linux-tag">Neu · Phase 5: Linux-Unterstützung</span>
+              <h3>Pulse Music Player für Linux (64 Bit)</h3>
+              <p>
+                Dieselbe App auf <strong>WebKitGTK</strong> mit <code>gtk::Overlay</code>-Webbereichen, <strong>MPRIS</strong>-Medientasten, Ausgabe über PipeWire / PulseAudio / ALSA und Anmeldungen in KDE Wallet / GNOME Keyring. Pakete: <code>.deb</code>, <code>.rpm</code>, <code>AppImage</code> oder ein Installationsskript für Arch und andere.
+              </p>
+              <div class="download-meta">
+                <span><code>.deb</code> (Ubuntu / Debian / Mint)</span>
+                <span><code>.rpm</code> (Fedora / openSUSE)</span>
+                <span><code>AppImage</code> &middot; <code>scripts/install-linux.sh</code></span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub-Versionen ↗
+              </a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/blob/main/scripts/install-linux.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                install-linux.sh ansehen ↗
+              </a>
+              <a class="btn btn-glass btn-sm" href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md" target="_blank" rel="noopener noreferrer">
+                Linux-Anleitung ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>Linux: auf jeder Distribution aus dem Quellcode bauen (installiert das Nötige und legt Pulse im Menü an)</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;./scripts/install-linux.sh">Kopieren</button>
+            </div>
+            <pre><code># Prerequisites: webkit2gtk-4.1, gtk3, alsa-lib, nodejs, npm, rust
+git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh          # re-run to update, or --uninstall to remove</code></pre>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>Schlüsselbund und MPRIS</strong>
+              <span>Anmeldungen bleiben in KDE Wallet oder GNOME Keyring; Medien-Widgets und Medientasten laufen über MPRIS.</span>
+            </div>
+            <div class="step-item">
+              <strong>Webplayer im Bereich</strong>
+              <span>YouTube Music, SoundCloud und Apple Music laufen per WebKitGTK in ihrem Bereich (geschützter Apple-Ton nur unter Windows).</span>
+            </div>
+            <div class="step-item">
+              <strong>Ton und Fehlersuche</strong>
+              <span>Nutzt PipeWire, PulseAudio oder ALSA (exklusives WASAPI nur unter Windows). Mit <code>PULSE_WEB_CONSOLE=1 pulse-music-player</code> siehst du die Webprotokolle.</span>
+            </div>
+          </div>
+
+          <div class="shortcut-strip">
+            <span><kbd>Space</kbd> Wiedergabe / Pause</span>
+            <span><kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd> Zurück / Weiter</span>
+            <span><kbd>←</kbd>/<kbd>→</kbd> 5 s springen</span>
+            <span><kbd>Ctrl</kbd>+<kbd>F</kbd> Suchen</span>
+            <span><kbd>Ctrl</kbd>+<kbd>M</kbd> Mini-Player</span>
+            <span><kbd>Ctrl</kbd>+<kbd>,</kbd> Einstellungen</span>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>Für Entwickler: Pakete bauen (Windows NSIS oder Linux .deb / .rpm / AppImage)</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;npm install&#10;npm run tauri build">Kopieren</button>
+            </div>
+            <pre><code>git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+npm install
+npm run tauri build</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More Apps by Danny -->
+    <section class="section section-border" id="more-apps" aria-labelledby="more-apps-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Mehr von Danny</span>
+          <h2 id="more-apps-title">Weitere Apps von mir.</h2>
+          <p>Kostenlose Open-Source-Apps und Werkzeuge für Windows und Linux.</p>
+        </div>
+
+        <div class="more-grid">
+          <a class="more-card" href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Musik · Streaming</span>
+            <h3>Pulse (Streaming-Ausgabe)</h3>
+            <p>Desktop-Player für YouTube Music (API und Web), Spotify, Apple Music und SoundCloud unter Windows und Linux.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Notch</span>
+            <h3>Easy Notch</h3>
+            <p>Desktop-Notch im Stil der Dynamic Island mit Uhr, Wetter, Mediensteuerung, Fokus-Timer, Notizen, Zwischenablage und Mixer.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Dateien</span>
+            <h3>Orbit File Manager</h3>
+            <p>Schneller Dateimanager mit .NET 10 für Windows und Linux: Live-Themes, Schnellvorschau, Archive, Tresore und SMB/SFTP-Freigaben.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Dateien</span>
+            <h3>Easy File</h3>
+            <p>Linux-Dateimanager mit Rust + Tauri v2: 5 Ansichten, geteilte Bereiche, PTY-Terminal, SMB/SFTP/WebDAV und Cloud-Abgleich.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Uhr</span>
+            <h3>Still</h3>
+            <p>Ruhiges, anpassbares Uhren-Widget mit 16 Voreinstellungen und 8 Layouts, darunter die Klappzahlenuhr Flip, für Windows und Linux.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Systemwerte</span>
+            <h3>Prism Monitor</h3>
+            <p>Immer sichtbares Widget für Spiel-FPS, CPU- und GPU-Temperatur, Lüfterdrehzahl und Bluetooth-Akkus.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Seitenleiste</span>
+            <h3>Sidestage</h3>
+            <p>Lieblings-Apps und Vorschaukarten minimierter Fenster, aufgeräumt in einer Leiste am Bildschirmrand.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Konverter</span>
+            <h3>FileWheel</h3>
+            <p>Dateikonverter mit Drag-and-drop-Rad für Bilder, Audio, Video, Dokumente und Archive.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Arch Linux</span>
+            <h3>ArchEasy</h3>
+            <p>Softwarebrowser und Systemverwaltung mit Rust + GTK 4 für Pacman, AUR, Flatpak, GitHub-Builds und Backups.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Terminal</span>
+            <h3>Fastfetch Studio</h3>
+            <p>Fastfetch mit einem Klick einrichten: Live-PTY-Vorschau, 5 beliebte Community-Sammlungen, eigenes PNG/SVG-Logo mit Größenanpassung und Backups.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Launcher</span>
+            <h3>Spotlight</h3>
+            <p>Schneller Linux-Launcher mit Rust + GTK 4 für Apps, Dateien, Zwischenablage-Verlauf, WASM-Workflows und lokale KI.</p>
+            <span class="more-link">Website ansehen ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Pulse Music Player v0.2.0 · Tauri 2 + Rust + Svelte · Open Source von Danny</span>
+      <div class="footer-links">
+        <a href="install-guide.html">Installationsanleitung</a>
+        <a href="../mockup.html">UI-Modell</a>
+        <a href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">GitHub-Repository</a>
+        <a href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">Alle Projekte</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase 1 · Native Rust Engine": "Phase 1 · Native Rust-Engine",
+ "FLAC 24-bit / 96 kHz": "FLAC 24-bit / 96 kHz",
+ "Multi-folder parallel incremental scanning with live folder watching, instant SQLite FTS5 accent-insensitive search, and sample-exact gapless playback through Rust (symphonia + rubato + cpal).": "Paralleles, schrittweises Einlesen mehrerer Ordner mit Live-Überwachung, sofortige SQLite-FTS5-Suche ohne Rücksicht auf Akzente und samplegenaue lückenlose Wiedergabe über Rust (symphonia + rubato + cpal).",
+ "Read-only library scanning — your music files are never modified": "Nur lesendes Einlesen: Deine Musikdateien werden nie verändert",
+ "Bit-perfect WASAPI exclusive output on Windows; PipeWire / PulseAudio / ALSA on Linux": "Bitgenaue exklusive WASAPI-Ausgabe unter Windows; PipeWire / PulseAudio / ALSA unter Linux",
+ "Playlists with M3U / M3U8 import & export, crossfade (never inside an album)": "Playlists mit M3U / M3U8-Import und -Export, Überblendung (nie innerhalb eines Albums)",
+ "Phase 4 · My Server": "Phase 4 · Mein Server",
+ "Original Quality Stream": "Originalqualität",
+ "Browse albums, artists, and playlists from your self-hosted Jellyfin, Navidrome, Gonic, or Airsonic server — streamed directly into Pulse’s Rust audio engine without transcoding.": "Stöbere in Alben, Künstlern und Playlists deines Jellyfin-, Navidrome-, Gonic- oder Airsonic-Servers, ohne Umwandlung direkt über die Rust-Engine von Pulse gespielt.",
+ "Gapless playback, ReplayGain, 10-band EQ & bit-perfect WASAPI (Windows) all apply": "Lückenlos, ReplayGain, 10-Band-EQ und bitgenaues WASAPI (Windows) gelten auch hier",
+ "Separate server queue & player — automatically pauses local audio": "Eigene Warteschlange und eigener Player; lokale Wiedergabe pausiert automatisch",
+ "Credentials stored strictly in your OS credential store (Windows Credential Manager or Linux Secret Service)": "Zugangsdaten nur im Anmeldespeicher des Systems (Windows Credential Manager oder Linux Secret Service)",
+ "Phase 2 · Streaming": "Phase 2 · Streaming",
+ "Official Web + Data API": "Offizielles Web + Data API",
+ "Open the full YouTube Music website directly inside Pulse with your Google account, or browse your playlists, liked videos, and search driven by YouTube’s official player.": "Öffne die ganze Website von YouTube Music mit deinem Google-Konto in Pulse, oder stöbere in Playlists, gelikten Videos und der Suche mit dem offiziellen YouTube-Player.",
+ "Sign in straight away on the YouTube Music website section (Premium optional)": "Sofort anmelden im Webbereich von YouTube Music (Premium freiwillig)",
+ "Optional Google Cloud Desktop OAuth for API playlists, liked videos & search": "Optionales OAuth über Google Cloud für Playlists, Likes und Suche per API",
+ "Keeps playing in the bottom bar while you explore other sections": "Spielt unten weiter, während du andere Bereiche erkundest",
+ "Phase 2 · Web API": "Phase 2 · Web API",
+ "Spotify Connect Control": "Steuerung per Spotify Connect",
+ "Browse your library and remote-control the Spotify app on your PC or phone using Spotify’s official Web API with a free one-time developer Client ID setup.": "Stöbere in deiner Bibliothek und steuere die Spotify-App auf PC oder Handy über die offizielle Web API, mit einer einmalig angelegten kostenlosen Client ID.",
+ "Uses official Web API + PKCE redirect (http://127.0.0.1:43821/callback)": "Offizielle Web API + PKCE-Weiterleitung (http://127.0.0.1:43821/callback)",
+ "Isolated Spotify queue and controls — never mixed with local audio": "Eigene Spotify-Warteschlange und -Steuerung, nie mit lokalem Ton vermischt",
+ "Tokens stored only in your OS credential store (Windows Credential Manager / Linux Secret Service)": "Tokens nur im Anmeldespeicher des Systems (Windows Credential Manager / Linux Secret Service)",
+ "Phase 2 · Web Player": "Phase 2 · Webplayer",
+ "Official Apple Web Player": "Offizieller Apple-Webplayer",
+ "Listen to Apple Music inside its own dedicated Pulse section using Apple’s official web player — sign in directly on Apple’s own page so Pulse never sees your password.": "Höre Apple Music im eigenen Bereich mit Apples offiziellem Webplayer. Du meldest dich auf Apples Seite an, Pulse sieht dein Passwort nie.",
+ "Dedicated section with isolated WebView2 (Windows) / WebKitGTK overlay (Linux) session": "Eigener Bereich mit getrennter Sitzung in WebView2 (Windows) / WebKitGTK (Linux)",
+ "Sign in directly with your Apple Account (note: Apple protected audio playback is Windows-only)": "Direkt mit deinem Apple Account anmelden (geschützter Ton nur unter Windows)",
+ "One-click sign-out clears saved webview data cleanly": "Abmelden mit einem Klick löscht gespeicherte Webdaten",
+ "Phase 2 · Official Site": "Phase 2 · Offizielle Website",
+ "Web Section": "Webbereich",
+ "Explore independent releases, remixes, and DJ sets inside SoundCloud’s dedicated Pulse section — free to listen immediately or sign in to access your likes.": "Entdecke unabhängige Veröffentlichungen, Remixe und DJ-Sets im SoundCloud-Bereich von Pulse: sofort kostenlos, oder angemeldet mit deinen Likes.",
+ "No account required for browsing and playback": "Kein Konto zum Stöbern und Hören nötig",
+ "Official SoundCloud website in its own conflict-free section": "Offizielle SoundCloud-Website im eigenen Bereich",
+ "Fast switching back to Local Library or My Server anytime": "Jederzeit schnell zurück zur lokalen Bibliothek oder zu Mein Server",
+ "Copied!": "Kopiert!"
+}</script>
+  <script src="../i18n.js"></script>
+  <script src="../app.js"></script>
+  <script src="../motion.js"></script>
+</body>
+</html>

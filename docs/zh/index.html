@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Music Player — 适用于 Windows 和 Linux 的可定制 Rust + Tauri 桌面音乐播放器</title>
+  <meta
+    name="description"
+    content="Pulse Music Player — 快速、私密的 Windows 和 Linux 桌面播放器，基于 Tauri 2、Rust 和 Svelte。支持本地无损音乐库、Jellyfin 和 Navidrome、YouTube Music、Spotify、Apple Music 和 SoundCloud。"
+  />
+  <meta name="theme-color" content="#0b0b0f" />
+  <link rel="icon" type="image/svg+xml" href="../assets/pulse-icon.svg" />
+  <link rel="canonical" href="https://danny19862025.github.io/pulse-music-player/zh/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/pulse-music-player/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/pulse-music-player/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/pulse-music-player/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/pulse-music-player/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/pulse-music-player/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/pulse-music-player/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/pulse-music-player/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/pulse-music-player/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/pulse-music-player/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../lang.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <img src="../assets/pulse-icon.svg" alt="Pulse Music Player 图标" width="32" height="32" />
+        <span>Pulse Music Player</span>
+        <span class="version-pill">v0.2.0</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#preview">互动工作室</a>
+        <a href="#screenshots">截图</a>
+        <a href="#features">功能</a>
+        <a href="#install">下载</a>
+        <a href="install-guide.html">安装指南</a>
+        <a href="#more-apps">更多应用</a>
+      </nav>
+      <div class="nav-actions">
+        <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">简体中文</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体中文</a></li></ul></details><!-- /languages -->
+        <a class="btn btn-glass btn-sm" href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+        >
+          下载
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-kicker">
+          <span class="pulse-dot"></span> Windows 10/11 和 Linux（Wayland / X11）· Tauri 2 + Rust + Svelte 5 · 第 5 阶段：已支持 Linux
+        </div>
+
+        <h1 class="hero-title">
+          <span class="dancing-word" aria-label="Pulse">
+            <span>P</span><span>u</span><span>l</span><span>s</span><span>e</span>
+          </span>
+          <span class="gradient-text">Music Player</span>
+        </h1>
+
+        <p class="hero-sub">
+          本地无损音乐库、你的 <strong>Jellyfin</strong> 和 <strong>Navidrome</strong> 服务器，加上 <strong>YouTube Music</strong>、<strong>Spotify</strong>、<strong>Apple Music</strong> 和 <strong>SoundCloud</strong>，汇集在一个私密、可深度定制的 Rust 播放器中，支持 <strong>Windows 和 Linux</strong>，无缝播放、10 段均衡器，Windows 上还有位完美 WASAPI。
+        </p>
+
+        <div class="hero-cta">
+          <a
+            class="btn btn-primary btn-lg"
+            href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+          >
+            下载 Windows 版（.exe · 5 MB）
+          </a>
+          <a class="btn btn-glass btn-lg" href="#linux-install">在 Linux 上安装（.deb / .rpm / Arch）</a>
+          <a class="btn btn-glass btn-lg" href="install-guide.html">分步安装指南</a>
+        </div>
+
+        <div class="platform-strip">
+          <span class="chip accent">Windows + Linux（WebKitGTK）</span>
+          <span class="chip accent">无缝 + ReplayGain + 10 段均衡器</span>
+          <span class="chip">位完美 WASAPI（Win）· PipeWire / ALSA</span>
+          <span class="chip">Jellyfin 和 Navidrome</span>
+          <span class="chip">MPRIS 与媒体键</span>
+          <span class="chip">零广告 · 凭据存于系统密钥环</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Theme & Source Studio -->
+    <section class="section" id="preview">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">互动预览</span>
+          <h2>六种来源，六款主题，纯 Rust 音频。</h2>
+          <p>
+            从起始页选择来源，在 6 款内置主题间切换，或开关下方的音频引擎功能，看看 Pulse Music Player 如何适应你的习惯。
+          </p>
+        </div>
+
+        <div class="studio-shell" id="studio-shell" data-theme="dark">
+          <div class="studio-topbar">
+            <div class="theme-switcher" role="group" aria-label="预览主题">
+              <span class="bar-label">主题</span>
+              <button class="theme-btn active" type="button" data-theme="dark">深色</button>
+              <button class="theme-btn" type="button" data-theme="oled">OLED</button>
+              <button class="theme-btn" type="button" data-theme="midnight">Midnight</button>
+              <button class="theme-btn" type="button" data-theme="slate">Slate</button>
+              <button class="theme-btn" type="button" data-theme="warm">Warm</button>
+              <button class="theme-btn" type="button" data-theme="light">浅色</button>
+            </div>
+            <div class="dsp-toggles" role="group" aria-label="音频引擎开关">
+              <button class="dsp-pill active" type="button" data-dsp="wasapi">WASAPI Exclusive</button>
+              <button class="dsp-pill active" type="button" data-dsp="gapless">Gapless</button>
+              <button class="dsp-pill active" type="button" data-dsp="replaygain">ReplayGain</button>
+              <button class="dsp-pill active" type="button" data-dsp="eq">10-Band EQ</button>
+            </div>
+          </div>
+
+          <div class="studio-body">
+            <div class="source-grid" role="tablist" aria-label="音乐来源">
+              <button class="source-card active" type="button" data-source="local" style="--src-accent:#ff6b4a">
+                <span class="source-dot"></span>
+                <strong>本地音乐库</strong>
+                <small>FLAC、ALAC、MP3、Opus、WAV</small>
+              </button>
+              <button class="source-card" type="button" data-source="server" style="--src-accent:#8b5cf6">
+                <span class="source-dot"></span>
+                <strong>我的服务器</strong>
+                <small>Jellyfin 和 Navidrome</small>
+              </button>
+              <button class="source-card" type="button" data-source="youtube" style="--src-accent:#ff2d55">
+                <span class="source-dot"></span>
+                <strong>YouTube Music</strong>
+                <small>官方网页 + Data API</small>
+              </button>
+              <button class="source-card" type="button" data-source="spotify" style="--src-accent:#1db954">
+                <span class="source-dot"></span>
+                <strong>Spotify</strong>
+                <small>通过 Web API 遥控</small>
+              </button>
+              <button class="source-card" type="button" data-source="apple" style="--src-accent:#fa233b">
+                <span class="source-dot"></span>
+                <strong>Apple Music</strong>
+                <small>官方网页播放器</small>
+              </button>
+              <button class="source-card" type="button" data-source="soundcloud" style="--src-accent:#ff5500">
+                <span class="source-dot"></span>
+                <strong>SoundCloud</strong>
+                <small>官方网站专区</small>
+              </button>
+            </div>
+
+            <div class="detail-pane" id="detail-pane">
+              <div class="detail-head">
+                <span class="detail-badge" id="src-badge">第 1 阶段 · 原生 Rust 引擎</span>
+                <span class="detail-format" id="src-format">FLAC 24-bit / 96 kHz</span>
+              </div>
+              <h3 id="src-title">本地音乐库</h3>
+              <p id="src-desc">
+                多文件夹并行增量扫描并实时监视，SQLite FTS5 即时搜索（忽略重音符号），并通过 Rust（symphonia + rubato + cpal）实现采样级精确的无缝播放。
+              </p>
+              <ul class="detail-list" id="src-bullets">
+                <li>只读扫描，绝不修改你的音乐文件</li>
+                <li>面向 USB DAC 的位完美 WASAPI 独占输出</li>
+                <li>播放列表支持 M3U / M3U8 导入导出，淡入淡出（专辑内部绝不使用）</li>
+              </ul>
+
+              <div class="player-bar">
+                <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div class="player-meta">
+                  <strong id="src-track">Dawn Over Kyoto (Remastered)</strong>
+                  <div class="muted" id="src-sub">Local Library · Gapless · WASAPI Exclusive</div>
+                </div>
+                <span class="engine-status" id="engine-status">4 DSP active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="preview-footnote">
+          想看完整的面板布局？打开<a href="../mockup.html">互动界面原型 ↗</a>。
+        </p>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section section-border" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">截图 · v0.2.0</span>
+          <h2>看看实际效果。</h2>
+          <p>真实应用，使用内置演示数据。</p>
+        </div>
+        <figure class="shot shot-hero">
+          <img src="../screenshots/1-start-page.png" alt="Pulse 起始页，有六张平台卡片" loading="lazy" width="1440" height="900" />
+          <figcaption><b>起始页。</b>选择在哪里听；切换时播放不会中断。</figcaption>
+        </figure>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="../screenshots/2-local-library.png" alt="本地音乐库的专辑网格，带当前播放和队列" loading="lazy" width="1440" height="900" />
+            <figcaption><b>本地音乐库。</b>无缝播放、ReplayGain、位完美输出和即时搜索。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../screenshots/3-equalizer.png" alt="带预设、频率曲线和滑块的均衡器" loading="lazy" width="1440" height="900" />
+            <figcaption><b>均衡器。</b>11 个预设、实时曲线和留有余量的 10 段调节。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../screenshots/4-my-server.png" alt="“我的服务器”正在播放 Navidrome 专辑" loading="lazy" width="1440" height="900" />
+            <figcaption><b>我的服务器。</b>Jellyfin 和 Navidrome，原始音质播放。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Grid -->
+    <section class="section section-border" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">分 5 个阶段打造 · Windows 和 Linux</span>
+          <h2>发烧级引擎，日常聆听毫不费力。</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <span class="card-tag">第 1 阶段 · 本地音乐库</span>
+            <h3>FTS5 即时搜索与位完美音频</h3>
+            <p>
+              快速并行扫描并监视多个音乐文件夹，配合 SQLite FTS5 搜索。Rust 音频线程（<code>symphonia</code>、<code>rubato</code>、<code>cpal</code>）支持采样级无缝播放、ReplayGain、10 段均衡器、淡入淡出和 <strong>WASAPI 独占</strong>输出。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">第 4 阶段 · 我的服务器</span>
+            <h3>原始音质的 Jellyfin 和 Navidrome</h3>
+            <p>
+              连接 Jellyfin 或兼容 Subsonic 的服务器（Navidrome、Gonic、Airsonic），直接送入 Pulse 自己的 Rust 引擎，无需转码；无缝播放、均衡器、ReplayGain 和位完美输出全部可用。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">第 2 阶段 · 流媒体</span>
+            <h3>各服务独立的工作区</h3>
+            <p>
+              在 <strong>YouTube Music</strong>、<strong>Spotify</strong>（Web API 遥控）、<strong>Apple Music</strong> 和 <strong>SoundCloud</strong> 之间切换。每项服务都有自己的队列和播放器，同一时间只播放一个来源，声音绝不混在一起。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">第 3 阶段 · 个性化</span>
+            <h3>主题、布局与迷你播放器</h3>
+            <p>
+              6 款主题（<em>Dark, OLED, Midnight, Slate, Warm, Light</em>）、取自专辑封面的动态强调色、自定义字体、4 种布局预设（<code>Ctrl+1..4</code>）、可调整的面板、可改键的快捷键，以及始终置顶的<strong>迷你播放器</strong>（<code>Ctrl+M</code>）。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">第 5 阶段 · Windows 和 Linux</span>
+            <h3>处处原生的桌面集成</h3>
+            <p>
+              Windows 媒体浮窗、任务栏缩略图按钮和 WASAPI 独占模式；同时完整支持 Wayland 和 X11 上的 <strong>Linux</strong>：<strong>WebKitGTK</strong> 网页播放器嵌在各自面板中，支持 <strong>MPRIS</strong> 媒体控制和 PipeWire / PulseAudio / ALSA 输出。
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">隐私优先</span>
+            <h3>无账号，无广告，无跟踪。</h3>
+            <p>
+              只用官方 API，不抓取网页，也不绕过 DRM。令牌和服务器凭据只保存在<strong>系统凭据库</strong>中（Windows Credential Manager，或 Linux 上的 KDE Wallet / GNOME Keyring），封面由 Rust 获取，你的文件只读。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Install Section -->
+    <section class="section section-border" id="install">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">下载与安装</span>
+          <h2>两分钟即可开始播放。</h2>
+          <p>已支持 Windows 10/11 和 64 位 Linux（KDE Plasma、GNOME、Wayland 和 X11），接下来是 macOS。</p>
+        </div>
+
+        <div class="install-wrap">
+          <div class="download-banner">
+            <div>
+              <span class="card-tag">Windows 官方版 · v0.2.0</span>
+              <h3>Pulse Music Player Windows 版（64 位）</h3>
+              <p>
+                约 5 MB 的小巧 NSIS 安装程序，按用户安装，使用系统 WebView2。无需管理员密码。
+              </p>
+              <div class="download-meta">
+                <span><code>Pulse.Music.Player_0.2.0_x64-setup.exe</code></span>
+                <span>~5 MB</span>
+                <span>Windows 10 / 11 64 位</span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases/download/v0.2.0/Pulse.Music.Player_0.2.0_x64-setup.exe"
+              >
+                下载安装程序 ↓
+              </a>
+              <a class="btn btn-glass btn-sm" href="install-guide.html">简明单页安装指南</a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/releases/tag/v0.2.0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub 发行说明 ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>1. 双击安装程序</strong>
+              <span>如果 Windows SmartScreen 显示蓝色提示，点击<em>更多信息 → 仍要运行</em>（独立开发，未签名）。</span>
+            </div>
+            <div class="step-item">
+              <strong>2. 为你的用户安装</strong>
+              <span>点击<em>下一步 → 安装 → 完成</em>。无需管理员权限；若缺少 WebView2 会自动安装。</span>
+            </div>
+            <div class="step-item">
+              <strong>3. 添加音乐或服务器</strong>
+              <span>打开 <em>Settings &amp; EQ</em> 添加本地文件夹，或试用 Navidrome 演示服务器 <code>demo.navidrome.org</code>。</span>
+            </div>
+          </div>
+
+          <!-- Linux Support (Phase 5) -->
+          <div class="download-banner linux-banner" id="linux-install">
+            <div>
+              <span class="card-tag linux-tag">新增 · 第 5 阶段：支持 Linux</span>
+              <h3>Pulse Music Player Linux 版（64 位）</h3>
+              <p>
+                同样的应用和界面，基于 <strong>WebKitGTK</strong>，带 <code>gtk::Overlay</code> 网页面板、<strong>MPRIS</strong> 媒体键、PipeWire / PulseAudio / ALSA 输出，以及 KDE Wallet / GNOME Keyring 登录。提供 <code>.deb</code>、<code>.rpm</code>、<code>AppImage</code>，或适用于 Arch 等发行版的一键脚本。
+              </p>
+              <div class="download-meta">
+                <span><code>.deb</code>（Ubuntu / Debian / Mint）</span>
+                <span><code>.rpm</code>（Fedora / openSUSE）</span>
+                <span><code>AppImage</code> &middot; <code>scripts/install-linux.sh</code></span>
+              </div>
+            </div>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/danny19862025/pulse-music-player/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub 发布页 ↗
+              </a>
+              <a
+                class="btn btn-glass btn-sm"
+                href="https://github.com/danny19862025/pulse-music-player/blob/main/scripts/install-linux.sh"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                查看 install-linux.sh ↗
+              </a>
+              <a class="btn btn-glass btn-sm" href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md" target="_blank" rel="noopener noreferrer">
+                Linux 安装指南 ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>Linux：在任意发行版上从源代码构建（自动安装所需组件，并把 Pulse 加入应用菜单）</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;./scripts/install-linux.sh">复制</button>
+            </div>
+            <pre><code># Prerequisites: webkit2gtk-4.1, gtk3, alsa-lib, nodejs, npm, rust
+git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh          # re-run to update, or --uninstall to remove</code></pre>
+          </div>
+
+          <div class="steps-mini">
+            <div class="step-item">
+              <strong>密钥环与 MPRIS</strong>
+              <span>登录信息保存在 KDE Wallet 或 GNOME Keyring；桌面媒体小组件和硬件键通过 MPRIS 工作。</span>
+            </div>
+            <div class="step-item">
+              <strong>面板内网页播放器</strong>
+              <span>YouTube Music、SoundCloud 和 Apple Music 通过 WebKitGTK 在各自面板中运行（Apple 受保护音频仅限 Windows）。</span>
+            </div>
+            <div class="step-item">
+              <strong>音频与调试</strong>
+              <span>使用 PipeWire、PulseAudio 或 ALSA（WASAPI 独占仅限 Windows）。运行 <code>PULSE_WEB_CONSOLE=1 pulse-music-player</code> 可查看网页日志。</span>
+            </div>
+          </div>
+
+          <div class="shortcut-strip">
+            <span><kbd>Space</kbd> 播放 / 暂停</span>
+            <span><kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd> 上一首 / 下一首</span>
+            <span><kbd>←</kbd>/<kbd>→</kbd> 快退快进 5 秒</span>
+            <span><kbd>Ctrl</kbd>+<kbd>F</kbd> 搜索</span>
+            <span><kbd>Ctrl</kbd>+<kbd>M</kbd> 迷你播放器</span>
+            <span><kbd>Ctrl</kbd>+<kbd>,</kbd> 设置</span>
+          </div>
+
+          <div class="code-box">
+            <div class="code-top">
+              <span>开发者：构建安装包（Windows NSIS 或 Linux .deb / .rpm / AppImage）</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/danny19862025/pulse-music-player.git&#10;cd pulse-music-player&#10;npm install&#10;npm run tauri build">复制</button>
+            </div>
+            <pre><code>git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+npm install
+npm run tauri build</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More Apps by Danny -->
+    <section class="section section-border" id="more-apps" aria-labelledby="more-apps-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Danny 的更多作品</span>
+          <h2 id="more-apps-title">看看我做的其他应用。</h2>
+          <p>适用于 Windows 和 Linux 的免费开源桌面应用与工具。</p>
+        </div>
+
+        <div class="more-grid">
+          <a class="more-card" href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">音乐 · 流媒体</span>
+            <h3>Pulse（流媒体版）</h3>
+            <p>支持 YouTube Music（API 和网页）、Spotify、Apple Music 和 SoundCloud 的桌面播放器，适用于 Windows 和 Linux。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">刘海</span>
+            <h3>Easy Notch</h3>
+            <p>灵动岛风格的桌面刘海，带时钟、天气、媒体控制、专注计时、便签、剪贴板和音量混合器。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">文件</span>
+            <h3>Orbit File Manager</h3>
+            <p>基于 .NET 10 的快速文件管理器，支持 Windows 和 Linux，提供实时主题、快速预览、压缩包、保险库和 SMB/SFTP 挂载。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">文件</span>
+            <h3>Easy File</h3>
+            <p>基于 Rust + Tauri v2 的 Linux 文件管理器，提供 5 种视图、分栏窗格、PTY 终端、SMB/SFTP/WebDAV 和云同步。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">时钟</span>
+            <h3>Still</h3>
+            <p>安静、可定制的桌面时钟小组件，含 16 个预设和 8 种布局（包括 Flip 翻页钟），支持 Windows 和 Linux。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">系统监测</span>
+            <h3>Prism Monitor</h3>
+            <p>始终置顶的小组件，显示游戏 FPS、CPU 和 GPU 温度、风扇转速和蓝牙电量。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">侧边栏</span>
+            <h3>Sidestage</h3>
+            <p>常用应用和最小化窗口的预览卡片，整齐收在屏幕边缘的侧边栏里。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">转换器</span>
+            <h3>FileWheel</h3>
+            <p>用拖放转盘转换图片、音频、视频、文档和压缩包。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">Arch Linux</span>
+            <h3>ArchEasy</h3>
+            <p>基于 Rust + GTK 4 的软件浏览器和系统管理器，支持 Pacman、AUR、Flatpak、GitHub 构建和备份。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">终端</span>
+            <h3>Fastfetch Studio</h3>
+            <p>一键配置 Fastfetch：实时 PTY 预览、5 个热门社区合集、自定义 PNG/SVG 标志上传与缩放，以及备份。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+          <a class="more-card" href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer">
+            <span class="more-badge">启动器</span>
+            <h3>Spotlight</h3>
+            <p>基于 Rust + GTK 4 的快速 Linux 启动器，可打开应用和文件，支持剪贴板历史、WASM 工作流和本地 AI。</p>
+            <span class="more-link">访问网站 ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Pulse Music Player v0.2.0 · Tauri 2 + Rust + Svelte · Danny 的开源作品</span>
+      <div class="footer-links">
+        <a href="install-guide.html">安装指南</a>
+        <a href="../mockup.html">界面原型</a>
+        <a href="https://github.com/danny19862025/pulse-music-player" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        <a href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">所有项目</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Phase 1 · Native Rust Engine": "第 1 阶段 · 原生 Rust 引擎",
+ "FLAC 24-bit / 96 kHz": "FLAC 24-bit / 96 kHz",
+ "Multi-folder parallel incremental scanning with live folder watching, instant SQLite FTS5 accent-insensitive search, and sample-exact gapless playback through Rust (symphonia + rubato + cpal).": "多文件夹并行增量扫描并实时监视，SQLite FTS5 即时搜索（忽略重音符号），并通过 Rust（symphonia + rubato + cpal）实现采样级精确的无缝播放。",
+ "Read-only library scanning — your music files are never modified": "只读扫描，绝不修改你的音乐文件",
+ "Bit-perfect WASAPI exclusive output on Windows; PipeWire / PulseAudio / ALSA on Linux": "Windows 上为位完美 WASAPI 独占输出；Linux 上为 PipeWire / PulseAudio / ALSA",
+ "Playlists with M3U / M3U8 import & export, crossfade (never inside an album)": "播放列表支持 M3U / M3U8 导入导出，淡入淡出（专辑内部绝不使用）",
+ "Phase 4 · My Server": "第 4 阶段 · 我的服务器",
+ "Original Quality Stream": "原始音质串流",
+ "Browse albums, artists, and playlists from your self-hosted Jellyfin, Navidrome, Gonic, or Airsonic server — streamed directly into Pulse’s Rust audio engine without transcoding.": "浏览自建 Jellyfin、Navidrome、Gonic 或 Airsonic 服务器上的专辑、艺人和播放列表，直接送入 Pulse 的 Rust 音频引擎，无需转码。",
+ "Gapless playback, ReplayGain, 10-band EQ & bit-perfect WASAPI (Windows) all apply": "无缝播放、ReplayGain、10 段均衡器和位完美 WASAPI（Windows）同样适用",
+ "Separate server queue & player — automatically pauses local audio": "服务器有独立的队列和播放器，会自动暂停本地音频",
+ "Credentials stored strictly in your OS credential store (Windows Credential Manager or Linux Secret Service)": "凭据只存于系统凭据库（Windows Credential Manager 或 Linux Secret Service）",
+ "Phase 2 · Streaming": "第 2 阶段 · 流媒体",
+ "Official Web + Data API": "官方网页 + Data API",
+ "Open the full YouTube Music website directly inside Pulse with your Google account, or browse your playlists, liked videos, and search driven by YouTube’s official player.": "用你的 Google 账户在 Pulse 中直接打开完整的 YouTube Music 网站，或用 YouTube 官方播放器浏览播放列表、赞过的视频和搜索。",
+ "Sign in straight away on the YouTube Music website section (Premium optional)": "在 YouTube Music 网站专区可立即登录（Premium 可选）",
+ "Optional Google Cloud Desktop OAuth for API playlists, liked videos & search": "可选的 Google Cloud OAuth，用于 API 播放列表、赞过的视频和搜索",
+ "Keeps playing in the bottom bar while you explore other sections": "浏览其他专区时，底部播放栏继续播放",
+ "Phase 2 · Web API": "第 2 阶段 · Web API",
+ "Spotify Connect Control": "Spotify Connect 控制",
+ "Browse your library and remote-control the Spotify app on your PC or phone using Spotify’s official Web API with a free one-time developer Client ID setup.": "浏览你的音乐库，并通过 Spotify 官方 Web API 遥控电脑或手机上的 Spotify 应用，只需一次性设置免费的 Client ID。",
+ "Uses official Web API + PKCE redirect (http://127.0.0.1:43821/callback)": "使用官方 Web API + PKCE 重定向（http://127.0.0.1:43821/callback）",
+ "Isolated Spotify queue and controls — never mixed with local audio": "独立的 Spotify 队列和控制，绝不与本地音频混合",
+ "Tokens stored only in your OS credential store (Windows Credential Manager / Linux Secret Service)": "令牌只存于系统凭据库（Windows Credential Manager / Linux Secret Service）",
+ "Phase 2 · Web Player": "第 2 阶段 · 网页播放器",
+ "Official Apple Web Player": "Apple 官方网页播放器",
+ "Listen to Apple Music inside its own dedicated Pulse section using Apple’s official web player — sign in directly on Apple’s own page so Pulse never sees your password.": "在 Pulse 的独立专区中用 Apple 官方网页播放器收听 Apple Music；你在 Apple 自己的页面登录，Pulse 绝不会看到密码。",
+ "Dedicated section with isolated WebView2 (Windows) / WebKitGTK overlay (Linux) session": "独立专区，使用隔离的 WebView2（Windows）/ WebKitGTK（Linux）会话",
+ "Sign in directly with your Apple Account (note: Apple protected audio playback is Windows-only)": "直接用 Apple 账户登录（Apple 受保护音频仅限 Windows）",
+ "One-click sign-out clears saved webview data cleanly": "一键退出登录并清除保存的网页数据",
+ "Phase 2 · Official Site": "第 2 阶段 · 官方网站",
+ "Web Section": "网页专区",
+ "Explore independent releases, remixes, and DJ sets inside SoundCloud’s dedicated Pulse section — free to listen immediately or sign in to access your likes.": "在 Pulse 的 SoundCloud 专区探索独立作品、混音和 DJ 合集：可立即免费收听，或登录查看赞过的内容。",
+ "No account required for browsing and playback": "浏览和播放无需账号",
+ "Official SoundCloud website in its own conflict-free section": "SoundCloud 官方网站拥有自己的独立专区",
+ "Fast switching back to Local Library or My Server anytime": "随时快速切回本地音乐库或我的服务器",
+ "Copied!": "已复制！"
+}</script>
+  <script src="../i18n.js"></script>
+  <script src="../app.js"></script>
+  <script src="../motion.js"></script>
+</body>
+</html>

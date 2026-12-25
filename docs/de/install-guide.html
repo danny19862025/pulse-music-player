@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>So installierst du Pulse Music Player</title>
+<style>
+  :root { --bg:#0b0b0f; --card:#13131a; --line:rgb(255 255 255 / .09); --text:#f4f4f7; --muted:#a1a1b2; --accent:#ff6b4a; --accent2:#ef476f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 15% 0%, rgb(255 107 74 / .14), transparent 40%), radial-gradient(circle at 90% 10%, rgb(99 102 241 / .12), transparent 40%), var(--bg);
+         color:var(--text); font:15px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 22px 60px; }
+  header { text-align:center; margin-bottom: 30px; }
+  .logo { width:84px; height:84px; border-radius:26px; margin:0 auto 14px; display:grid; place-items:center;
+          background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 12px 40px rgb(255 107 74 / .35); }
+  h1 { font-size: 34px; letter-spacing:-.02em; margin: 0 0 6px; }
+  h1 span { display:inline-block; animation: dance .9s ease-in-out 4; }
+  h1 span:nth-child(2){animation-delay:.08s} h1 span:nth-child(3){animation-delay:.16s} h1 span:nth-child(4){animation-delay:.24s} h1 span:nth-child(5){animation-delay:.32s}
+  @keyframes dance { 30% { transform: translateY(-5px) rotate(-4deg); color: var(--accent); } 60% { transform: translateY(2px) rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { h1 span { animation: none; } }
+  .lead { color: var(--muted); margin: 0; }
+  .need { display:inline-block; margin-top:14px; padding:6px 14px; border-radius:999px; background: rgb(255 255 255 / .06); border:1px solid var(--line); font-size:13.5px; }
+  .step { display:flex; gap:16px; background: var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 22px; margin: 14px 0; }
+  .num { flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-weight:800;
+         background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .step h2 { margin: 4px 0 6px; font-size: 19px; }
+  .step p, .step li { color: #d9d9e2; }
+  .step > div:not(.num) { min-width: 0; flex: 1; }
+  .warn { border-left: 3px solid #ffb020; background: rgb(255 176 32 / .08); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 10px 0; }
+  .fake-dialog { background:#0f5fa8; border-radius:10px; padding:14px 16px; color:#fff; font-size:13.5px; margin:10px 0; max-width:420px; }
+  .fake-dialog b { display:block; font-size:16px; margin-bottom:4px; }
+  .fake-dialog .btns { margin-top:10px; display:flex; gap:8px; }
+  .fake-dialog span { border:1px solid rgb(255 255 255 / .7); padding:3px 10px; border-radius:4px; }
+  pre { background: rgb(0 0 0 / .35); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; overflow-x: auto; font: 13px/1.5 Consolas, "Cascadia Code", monospace; color: #e8e8ee; }
+  pre + p, p + pre { margin-top: 8px; }
+  code { background: rgb(255 255 255 / .08); padding: 1px 6px; border-radius: 6px; font-size: 13.5px; }
+  kbd { background:#24242e; border:1px solid #3a3a48; border-bottom-width:2px; border-radius:6px; padding:1px 7px; font: 600 12.5px "Segoe UI",sans-serif; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:10px; margin-top:10px; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:12px 14px; background: rgb(255 255 255 / .03); }
+  .card b { display:flex; align-items:center; gap:8px; }
+  .card i { width:12px; height:12px; border-radius:4px; display:inline-block; }
+  .card small { color: var(--muted); display:block; margin-top:3px; }
+  table { width:100%; border-collapse: collapse; margin-top: 8px; }
+  td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  details { background: var(--card); border:1px solid var(--line); border-radius:14px; padding: 12px 18px; margin: 10px 0; }
+  summary { cursor:pointer; font-weight:650; }
+  a { color: #ff8a6b; }
+  footer { text-align:center; color: var(--muted); font-size: 13px; margin-top: 34px; }
+  ol { padding-left: 20px; }
+</style>
+<link rel="canonical" href="https://danny19862025.github.io/pulse-music-player/de/install-guide.html">
+<!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/pulse-music-player/install-guide.html">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/pulse-music-player/fa/install-guide.html">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/pulse-music-player/es/install-guide.html">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/pulse-music-player/fr/install-guide.html">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/pulse-music-player/de/install-guide.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/pulse-music-player/pt/install-guide.html">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/pulse-music-player/ar/install-guide.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/pulse-music-player/zh/install-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/pulse-music-player/install-guide.html">
+  <!-- /hreflang -->
+<link rel="stylesheet" href="../lang.css" />
+</head>
+<body>
+<div class="lang-dock"><!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Deutsch</span></summary><ul><li><a href="../install-guide.html" lang="en" hreflang="en">English</a></li><li><a href="../fa/install-guide.html" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/install-guide.html" lang="es" hreflang="es">Español</a></li><li><a href="../fr/install-guide.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/install-guide.html" lang="de" hreflang="de" aria-current="true">Deutsch</a></li><li><a href="../pt/install-guide.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/install-guide.html" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/install-guide.html" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages --></div>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 120 120" width="58" height="58" fill="none" stroke="#fff" stroke-linecap="round">
+        <circle cx="60" cy="60" r="10" fill="#fff" stroke="none" />
+        <path d="M 60 38 A 22 22 0 0 1 82 60 M 60 82 A 22 22 0 0 1 38 60" stroke-width="7" />
+        <path d="M 60 24 A 36 36 0 0 1 96 60 M 60 96 A 36 36 0 0 1 24 60" stroke-width="6" opacity=".7" />
+      </svg>
+    </div>
+    <h1><span>P</span><span>u</span><span>l</span><span>s</span><span>e</span> Music Player</h1>
+    <p class="lead">Deine Musik, dein Server, YouTube Music, Spotify, Apple Music und SoundCloud: ein Player.</p>
+    <div class="need">Du brauchst: Windows 10/11 oder 64-Bit-Linux (KDE / GNOME, Wayland oder X11) · etwa 2 Minuten · <a href="#linux">Linux? Direkt zu den Linux-Schritten ↓</a></div>
+  </header>
+
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2>Installer holen</h2>
+      <p>Such den <b>Installer von Pulse Music Player</b> (die Datei mit der Endung <code>x64-setup.exe</code>, etwa 5 MB) neben dieser Anleitung oder lade ihn von <a href="https://github.com/danny19862025/pulse-music-player/releases">der Versionsseite</a>.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Doppelklicken</h2>
+      <p>Keine Sorge, wenn dieses blaue Fenster erscheint. Es kommt bei Apps kleiner Entwickler ohne kostenpflichtiges Zertifikat:</p>
+      <div class="fake-dialog"><b>Der Computer wurde durch Windows geschützt</b>Von Microsoft Defender SmartScreen wurde der Start einer unbekannten App verhindert… <div class="btns"><span>Weitere Informationen</span><span>Nicht ausführen</span></div></div>
+      <ol>
+        <li>Klick auf <b>Weitere Informationen</b>.</li>
+        <li>Klick auf <b>Trotzdem ausführen</b>.</li>
+      </ol>
+      <div class="warn">Mach das nur bei einer Datei von jemandem, dem du vertraust.</div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Installieren</h2>
+      <p>Klick auf <b>Weiter</b>, dann auf <b>Installieren</b>. <b>Kein Administratorkennwort nötig</b>, denn Pulse wird nur für dein Windows-Konto installiert. Fehlt Microsofts WebView2 (selten), holt der Installer es.</p>
+      <p>Lass <b>Run Pulse Music Player</b> angekreuzt und klick auf <b>Fertig stellen</b>.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2>Wähle, wo du hören willst</h2>
+      <p>Pulse öffnet seine Startseite (sieh dem Logo beim Tanzen zu). Klick auf eine Karte:</p>
+      <div class="cards">
+        <div class="card"><b><i style="background:#ff6b4a"></i>Lokale Bibliothek</b><small>Musikdateien auf deinem PC. Mehr brauchst du nicht.</small></div>
+        <div class="card"><b><i style="background:#8b5cf6"></i>Mein Server</b><small>Dein Jellyfin- oder Navidrome-Server.</small></div>
+        <div class="card"><b><i style="background:#ff2d55"></i>YouTube Music</b><small>Mit Google anmelden. Premium ist freiwillig.</small></div>
+        <div class="card"><b><i style="background:#1db954"></i>Spotify</b><small>Braucht Premium und eine einmalige Einrichtung (unten).</small></div>
+        <div class="card"><b><i style="background:#fa233b"></i>Apple Music</b><small>Mit deinem Apple Account anmelden.</small></div>
+        <div class="card"><b><i style="background:#ff5500"></i>SoundCloud</b><small>Kostenlos. Melde dich an, um deine Likes zu sehen.</small></div>
+      </div>
+      <p>Die Leiste unten spielt beim Wechseln weiter. Klick auf <b>Switch platform</b> oder das Logo, um hierher zurückzukommen.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">5</div>
+    <div>
+      <h2>Musik hinzufügen</h2>
+      <ol>
+        <li>Klick auf <b>Settings &amp; EQ</b> (unten links).</li>
+        <li>Klick unter <b>Music folders</b> auf <b>＋ Add folder</b> und wähle deinen Ordner.</li>
+        <li>Warte auf das Einlesen. Deine Alben erscheinen mit Cover.</li>
+      </ol>
+      <p>Neue Songs, die du in den Ordner kopierst, erscheinen von selbst.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">6</div>
+    <div>
+      <h2>Genießen</h2>
+      <table>
+        <tr><td><kbd>Space</kbd></td><td>Wiedergabe / Pause</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>→</kbd> / <kbd>←</kbd></td><td>Nächster / vorheriger Titel</td></tr>
+        <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td>5 Sekunden springen</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Suchen</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>M</kbd></td><td>Mini-Player im Vordergrund</td></tr>
+      </table>
+      <p>Auch die Medientasten deiner Tastatur funktionieren. In <b>Settings</b> änderst du Themes, Farben, Schriften, Equalizer und jedes Kürzel.</p>
+    </div>
+  </section>
+
+  <h2 style="margin-top:34px">Dienste verbinden</h2>
+
+  <details>
+    <summary>YouTube Music</summary>
+    <p>Öffne <b>YouTube Music</b>, dann <b>YouTube Music website</b> in der Seitenleiste, und klick auf der Website auf <b>Sign in</b>. (Die Seiten Playlists, Liked und Search brauchen eine einmalige Einrichtung in Google Cloud, die die App erklärt. Die Website läuft sofort.)</p>
+  </details>
+  <details>
+    <summary>Apple Music und SoundCloud</summary>
+    <p>Öffne die Karte und klick auf der Website auf <b>Sign in</b>. Dein Passwort gibst du auf der Seite von Apple oder SoundCloud ein. Pulse sieht es nie.</p>
+  </details>
+  <details>
+    <summary>Mein Server (Jellyfin / Navidrome)</summary>
+    <p>Wähle den Servertyp, gib Adresse (z. B. <code>http://192.168.1.10:4533</code>), Benutzername und Passwort ein und klick auf <b>Connect</b>. Kein Server? Teste die Demo: <code>https://demo.navidrome.org</code>, Benutzer <code>demo</code>, Passwort <code>demo</code>.</p>
+  </details>
+  <details>
+    <summary>Spotify (nur Premium)</summary>
+    <ol>
+      <li>Geh zum <a href="https://developer.spotify.com/dashboard">Spotify Developer Dashboard</a> und melde dich an.</li>
+      <li>Klick auf <b>Create app</b> (beliebiger Name, z. B. "Pulse (personal)").</li>
+      <li>Trag als Redirect URI genau <code>http://127.0.0.1:43821/callback</code> ein.</li>
+      <li>Kreuze <b>Web API</b> an, akzeptiere die Bedingungen, speichere und kopiere die <b>Client ID</b>.</li>
+      <li>Öffne in Pulse <b>Spotify → Advanced: Client ID</b>, füge sie ein, klick auf <b>Use this ID</b> und dann auf <b>Sign in with Spotify</b>.</li>
+    </ol>
+    <p>Lass die Spotify-App auf PC oder Handy offen. Pulse steuert sie.</p>
+  </details>
+
+  <h2 id="linux" style="margin-top:34px">Installation unter Linux</h2>
+  <p class="lead" style="margin-bottom:6px">64-Bit-Linux mit GNOME, KDE Plasma, Cinnamon oder Xfce (Wayland oder X11): Ubuntu 22.04, Debian 12, Fedora 39 oder neuer. Lade <b>eine</b> Datei aus <a href="https://github.com/danny19862025/pulse-music-player/releases/latest">der neuesten Version</a>:</p>
+
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2>Ubuntu, Debian, Mint, Pop!_OS: die <code>.deb</code></h2>
+      <p>Doppelklick auf die Datei mit der Endung <code>_amd64.deb</code>, dann auf <b>Install</b>. Oder im Terminal:</p>
+      <pre>cd ~/Downloads
+sudo apt update
+sudo apt install ./Pulse*Music*Player*_amd64.deb</pre>
+      <p>Starte <b>Pulse Music Player</b> über das App-Menü. Zum Aktualisieren installierst du ebenso eine neuere <code>.deb</code>.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Fedora, openSUSE: die <code>.rpm</code></h2>
+      <p>Doppelklick auf die Datei mit der Endung <code>.x86_64.rpm</code>, oder:</p>
+      <pre>cd ~/Downloads
+sudo dnf install ./Pulse*Music*Player*.x86_64.rpm      # Fedora
+sudo zypper install --allow-unsigned-rpm ./Pulse*Music*Player*.x86_64.rpm   # openSUSE Tumbleweed</pre>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Jedes andere Linux (Arch, Manjaro…): das <code>AppImage</code></h2>
+      <p>Eine Datei, keine Installation, kein Passwort. Rechtsklick → <b>Properties → Permissions → Allow executing file as program</b>, dann Doppelklick. Oder:</p>
+      <pre>chmod +x ~/Downloads/Pulse*Music*Player*.AppImage
+~/Downloads/Pulse*Music*Player*.AppImage</pre>
+      <div class="warn">Startet nicht und nennt <code>libfuse.so.2</code>? Installiere FUSE 2: <code>sudo apt install libfuse2</code> (Ubuntu 24.04+: <code>libfuse2t64</code>), <code>sudo dnf install fuse fuse-libs</code> oder <code>sudo pacman -S fuse2</code>. Oder starte mit <code>--appimage-extract-and-run</code>.</div>
+      <p>Im App-Menü gewünscht? <b>Gear Lever</b> (Flathub) oder <b>AppImageLauncher</b> erledigen das.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2>Oder selbst bauen (jede Distribution)</h2>
+      <p>Installiere <code>git</code> (zum Beispiel <code>sudo apt install git</code>, <code>sudo dnf install git</code> oder <code>sudo pacman -S git</code>), dann:</p>
+      <pre>git clone https://github.com/danny19862025/pulse-music-player.git
+cd pulse-music-player
+./scripts/install-linux.sh</pre>
+      <p>Unter Debian, Ubuntu, Mint, Fedora, openSUSE, Arch, Alpine, Void und Verwandten installiert das Skript die Build-Bibliotheken (fragt einmal nach dem Passwort), bei Bedarf Rust und Node.js, baut Pulse und legt es im App-Menü an. Der erste Bau dauert 5 bis 15 Minuten. Führe es nach <code>git pull</code> erneut aus, um zu aktualisieren, oder mit <code>--uninstall</code>, um es zu entfernen. Schritt für Schritt: <a href="https://github.com/danny19862025/pulse-music-player/blob/main/LINUX.md">die Linux-Anleitung</a>.</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Was unter Linux anders ist</summary>
+    <ul>
+      <li>Anmeldungen liegen in <b>GNOME Keyring</b> oder <b>KDE Wallet</b>. Beim ersten Mal fragt der Desktop vielleicht, ob du ihn anlegen oder entsperren willst.</li>
+      <li>Medientasten und das Medien-Widget des Desktops funktionieren (MPRIS).</li>
+      <li>Der Ton läuft über PipeWire, PulseAudio oder ALSA, mit Equalizer, Lautstärkeangleich und Überblendung. Bitgenauer Modus und Taskleistentasten gibt es nur unter Windows.</li>
+      <li>Geschützter Ton von Apple Music spielt unter Linux in Pulse eventuell nicht. Stöbern und Anmelden gehen trotzdem.</li>
+      <li>Bibliothek und Einstellungen liegen in <code>~/.local/share/com.resonance.player</code> und <code>~/.config/com.resonance.player</code>.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Das Fenster ist leer, schwarz oder flackert (oft NVIDIA)</summary>
+    <p>Starte Pulse mit <code>WEBKIT_DISABLE_DMABUF_RENDERER=1 pulse-music-player</code>. Hilft das, ergänze die Variable im Befehl des Menüeintrags.</p>
+  </details>
+  <details>
+    <summary>Wie deinstalliere ich unter Linux?</summary>
+    <p><b>.deb:</b> <code>sudo apt remove pulse-music-player</code>. <b>.rpm:</b> <code>sudo dnf remove pulse-music-player</code> (openSUSE: <code>sudo zypper remove pulse-music-player</code>). <b>AppImage:</b> Datei löschen. <b>Selbst gebaut:</b> <code>scripts/install-linux.sh --uninstall</code>.</p>
+  </details>
+
+  <p style="margin-top:18px">Alle Einzelheiten (Voraussetzungen, Updates, stille Installation, Speicherorte, Problemlösung, eigener Build): <a href="https://github.com/danny19862025/pulse-music-player/blob/main/INSTALL.md">die vollständige Installationsanleitung</a>.</p>
+
+  <h2 style="margin-top:30px">Hilfe</h2>
+  <details>
+    <summary>Ich finde Pulse nach der Installation nicht</summary>
+    <p>Drück die <kbd>Windows</kbd>-Taste, tippe <b>Pulse</b> und drück <kbd>Enter</kbd>. Per Rechtsklick <b>An Taskleiste anheften</b>.</p>
+  </details>
+  <details>
+    <summary>Es ist nichts zu hören</summary>
+    <p>Prüfe den Lautstärkeregler (unten rechts) und <b>Settings → Output</b>. Schalte <b>Bit-perfect output</b> aus, wenn eine andere App die Lautsprecher braucht.</p>
+  </details>
+  <details>
+    <summary>Ein Webbereich ist leer</summary>
+    <p>Prüfe die Internetverbindung, klick in dem Bereich auf <b>Sign out</b> (löscht seine Daten) und melde dich neu an.</p>
+  </details>
+  <details>
+    <summary>Wie deinstalliere ich?</summary>
+    <p><b>Settings → Apps → Installed apps → Pulse Music Player → ⋯ → Uninstall</b>. Bibliotheksliste und Einstellungen bleiben in <code>%LOCALAPPDATA%\com.resonance.player</code> und <code>%APPDATA%\com.resonance.player</code>. Lösche auch diese, um alles zu entfernen.</p>
+  </details>
+
+  <footer>Kein Konto, keine Werbung, kein Tracking. Deine Anmeldungen bleiben auf deinem PC.<br /> <a href="https://github.com/danny19862025/pulse-music-player">github.com/danny19862025/pulse-music-player</a></footer>
+</main>
+<script type="application/json" id="js-text">{
+ "Phase 1 · Native Rust Engine": "Phase 1 · Native Rust-Engine",
+ "FLAC 24-bit / 96 kHz": "FLAC 24-bit / 96 kHz",
+ "Multi-folder parallel incremental scanning with live folder watching, instant SQLite FTS5 accent-insensitive search, and sample-exact gapless playback through Rust (symphonia + rubato + cpal).": "Paralleles, schrittweises Einlesen mehrerer Ordner mit Live-Überwachung, sofortige SQLite-FTS5-Suche ohne Rücksicht auf Akzente und samplegenaue lückenlose Wiedergabe über Rust (symphonia + rubato + cpal).",
+ "Read-only library scanning — your music files are never modified": "Nur lesendes Einlesen: Deine Musikdateien werden nie verändert",
+ "Bit-perfect WASAPI exclusive output on Windows; PipeWire / PulseAudio / ALSA on Linux": "Bitgenaue exklusive WASAPI-Ausgabe unter Windows; PipeWire / PulseAudio / ALSA unter Linux",
+ "Playlists with M3U / M3U8 import & export, crossfade (never inside an album)": "Playlists mit M3U / M3U8-Import und -Export, Überblendung (nie innerhalb eines Albums)",
+ "Phase 4 · My Server": "Phase 4 · Mein Server",
+ "Original Quality Stream": "Originalqualität",
+ "Browse albums, artists, and playlists from your self-hosted Jellyfin, Navidrome, Gonic, or Airsonic server — streamed directly into Pulse’s Rust audio engine without transcoding.": "Stöbere in Alben, Künstlern und Playlists deines Jellyfin-, Navidrome-, Gonic- oder Airsonic-Servers, ohne Umwandlung direkt über die Rust-Engine von Pulse gespielt.",
+ "Gapless playback, ReplayGain, 10-band EQ & bit-perfect WASAPI (Windows) all apply": "Lückenlos, ReplayGain, 10-Band-EQ und bitgenaues WASAPI (Windows) gelten auch hier",
+ "Separate server queue & player — automatically pauses local audio": "Eigene Warteschlange und eigener Player; lokale Wiedergabe pausiert automatisch",
+ "Credentials stored strictly in your OS credential store (Windows Credential Manager or Linux Secret Service)": "Zugangsdaten nur im Anmeldespeicher des Systems (Windows Credential Manager oder Linux Secret Service)",
+ "Phase 2 · Streaming": "Phase 2 · Streaming",
+ "Official Web + Data API": "Offizielles Web + Data API",
+ "Open the full YouTube Music website directly inside Pulse with your Google account, or browse your playlists, liked videos, and search driven by YouTube’s official player.": "Öffne die ganze Website von YouTube Music mit deinem Google-Konto in Pulse, oder stöbere in Playlists, gelikten Videos und der Suche mit dem offiziellen YouTube-Player.",
+ "Sign in straight away on the YouTube Music website section (Premium optional)": "Sofort anmelden im Webbereich von YouTube Music (Premium freiwillig)",
+ "Optional Google Cloud Desktop OAuth for API playlists, liked videos & search": "Optionales OAuth über Google Cloud für Playlists, Likes und Suche per API",
+ "Keeps playing in the bottom bar while you explore other sections": "Spielt unten weiter, während du andere Bereiche erkundest",
+ "Phase 2 · Web API": "Phase 2 · Web API",
+ "Spotify Connect Control": "Steuerung per Spotify Connect",
+ "Browse your library and remote-control the Spotify app on your PC or phone using Spotify’s official Web API with a free one-time developer Client ID setup.": "Stöbere in deiner Bibliothek und steuere die Spotify-App auf PC oder Handy über die offizielle Web API, mit einer einmalig angelegten kostenlosen Client ID.",
+ "Uses official Web API + PKCE redirect (http://127.0.0.1:43821/callback)": "Offizielle Web API + PKCE-Weiterleitung (http://127.0.0.1:43821/callback)",
+ "Isolated Spotify queue and controls — never mixed with local audio": "Eigene Spotify-Warteschlange und -Steuerung, nie mit lokalem Ton vermischt",
+ "Tokens stored only in your OS credential store (Windows Credential Manager / Linux Secret Service)": "Tokens nur im Anmeldespeicher des Systems (Windows Credential Manager / Linux Secret Service)",
+ "Phase 2 · Web Player": "Phase 2 · Webplayer",
+ "Official Apple Web Player": "Offizieller Apple-Webplayer",
+ "Listen to Apple Music inside its own dedicated Pulse section using Apple’s official web player — sign in directly on Apple’s own page so Pulse never sees your password.": "Höre Apple Music im eigenen Bereich mit Apples offiziellem Webplayer. Du meldest dich auf Apples Seite an, Pulse sieht dein Passwort nie.",
+ "Dedicated section with isolated WebView2 (Windows) / WebKitGTK overlay (Linux) session": "Eigener Bereich mit getrennter Sitzung in WebView2 (Windows) / WebKitGTK (Linux)",
+ "Sign in directly with your Apple Account (note: Apple protected audio playback is Windows-only)": "Direkt mit deinem Apple Account anmelden (geschützter Ton nur unter Windows)",
+ "One-click sign-out clears saved webview data cleanly": "Abmelden mit einem Klick löscht gespeicherte Webdaten",
+ "Phase 2 · Official Site": "Phase 2 · Offizielle Website",
+ "Web Section": "Webbereich",
+ "Explore independent releases, remixes, and DJ sets inside SoundCloud’s dedicated Pulse section — free to listen immediately or sign in to access your likes.": "Entdecke unabhängige Veröffentlichungen, Remixe und DJ-Sets im SoundCloud-Bereich von Pulse: sofort kostenlos, oder angemeldet mit deinen Likes.",
+ "No account required for browsing and playback": "Kein Konto zum Stöbern und Hören nötig",
+ "Official SoundCloud website in its own conflict-free section": "Offizielle SoundCloud-Website im eigenen Bereich",
+ "Fast switching back to Local Library or My Server anytime": "Jederzeit schnell zurück zur lokalen Bibliothek oder zu Mein Server",
+ "Copied!": "Kopiert!"
+}</script>
+<script src="../i18n.js"></script>
+</body>
+</html>
